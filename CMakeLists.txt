@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.20)
 
 project(
         FloydWarshall36
@@ -14,11 +14,21 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-include_directories(
-        ${PROJECT_SOURCE_DIR}/include
-        ${PROJECT_SOURCE_DIR}/libs
+include_directories(${PROJECT_SOURCE_DIR}/include)
+
+set(SOURCES
+        src/main.cpp
+        src/shortest_paths/shortest_paths_baseline.cpp
+        src/transitive_closures/transitive_closures_baseline.cpp
+        src/bottleneck_paths/bottleneck_paths_baseline.cpp
 )
 
-set(SOURCES src/main.cpp src/hello_world.cpp)
-
 add_executable(${PROJECT_NAME} ${SOURCES})
+
+target_compile_options(${PROJECT_NAME} PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Wunused
+        -Werror
+)
