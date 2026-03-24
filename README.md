@@ -60,3 +60,10 @@ run the following commands:
 $: uv lock
 $: uv sync
 ```
+
+Dependencies can be added and removed like so:
+
+```bash
+$: uv add numpy
+$: uv remove numpy
+```
