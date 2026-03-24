@@ -1,5 +1,6 @@
 #include <CLI11/CLI11.hpp>
 #include <cstddef>  // for std::size_t
+#include <cstdint>  // for std::uint8_t
 #include <random>
 #include <string>
 
@@ -46,9 +47,9 @@ int main(int argc, char* argv[]) {
     fw_sp_baseline(C, size);
     delete[] C;
   } else if (variant == "TC") {
-    auto* C = new uint8_t[size * size];
+    auto* C = new std::uint8_t[size * size];
     for (std::size_t i = 0; i < size * size; i++) {
-      C[i] = static_cast<uint8_t>(dist_int(rng));
+      C[i] = static_cast<std::uint8_t>(dist_int(rng));
     }
     fw_tc_baseline(C, size);
     delete[] C;
