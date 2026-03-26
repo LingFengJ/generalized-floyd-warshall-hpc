@@ -1,5 +1,4 @@
-#ifndef vct_AARCH64_H
-#define vct_AARCH64_H
+#pragma once
 
 /* ==================== GNU C and possibly other UNIX compilers ===================== */
 #if defined(__GNUC__) || defined(__linux__)
@@ -95,5 +94,3 @@ TIMESTAMP get_vct_freq(void) {
     CNTFRQ(freq);
     return COUNTER_VAL(freq);
 }
-
-#endif // vct_AARCH64_H

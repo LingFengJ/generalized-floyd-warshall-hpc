@@ -1,6 +1,4 @@
-
-#ifndef KPERF_H
-#define KPERF_H
+#pragma once
 
 #include <stdio.h>
 #include <stdint.h>
@@ -1089,5 +1087,3 @@ static int get_cur_cpu()
     kpc_get_cpu_counters(false, events.classes, &curcpu, buf);
     return curcpu;
 }
-
-#endif // KPERF_H

@@ -18,7 +18,7 @@ include_directories(${PROJECT_SOURCE_DIR}/include)
 
 set(SOURCES
         src/main.cpp
-        src/benchmark.cpp
+        src/benchmarks.cpp
         src/shortest_paths/shortest_paths_baseline.cpp
         src/transitive_closures/transitive_closures_baseline.cpp
         src/bottleneck_paths/bottleneck_paths_baseline.cpp
