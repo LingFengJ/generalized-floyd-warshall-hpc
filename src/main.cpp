@@ -7,6 +7,7 @@
 #include "bottleneck_paths/bottleneck_paths.hpp"
 #include "shortest_paths/shortest_paths.hpp"
 #include "transitive_closures/transitive_closures.hpp"
+#include "benchmark.h"
 
 const std::string APP_DESCRIPTION =
     "FloydWarshall36\n"
@@ -25,7 +26,7 @@ int main(int argc, char* argv[]) {
   argv = app.ensure_utf8(argv);
 
   std::string variant = "SP";
-  std::size_t size = 0;
+  std::size_t size = 20;
 
   app.add_option("-v,--variant", variant, "Variant to run (SP, BP, TC)")
       ->check(CLI::IsMember({"SP", "TC", "BP"}));
@@ -39,26 +40,32 @@ int main(int argc, char* argv[]) {
   std::mt19937 rng(0);
   std::uniform_real_distribution dist_double(-1024.0, 1024.0);
   std::uniform_int_distribution dist_int(0, 1024);
-  if (variant == "SP") {
-    auto* C = new double[size * size];
-    for (std::size_t i = 0; i < size * size; i++) {
-      C[i] = dist_double(rng);
-    }
-    fw_sp_baseline(C, size);
-    delete[] C;
-  } else if (variant == "TC") {
-    auto* C = new std::uint8_t[size * size];
-    for (std::size_t i = 0; i < size * size; i++) {
-      C[i] = static_cast<std::uint8_t>(dist_int(rng));
-    }
-    fw_tc_baseline(C, size);
-    delete[] C;
-  } else {
-    auto* C = new double[size * size];
-    for (std::size_t i = 0; i < size * size; i++) {
-      C[i] = dist_double(rng);
-    }
-    fw_bp_baseline(C, size);
-    delete[] C;
+
+  // SP
+  auto* C1 = new double[size * size];
+  for (std::size_t i = 0; i < size * size; i++) {
+    C1[i] = dist_double(rng);
   }
+  register_benchmark("fw_sp_baseline", fw_sp_baseline, C1, size);
+
+  // TC
+  auto* C2 = new std::uint8_t[size * size];
+  for (std::size_t i = 0; i < size * size; i++) {
+    C2[i] = static_cast<std::uint8_t>(dist_int(rng));
+  }
+  register_benchmark("fw_tc_baseline", fw_tc_baseline, C2, size);
+
+  // BP
+  auto* C3 = new double[size * size];
+  for (std::size_t i = 0; i < size * size; i++) {
+    C3[i] = dist_double(rng);
+  }
+  register_benchmark("fw_bp_baseline", fw_bp_baseline, C3, size);
+
+  run_jobs();
+
+  delete[] C1;
+  delete[] C2;
+  delete[] C3;
+
 }
