@@ -30,14 +30,14 @@ target_compile_options(${PROJECT_NAME} PRIVATE
         -Wall
         -Wextra
         -Wpedantic
-        -Wunused
+        -Werror
         $<$<CONFIG:Debug>:
         -g
         >
         $<$<CONFIG:Release>:
-        -flto
-        -ffast-math
         -O3
+        -flto=auto
+        -ffast-math
         -march=native
         >
 )
