@@ -8,22 +8,22 @@
 [fw_sp_3] n = 500, x86_64 TSC (median): 9531 cycles
 [fw_sp_3] n = 1000, x86_64 TSC (median): 9531 cycles
 
-[fw_tc_baseline] n = 100, aarch64 PMU TSC (median): 14863 cycles
-[fw_tc_baseline] n = 500, aarch64 PMU TSC (median): 14863 cycles
-[fw_tc_baseline] n = 1000, aarch64 PMU TSC (median): 14863 cycles
-[fw_tc_2] n = 100, aarch64 PMU TSC (median): 13863 cycles
-[fw_tc_2] n = 500, aarch64 PMU TSC (median): 13863 cycles
-[fw_tc_2] n = 1000, aarch64 PMU TSC (median): 13863 cycles
-[fw_tc_3] n = 100, aarch64 PMU TSC (median): 12863 cycles
-[fw_tc_3] n = 500, aarch64 PMU TSC (median): 12863 cycles
-[fw_tc_3] n = 1000, aarch64 PMU TSC (median): 12863 cycles
+[fw_tc_baseline] n = 100, aarch64 PMU (median): 14863 cycles
+[fw_tc_baseline] n = 500, aarch64 PMU (median): 14863 cycles
+[fw_tc_baseline] n = 1000, aarch64 PMU (median): 14863 cycles
+[fw_tc_2] n = 100, aarch64 PMU (median): 13863 cycles
+[fw_tc_2] n = 500, aarch64 PMU (median): 13863 cycles
+[fw_tc_2] n = 1000, aarch64 PMU (median): 13863 cycles
+[fw_tc_3] n = 100, aarch64 PMU (median): 12863 cycles
+[fw_tc_3] n = 500, aarch64 PMU (median): 12863 cycles
+[fw_tc_3] n = 1000, aarch64 PMU (median): 12863 cycles
 
 [fw_bp_baseline] n = 100, x86_64 TSC (median): 11736 cycles
-[fw_bp_baseline] n = 500, x86_64 TSC (median): 11736 cycles
-[fw_bp_baseline] n = 1000, x86_64 TSC (median): 11736 cycles
 [fw_bp_2] n = 100, x86_64 TSC (median): 9736 cycles
+[fw_bp_3] n = 100, x86_64 TSC (median): 7736 cycles
+[fw_bp_baseline] n = 500, x86_64 TSC (median): 11736 cycles
+[fw_bp_3] n = 500, x86_64 TSC (median): 7736 cycles
 [fw_bp_2] n = 500, x86_64 TSC (median): 9736 cycles
 [fw_bp_2] n = 1000, x86_64 TSC (median): 9736 cycles
-[fw_bp_3] n = 100, x86_64 TSC (median): 7736 cycles
-[fw_bp_3] n = 500, x86_64 TSC (median): 7736 cycles
 [fw_bp_3] n = 1000, x86_64 TSC (median): 7736 cycles
+[fw_bp_baseline] n = 1000, x86_64 TSC (median): 11736 cycles
