@@ -9,7 +9,7 @@
 #include <vector>
 
 struct Benchmark {
-  std::string name;;
+  std::string name;
   std::size_t n;
   std::function<void()> fn;
 };
