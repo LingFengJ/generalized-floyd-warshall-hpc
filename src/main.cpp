@@ -25,7 +25,7 @@ int main(int argc, char* argv[]) {
   argv = app.ensure_utf8(argv);
 
   std::size_t size = 20;
-  app.add_option("-n,--size", size, "Size n of the matrix (positive integer)")
+  CLI::Option* size_opt = app.add_option("-n,--size", size, "Size n of the matrix (positive integer)")
       ->check(CLI::PositiveNumber);
 
   CLI11_PARSE(app, argc, argv);
@@ -35,30 +35,47 @@ int main(int argc, char* argv[]) {
   std::uniform_real_distribution dist_double(-1024.0, 1024.0);
   std::uniform_int_distribution dist_int(0, 1024);
 
-  // SP
-  auto* C1 = new double[size * size];
-  for (std::size_t i = 0; i < size * size; i++) {
-    C1[i] = dist_double(rng);
-  }
-  register_benchmark("fw_sp_baseline", [=] { fw_sp_baseline(C1, size); });
+  std::vector<double*> C1_allocs;
+  std::vector<std::uint8_t*> C2_allocs;
+  std::vector<double*> C3_allocs;
 
-  // TC
-  auto* C2 = new std::uint8_t[size * size];
-  for (std::size_t i = 0; i < size * size; i++) {
-    C2[i] = static_cast<std::uint8_t>(dist_int(rng));
-  }
-  register_benchmark("fw_tc_baseline", [=] { fw_tc_baseline(C2, size); });
+  auto setup_benchmarks_for_size = [&](std::size_t current_size) {
+    // SP
+    auto* C1 = new double[current_size * current_size];
+    for (std::size_t i = 0; i < current_size * current_size; i++) {
+      C1[i] = dist_double(rng);
+    }
+    register_benchmark("fw_sp_baseline", current_size, [=] { fw_sp_baseline(C1, current_size); });
+    C1_allocs.push_back(C1);
 
-  // BP
-  auto* C3 = new double[size * size];
-  for (std::size_t i = 0; i < size * size; i++) {
-    C3[i] = dist_double(rng);
+    // TC
+    auto* C2 = new std::uint8_t[current_size * current_size];
+    for (std::size_t i = 0; i < current_size * current_size; i++) {
+      C2[i] = static_cast<std::uint8_t>(dist_int(rng));
+    }
+    register_benchmark("fw_tc_baseline", current_size, [=] { fw_tc_baseline(C2, current_size); });
+    C2_allocs.push_back(C2);
+
+    // BP
+    auto* C3 = new double[current_size * current_size];
+    for (std::size_t i = 0; i < current_size * current_size; i++) {
+      C3[i] = dist_double(rng);
+    }
+    register_benchmark("fw_bp_baseline", current_size, [=] { fw_bp_baseline(C3, current_size); });
+    C3_allocs.push_back(C3);
+  };
+
+  if (*size_opt) {
+    setup_benchmarks_for_size(size);
+  } else {
+    for (std::size_t s = 100; s <= 1000; s += 100) {
+      setup_benchmarks_for_size(s);
+    }
   }
-  register_benchmark("fw_bp_baseline", [=] { fw_bp_baseline(C3, size); });
 
   run_benchmarks();
 
-  delete[] C1;
-  delete[] C2;
-  delete[] C3;
+  for (auto* ptr : C1_allocs) delete[] ptr;
+  for (auto* ptr : C2_allocs) delete[] ptr;
+  for (auto* ptr : C3_allocs) delete[] ptr;
 }
