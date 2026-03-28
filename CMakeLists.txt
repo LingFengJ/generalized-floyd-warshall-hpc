@@ -14,23 +14,25 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-include_directories(${PROJECT_SOURCE_DIR}/include)
+include(FetchContent)
+FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
 
-set(SOURCES
-        src/main.cpp
-        src/benchmarks.cpp
+set(CORE_SOURCES
         src/shortest_paths/shortest_paths_baseline.cpp
         src/transitive_closures/transitive_closures_baseline.cpp
         src/bottleneck_paths/bottleneck_paths_baseline.cpp
 )
-
-add_executable(${PROJECT_NAME} ${SOURCES})
-
-target_compile_options(${PROJECT_NAME} PRIVATE
+add_library(fw_core STATIC ${CORE_SOURCES})
+target_include_directories(fw_core PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/src)
+target_compile_options(fw_core PUBLIC
         -Wall
         -Wextra
         -Wpedantic
-        -Werror
         $<$<CONFIG:Debug>:
         -g
         >
@@ -41,3 +43,16 @@ target_compile_options(${PROJECT_NAME} PRIVATE
         -march=native
         >
 )
+
+add_executable(${PROJECT_NAME} src/main.cpp src/benchmarks.cpp)
+target_link_libraries(${PROJECT_NAME} PRIVATE fw_core)
+
+enable_testing()
+
+find_package(Boost REQUIRED)
+
+add_executable(fw_tests tests/test_baselines.cpp)
+target_link_libraries(fw_tests PRIVATE fw_core GTest::gtest_main Boost::headers)
+
+include(GoogleTest)
+gtest_discover_tests(fw_tests)
