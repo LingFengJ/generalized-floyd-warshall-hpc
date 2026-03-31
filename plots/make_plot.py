@@ -29,8 +29,9 @@ args = parser.parse_args()
 # Data structure: { function_name: { n: cycles, ... }, ... }
 cycles_data = {}
 
-# Regex to match lines like: [fw_sp_baseline] n = 100, x86_64 TSC (median): 14531 cycles
-line_re = re.compile(r"\[(?P<func>[^\]]+)\]\s+n\s*=\s*(?P<n>\d+),.*?:\s*(?P<cycles>\d+)\s*cycles")
+
+# Regex to match lines like: [fw_sp_baseline] n = 100, x86_64 TSC (median): 1.20123e+06 cycles (supports scientific notation)
+line_re = re.compile(r"\[(?P<func>[^\]]+)\]\s+n\s*=\s*(?P<n>\d+),.*?:\s*(?P<cycles>[\deE\+\.-]+)\s*cycles")
 
 with open(args.path, 'r') as file:
 	for line in file:
@@ -38,7 +39,7 @@ with open(args.path, 'r') as file:
 		if m:
 			func = m.group('func')
 			n = int(m.group('n'))
-			cycles = int(m.group('cycles'))
+			cycles = float(m.group('cycles'))
 			if func not in cycles_data:
 				cycles_data[func] = {}
 			cycles_data[func][n] = cycles
