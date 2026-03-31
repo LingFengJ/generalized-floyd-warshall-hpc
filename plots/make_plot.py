@@ -2,21 +2,21 @@ import matplotlib.pyplot as plt
 import argparse
 import re
 
-# Functions computing the FLOPs for each group
-def flops_sp(n):
-	return 2 * (n ** 3)
+# Functions computing the cost for each group
+def opcount_sp(n):
+	return 2 * (n ** 3) # number of flops, counting min as 1 flop
 
-def flops_tc(n):
-	return 2 * (n ** 3)
+def opcount_tc(n):
+	return 2 * (n ** 3) # number of flops, counting min and max as 1 flop
 
-def flops_bp(n):
-	return 2 * (n ** 3)
+def opcount_bp(n):
+	return 2 * (n ** 3) # number of bit operations
 
-# Map group to flops function
-flops_func_map = {
-	'sp': flops_sp,
-	'tc': flops_tc,
-	'bp': flops_bp
+# Map group to opcount function
+opcount_func_map = {
+	'sp': opcount_sp,
+	'tc': opcount_tc,
+	'bp': opcount_bp
 }
 
 # Parse command-line arguments
@@ -76,8 +76,8 @@ for group, funcs in groups.items():
 	for idx, func in enumerate(sorted(funcs)):
 		# get data for plotting
 		n_vals = sorted(cycles_data[func].keys())
-		# Compute performance using the respective flops function
-		perf_vals = [flops_func_map.get(group)(n) / cycles_data[func][n] for n in n_vals]
+		# Compute performance using the respective opcount function
+		perf_vals = [opcount_func_map.get(group)(n) / cycles_data[func][n] for n in n_vals]
 		# add data to group list (to find max later)
 		all_n_vals.extend(n_vals)
 		all_perf_vals.extend(perf_vals)
@@ -86,7 +86,7 @@ for group, funcs in groups.items():
 	
 	ax.set_xlabel('Input Size n', fontsize=16)
 	ax.set_title(f'Performance Plot: {group_titles.get(group)}', fontsize=20, fontweight='bold', pad=30)
-	ax.annotate('Performance (FLOPs/cycle)', xy=(0, 1.01), xycoords=('axes fraction', 'axes fraction'), ha='left', va='bottom', fontsize=16, rotation=0, fontweight='normal')
+	ax.annotate('Performance (operations/cycle)', xy=(0, 1.01), xycoords=('axes fraction', 'axes fraction'), ha='left', va='bottom', fontsize=16, rotation=0, fontweight='normal')
 
 	# Dynamic axis limits
 	x_max = max(all_n_vals)
