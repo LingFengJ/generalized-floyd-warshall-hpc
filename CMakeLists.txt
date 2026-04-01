@@ -6,6 +6,12 @@ project(
         LANGUAGES C CXX
 )
 
+# When using a URL download, the timestamps of extracted
+# files should preferably be that of the time of extraction,
+# otherwise code that depends on the extracted contents might
+# not be rebuilt if the URL changes.
+cmake_policy(SET CMP0135 NEW)
+
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
