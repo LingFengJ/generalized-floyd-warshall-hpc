@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdlib>
+#include <new>
 #include <random>
 #include <vector>
 
@@ -11,11 +12,10 @@ static std::mt19937 rng(0);
 double* generate_matrix(const std::size_t n, const std::size_t alignment,
                         const double max_value) {
   const std::size_t bytes = n * n * sizeof(double);
-
-  // TODO: Should I document or explicitly check that bytes must be a multiple
-  // of alignment? Would have to be remembered everywhere. Would also affect the
-  // step size for plotting and everything.
-  auto* matrix = static_cast<double*>(std::aligned_alloc(alignment, bytes));
+  const std::size_t alloc_bytes =
+      ((bytes + alignment - 1) / alignment) * alignment;
+  auto* matrix =
+      static_cast<double*>(std::aligned_alloc(alignment, alloc_bytes));
   if (!matrix) {
     throw std::bad_alloc();
   }
@@ -55,13 +55,13 @@ std::uint8_t* generate_binary_matrix(const std::size_t n,
   // columns, because we use packed bits? Or maybe the baselines shouldn't use
   // packed bits? Would affect the code for the baselines and tests (only minor
   // changes probably).
+  // For now we assume n is divisible by 8 when using the packed generator.
   const std::size_t bytes_row = n / 8;
   const std::size_t bytes = bytes_row * n;
 
-  // TODO: Should I document or explicitly check that bytes must be a multiple
-  // of alignment? Would have to be remembered everywhere. Would also affect the
-  // step size for plotting and everything.
-  auto* matrix = static_cast<uint8_t*>(std::aligned_alloc(alignment, bytes));
+  auto* matrix =
+      static_cast<uint8_t*>(std::aligned_alloc(
+          alignment, ((bytes + alignment - 1) / alignment) * alignment));
   if (!matrix) {
     throw std::bad_alloc();
   }
@@ -80,7 +80,29 @@ std::uint8_t* generate_binary_matrix(const std::size_t n,
     // which should be the case in little-endian and on pretty much all modern
     // computers or am I misunderstanding something? This might change the
     // algorithm too and how we think about it, so unsure about it all.
-    matrix[i * bytes_row + byte_idx] |= 1 << bit_idx;
+    matrix[i * bytes_row + byte_idx] |=
+        static_cast<std::uint8_t>(1u << bit_idx);
+  }
+
+  return matrix;
+}
+
+std::uint8_t* generate_binary_matrix_unpacked(const std::size_t n,
+                                              const std::size_t alignment) {
+  const std::size_t bytes = n * n * sizeof(std::uint8_t);
+  auto* matrix =
+      static_cast<uint8_t*>(std::aligned_alloc(
+          alignment, ((bytes + alignment - 1) / alignment) * alignment));
+  if (!matrix) {
+    throw std::bad_alloc();
+  }
+
+  std::bernoulli_distribution dist(0.5);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      matrix[i * n + j] = static_cast<std::uint8_t>(dist(rng));
+    }
+    matrix[i * n + i] = 1;
   }
 
   return matrix;

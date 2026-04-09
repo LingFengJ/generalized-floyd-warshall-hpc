@@ -31,7 +31,9 @@ FetchContent_MakeAvailable(googletest)
 set(CORE_SOURCES
         src/shortest_paths/shortest_paths_baseline.cpp
         src/transitive_closures/transitive_closures_baseline.cpp
+        src/transitive_closures/transitive_closures_bitpacked_baseline.cpp
         src/bottleneck_paths/bottleneck_paths_baseline.cpp
+        src/util.cpp
 )
 add_library(fw_core STATIC ${CORE_SOURCES})
 target_include_directories(fw_core PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/src)

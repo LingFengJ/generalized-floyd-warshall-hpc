@@ -7,6 +7,7 @@
 #include "bottleneck_paths/bottleneck_paths.hpp"
 #include "shortest_paths/shortest_paths.hpp"
 #include "transitive_closures/transitive_closures.hpp"
+#include "util.hpp"
 
 const std::string APP_DESCRIPTION =
     "FloydWarshall36\n"
@@ -24,44 +25,42 @@ int main(int argc, char* argv[]) {
   app.description(APP_DESCRIPTION);
   argv = app.ensure_utf8(argv);
 
-  std::size_t size = 20;
+  std::size_t size = 24;
   CLI::Option* size_opt = app.add_option("-n,--size", size, "Size n of the matrix (positive integer)")
       ->check(CLI::PositiveNumber);
 
   CLI11_PARSE(app, argc, argv);
 
-  // Run variant
-  std::mt19937 rng(0);
-  std::uniform_real_distribution dist_double(-1024.0, 1024.0);
-  std::uniform_int_distribution dist_int(0, 1024);
-
   std::vector<double*> C1_allocs;
   std::vector<std::uint8_t*> C2_allocs;
+  std::vector<std::uint8_t*> C2_packed_allocs;
   std::vector<double*> C3_allocs;
 
   auto setup_benchmarks_for_size = [&](std::size_t current_size) {
     // SP
-    auto* C1 = new double[current_size * current_size];
-    for (std::size_t i = 0; i < current_size * current_size; i++) {
-      C1[i] = dist_double(rng);
-    }
-    register_benchmark("fw_sp_baseline", current_size, [=] { fw_sp_baseline(C1, current_size); });
+    auto* C1 = generate_matrix(current_size);
+    register_benchmark("fw_sp_baseline", current_size,
+                       [=] { fw_sp_baseline(C1, current_size); });
     C1_allocs.push_back(C1);
 
-    // TC
-    auto* C2 = new std::uint8_t[current_size * current_size];
-    for (std::size_t i = 0; i < current_size * current_size; i++) {
-      C2[i] = static_cast<std::uint8_t>(dist_int(rng));
-    }
-    register_benchmark("fw_tc_baseline", current_size, [=] { fw_tc_baseline(C2, current_size); });
+    // TC (unpacked)
+    auto* C2 = generate_binary_matrix_unpacked(current_size);
+    register_benchmark("fw_tc_baseline", current_size,
+                       [=] { fw_tc_baseline(C2, current_size); });
     C2_allocs.push_back(C2);
 
-    // BP
-    auto* C3 = new double[current_size * current_size];
-    for (std::size_t i = 0; i < current_size * current_size; i++) {
-      C3[i] = dist_double(rng);
+    // TC (bit-packed)
+    if (current_size % 8 == 0) {
+      auto* C2_packed = generate_binary_matrix(current_size);
+      register_benchmark("fw_tc_bitpacked_baseline", current_size,
+                         [=] { fw_tc_bitpacked_baseline(C2_packed, current_size); });
+      C2_packed_allocs.push_back(C2_packed);
     }
-    register_benchmark("fw_bp_baseline", current_size, [=] { fw_bp_baseline(C3, current_size); });
+
+    // BP
+    auto* C3 = generate_matrix(current_size);
+    register_benchmark("fw_bp_baseline", current_size,
+                       [=] { fw_bp_baseline(C3, current_size); });
     C3_allocs.push_back(C3);
   };
 
@@ -75,7 +74,8 @@ int main(int argc, char* argv[]) {
 
   run_benchmarks();
 
-  for (auto* ptr : C1_allocs) delete[] ptr;
-  for (auto* ptr : C2_allocs) delete[] ptr;
-  for (auto* ptr : C3_allocs) delete[] ptr;
+  for (auto* ptr : C1_allocs) destroy_matrix(ptr);
+  for (auto* ptr : C2_allocs) destroy_matrix(ptr);
+  for (auto* ptr : C2_packed_allocs) destroy_matrix(ptr);
+  for (auto* ptr : C3_allocs) destroy_matrix(ptr);
 }
