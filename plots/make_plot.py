@@ -7,10 +7,18 @@ def opcount_sp(n):
 	return 2 * (n ** 3) # number of flops, counting min as 1 flop
 
 def opcount_tc(n):
-	return 2 * (n ** 3) # number of flops, counting min and max as 1 flop
+	return 2 * (n ** 3) # scalar boolean operations: one AND and one OR
 
 def opcount_bp(n):
-	return 2 * (n ** 3) # number of bit operations
+	return 2 * (n ** 3) # one min and one max operation
+
+def opcount_tc_bitpacked(n):
+	bytes_per_row = (n + 7) // 8
+	# Byte-level dense/worst-case work model for the current implementation:
+	# one reachability-bit test for every (i,k), then one byte-wise OR per row byte
+	# when the test is true. The generated graphs are dense enough that this is the
+	# right conservative model for presentation plots; exact counts are data-dependent.
+	return (n ** 2) * (1 + bytes_per_row)
 
 # Map group to opcount function
 opcount_func_map = {
@@ -18,6 +26,15 @@ opcount_func_map = {
 	'tc': opcount_tc,
 	'bp': opcount_bp
 }
+
+opcount_func_overrides = {
+	'fw_tc_bitpacked_baseline': opcount_tc_bitpacked
+}
+
+def opcount_for_func(group, func, n):
+	if func in opcount_func_overrides:
+		return opcount_func_overrides[func](n)
+	return opcount_func_map.get(group)(n)
 
 # Parse command-line arguments
 parser = argparse.ArgumentParser(description="Plot performance from measured cycles file.")
@@ -78,7 +95,7 @@ for group, funcs in groups.items():
 		# get data for plotting
 		n_vals = sorted(cycles_data[func].keys())
 		# Compute performance using the respective opcount function
-		perf_vals = [opcount_func_map.get(group)(n) / cycles_data[func][n] for n in n_vals]
+		perf_vals = [opcount_for_func(group, func, n) / cycles_data[func][n] for n in n_vals]
 		# add data to group list (to find max later)
 		all_n_vals.extend(n_vals)
 		all_perf_vals.extend(perf_vals)
@@ -87,7 +104,7 @@ for group, funcs in groups.items():
 	
 	ax.set_xlabel('Input Size n', fontsize=16)
 	ax.set_title(f'Performance Plot: {group_titles.get(group)}', fontsize=20, fontweight='bold', pad=30)
-	ax.annotate('Performance (operations/cycle)', xy=(0, 1.01), xycoords=('axes fraction', 'axes fraction'), ha='left', va='bottom', fontsize=16, rotation=0, fontweight='normal')
+	ax.annotate('Performance (modeled operations/cycle)', xy=(0, 1.01), xycoords=('axes fraction', 'axes fraction'), ha='left', va='bottom', fontsize=16, rotation=0, fontweight='normal')
 
 	# Dynamic axis limits
 	x_max = max(all_n_vals)
