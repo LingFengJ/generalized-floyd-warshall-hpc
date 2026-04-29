@@ -14,6 +14,7 @@
 #include <bottleneck_paths/bottleneck_paths.hpp>
 #include <shortest_paths/shortest_paths.hpp>
 #include <transitive_closures/transitive_closures.hpp>
+#include <util.hpp>
 
 constexpr double INF = 1e9;
 
