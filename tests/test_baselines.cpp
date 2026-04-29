@@ -1,34 +1,30 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/floyd_warshall_shortest.hpp>
-
-#include <algorithm>
+#include <bottleneck_paths/bottleneck_paths.hpp>
 #include <cmath>
 #include <cstdint>
 #include <queue>
 #include <random>
-#include <utility>
-#include <vector>
-
-#include <bottleneck_paths/bottleneck_paths.hpp>
 #include <shortest_paths/shortest_paths.hpp>
 #include <transitive_closures/transitive_closures.hpp>
 #include <util.hpp>
+#include <utility>
+#include <vector>
 
-constexpr double INF = 1e9;
+constexpr double POS_INF = std::numeric_limits<double>::infinity();
+constexpr double NEG_INF = -std::numeric_limits<double>::infinity();
 
 namespace {
 
 std::vector<std::uint8_t> compute_transitive_closure_oracle(
-    const std::vector<std::vector<std::size_t>>& adjacency,
-    std::size_t n) {
-    using Graph = boost::adjacency_list<
-        boost::vecS,
-        boost::vecS,
-        boost::directedS,
-        boost::no_property,
-        boost::property<boost::edge_weight_t, double>>;
+    const std::vector<std::vector<std::size_t>>& adjacency, std::size_t n) {
+    using Graph =
+        boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS,
+                              boost::no_property,
+                              boost::property<boost::edge_weight_t, double>>;
 
     Graph g(n);
     for (std::size_t source = 0; source < n; ++source) {
@@ -37,19 +33,20 @@ std::vector<std::uint8_t> compute_transitive_closure_oracle(
         }
     }
 
-    std::vector<std::vector<double>> distances(n, std::vector<double>(n, INF));
+    std::vector<std::vector<double>> distances(n,
+                                               std::vector<double>(n, POS_INF));
     for (std::size_t i = 0; i < n; ++i) {
         distances[i][i] = 0.0;
     }
 
     boost::floyd_warshall_all_pairs_shortest_paths(
-        g, distances, boost::distance_inf(INF).distance_zero(0.0));
+        g, distances, boost::distance_inf(POS_INF).distance_zero(0.0));
 
     std::vector<std::uint8_t> closure(n * n, 0);
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
             closure[i * n + j] =
-                static_cast<std::uint8_t>(distances[i][j] < INF);
+                static_cast<std::uint8_t>(distances[i][j] < POS_INF);
         }
     }
 
@@ -57,8 +54,7 @@ std::vector<std::uint8_t> compute_transitive_closure_oracle(
 }
 
 std::vector<std::vector<std::size_t>> unpacked_to_adjacency(
-    const std::uint8_t* matrix,
-    std::size_t n) {
+    const std::uint8_t* matrix, std::size_t n) {
     std::vector<std::vector<std::size_t>> adjacency(n);
 
     for (std::size_t i = 0; i < n; ++i) {
@@ -73,8 +69,7 @@ std::vector<std::vector<std::size_t>> unpacked_to_adjacency(
 }
 
 std::vector<std::vector<std::size_t>> packed_to_adjacency(
-    const std::uint8_t* matrix,
-    std::size_t n) {
+    const std::uint8_t* matrix, std::size_t n) {
     const std::size_t bytes_per_row = (n + 7) / 8;
     std::vector<std::vector<std::size_t>> adjacency(n);
 
@@ -95,14 +90,14 @@ std::vector<std::vector<std::size_t>> packed_to_adjacency(
 std::vector<double> compute_bottleneck_oracle(
     const std::vector<std::vector<std::pair<std::size_t, double>>>& adjacency,
     std::size_t n) {
-    std::vector<double> oracle(n * n, 0.0);
+    std::vector<double> oracle(n * n, NEG_INF);
 
     for (std::size_t source = 0; source < n; ++source) {
-        std::vector<double> best(n, 0.0);
+        std::vector<double> best(n, NEG_INF);
         std::priority_queue<std::pair<double, std::size_t>> pq;
 
-        best[source] = INF;
-        pq.push({INF, source});
+        best[source] = POS_INF;
+        pq.push({POS_INF, source});
 
         while (!pq.empty()) {
             const auto [capacity, node] = pq.top();
@@ -122,7 +117,7 @@ std::vector<double> compute_bottleneck_oracle(
             }
         }
 
-        best[source] = INF;
+        best[source] = POS_INF;
         for (std::size_t target = 0; target < n; ++target) {
             oracle[source * n + target] = best[target];
         }
@@ -136,40 +131,31 @@ std::vector<double> compute_bottleneck_oracle(
 TEST(FloydWarshallBaselines, ShortestPathsOracle) {
     const std::size_t n = 50;
 
-    using Graph = boost::adjacency_list<
-        boost::vecS,
-        boost::vecS,
-        boost::directedS,
-        boost::no_property,
-        boost::property<boost::edge_weight_t, double>>;
+    double* generated = generate_matrix_sp(n);
+    std::vector<double> shortest_paths_baseline(generated, generated + n * n);
+
+    using Graph =
+        boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS,
+                              boost::no_property,
+                              boost::property<boost::edge_weight_t, double>>;
 
     Graph g(n);
-    std::vector<double> shortest_paths_baseline(n * n, INF);
-    for (std::size_t i = 0; i < n; ++i) {
-        shortest_paths_baseline[i * n + i] = 0.0;
-    }
-
-    std::mt19937 gen(42);
-    std::uniform_real_distribution<double> dist(1.0, 100.0);
-    std::uniform_real_distribution<double> prob(0.0, 1.0);
-
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
-            if (i != j && prob(gen) > 0.3) {
-                const double weight = dist(gen);
-                boost::add_edge(i, j, weight, g);
-                shortest_paths_baseline[i * n + j] = weight;
+            if (i != j && generated[i * n + j] != POS_INF) {
+                boost::add_edge(i, j, generated[i * n + j], g);
             }
         }
     }
+    destroy_matrix(generated);
 
-    std::vector<std::vector<double>> oracle(n, std::vector<double>(n, INF));
+    std::vector<std::vector<double>> oracle(n, std::vector<double>(n, POS_INF));
     for (std::size_t i = 0; i < n; ++i) {
         oracle[i][i] = 0.0;
     }
 
     boost::floyd_warshall_all_pairs_shortest_paths(
-        g, oracle, boost::distance_inf(INF).distance_zero(0.0));
+        g, oracle, boost::distance_inf(POS_INF).distance_zero(0.0));
 
     fw_sp_baseline(shortest_paths_baseline.data(), n);
 
@@ -178,8 +164,8 @@ TEST(FloydWarshallBaselines, ShortestPathsOracle) {
             const double oracle_value = oracle[i][j];
             const double baseline_value = shortest_paths_baseline[i * n + j];
 
-            if (oracle_value >= INF) {
-                EXPECT_GE(baseline_value, INF)
+            if (std::isinf(oracle_value)) {
+                EXPECT_GE(baseline_value, oracle_value)
                     << "Difference at (" << i << "," << j
                     << "): oracle found no path, baseline found "
                     << baseline_value;
@@ -191,7 +177,7 @@ TEST(FloydWarshallBaselines, ShortestPathsOracle) {
     }
 }
 
-TEST(FloydWarshallBaselines, TransitiveClosureOracle) {
+TEST(FloydWarshallBaselines, TransitiveClosureUnpackedOracle) {
     const std::size_t n = 60;
 
     std::uint8_t* generated = generate_binary_matrix_unpacked(n);
@@ -213,13 +199,14 @@ TEST(FloydWarshallBaselines, TransitiveClosureOracle) {
     }
 }
 
-TEST(FloydWarshallBaselines, TransitiveClosureBitpackedOracle) {
+TEST(FloydWarshallBaselines, TransitiveClosurePackedOracle) {
     const std::size_t n = 64;
     const std::size_t bytes_per_row = (n + 7) / 8;
     const std::size_t total_bytes = n * bytes_per_row;
 
     std::uint8_t* generated = generate_binary_matrix_packed(n);
-    std::vector<std::uint8_t> closure_baseline(generated, generated + total_bytes);
+    std::vector<std::uint8_t> closure_baseline(generated,
+                                               generated + total_bytes);
     const std::vector<std::vector<std::size_t>> adjacency =
         packed_to_adjacency(generated, n);
     destroy_matrix(generated);
@@ -235,7 +222,8 @@ TEST(FloydWarshallBaselines, TransitiveClosureBitpackedOracle) {
             const std::uint8_t bit_mask =
                 static_cast<std::uint8_t>(1u << (j % 8));
             const std::uint8_t packed_value = static_cast<std::uint8_t>(
-                (closure_baseline[i * bytes_per_row + byte_idx] & bit_mask) != 0);
+                (closure_baseline[i * bytes_per_row + byte_idx] & bit_mask) !=
+                0);
             EXPECT_EQ(packed_value, oracle[i * n + j])
                 << "Difference at (" << i << "," << j << ")";
         }
@@ -245,23 +233,18 @@ TEST(FloydWarshallBaselines, TransitiveClosureBitpackedOracle) {
 TEST(FloydWarshallBaselines, BottleneckPathsOracle) {
     const std::size_t n = 45;
 
-    std::vector<double> bottleneck_baseline(n * n, 0.0);
+    double* generated = generate_matrix_bp(n);
+    std::vector<double> bottleneck_baseline(generated, generated + n * n);
     std::vector<std::vector<std::pair<std::size_t, double>>> adjacency(n);
 
-    std::mt19937 gen(99);
-    std::uniform_real_distribution<double> dist(1.0, 100.0);
-    std::uniform_real_distribution<double> prob(0.0, 1.0);
-
     for (std::size_t i = 0; i < n; ++i) {
-        bottleneck_baseline[i * n + i] = INF;
         for (std::size_t j = 0; j < n; ++j) {
-            if (i != j && prob(gen) > 0.4) {
-                const double weight = dist(gen);
-                bottleneck_baseline[i * n + j] = weight;
-                adjacency[i].push_back({j, weight});
+            if (i != j && generated[i * n + j] != NEG_INF) {
+                adjacency[i].push_back({j, generated[i * n + j]});
             }
         }
     }
+    destroy_matrix(generated);
 
     const std::vector<double> oracle = compute_bottleneck_oracle(adjacency, n);
 
@@ -269,8 +252,16 @@ TEST(FloydWarshallBaselines, BottleneckPathsOracle) {
 
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
-            EXPECT_NEAR(bottleneck_baseline[i * n + j], oracle[i * n + j], 1e-6)
-                << "Difference at (" << i << "," << j << ")";
+            const double oracle_val = oracle[i * n + j];
+            const double baseline_val = bottleneck_baseline[i * n + j];
+
+            if (std::isinf(oracle_val)) {
+                EXPECT_EQ(baseline_val, oracle_val)
+                    << "Difference at (" << i << "," << j << ")";
+            } else {
+                EXPECT_NEAR(baseline_val, oracle_val, 1e-6)
+                    << "Difference at (" << i << "," << j << ")";
+            }
         }
     }
 }

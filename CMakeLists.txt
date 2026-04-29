@@ -48,6 +48,7 @@ target_compile_options(fw_core PUBLIC
         -O3
         -flto=auto
         -ffast-math
+        -fno-finite-math-only
         -march=native
         >
 )
