@@ -30,8 +30,8 @@ FetchContent_MakeAvailable(googletest)
 
 set(CORE_SOURCES
         src/shortest_paths/shortest_paths_baseline.cpp
-        src/transitive_closures/transitive_closures_baseline.cpp
-        src/transitive_closures/transitive_closures_bitpacked_baseline.cpp
+        src/transitive_closures/transitive_closures_baseline_unpacked.cpp
+        src/transitive_closures/transitive_closures_baseline_packed.cpp
         src/bottleneck_paths/bottleneck_paths_baseline.cpp
         src/util.cpp
 )

@@ -9,23 +9,27 @@
 
 static std::mt19937 rng(0);
 
-double* generate_matrix(const std::size_t n, const std::size_t alignment,
-                        const double max_value) {
+double* generate_matrix_sp(const std::size_t n, const double edge_prob,
+                           const std::size_t alignment,
+                           const double max_value) {
   const std::size_t bytes = n * n * sizeof(double);
-  const std::size_t alloc_bytes =
+  const std::size_t bytes_alloc =
       ((bytes + alignment - 1) / alignment) * alignment;
   auto* matrix =
-      static_cast<double*>(std::aligned_alloc(alignment, alloc_bytes));
+      static_cast<double*>(std::aligned_alloc(alignment, bytes_alloc));
   if (!matrix) {
     throw std::bad_alloc();
   }
 
-  std::uniform_real_distribution<double> dist_potential(-max_value / 2.0,
-                                                        max_value / 2.0);
+  std::uniform_real_distribution dist_potential(-max_value / 2.0,
+                                                max_value / 2.0);
   std::vector<double> potentials(n);
   for (std::size_t i = 0; i < n; i++) {
     potentials[i] = dist_potential(rng);
   }
+
+  std::uniform_real_distribution dist_prob(0.0, 1.0);
+  constexpr double pos_inf = std::numeric_limits<double>::infinity();
 
   for (std::size_t i = 0; i < n; i++) {
     for (std::size_t j = 0; j < n; j++) {
@@ -33,15 +37,16 @@ double* generate_matrix(const std::size_t n, const std::size_t alignment,
 
       if (i == j) {
         matrix[idx] = 0.0;
-      } else {
+      } else if (dist_prob(rng) <= edge_prob) {
         // Ensures no negative cycles (based on Johnson's algorithm).
-        // TODO: How would we check this? Just run the baselines and check the
-        // diagonals?
-        double min_value = potentials[j] - potentials[i];
-        min_value = std::max(-max_value, min_value);
+        const double min_value = potentials[j] - potentials[i];
+        const double lower_bound = std::max(-max_value, min_value);
+        const double upper_bound = std::max(max_value, lower_bound);
 
-        std::uniform_real_distribution<double> dist(min_value, max_value);
-        matrix[idx] = dist(rng);
+        std::uniform_real_distribution dist_weight(lower_bound, upper_bound);
+        matrix[idx] = dist_weight(rng);
+      } else {
+        matrix[idx] = pos_inf;
       }
     }
   }
@@ -49,19 +54,47 @@ double* generate_matrix(const std::size_t n, const std::size_t alignment,
   return matrix;
 }
 
-std::uint8_t* generate_binary_matrix(const std::size_t n,
-                                     const std::size_t alignment) {
-  // TODO: How to deal with this discrepancies in the number of rows and
-  // columns, because we use packed bits? Or maybe the baselines shouldn't use
-  // packed bits? Would affect the code for the baselines and tests (only minor
-  // changes probably).
-  // For now we assume n is divisible by 8 when using the packed generator.
-  const std::size_t bytes_row = n / 8;
-  const std::size_t bytes = bytes_row * n;
-
+double* generate_matrix_bp(const std::size_t n, const double edge_prob,
+                           const std::size_t alignment,
+                           const double max_value) {
+  const std::size_t bytes = n * n * sizeof(double);
+  const std::size_t bytes_alloc =
+      ((bytes + alignment - 1) / alignment) * alignment;
   auto* matrix =
-      static_cast<uint8_t*>(std::aligned_alloc(
-          alignment, ((bytes + alignment - 1) / alignment) * alignment));
+      static_cast<double*>(std::aligned_alloc(alignment, bytes_alloc));
+  if (!matrix) {
+    throw std::bad_alloc();
+  }
+
+  std::uniform_real_distribution dist_prob(0.0, 1.0);
+  std::uniform_real_distribution dist_weight(-max_value, max_value);
+  constexpr double pos_inf = std::numeric_limits<double>::infinity();
+  constexpr double neg_inf = -std::numeric_limits<double>::infinity();
+
+  for (std::size_t i = 0; i < n; i++) {
+    for (std::size_t j = 0; j < n; j++) {
+      const std::size_t idx = i * n + j;
+
+      if (i == j) {
+        matrix[idx] = pos_inf;
+      } else if (dist_prob(rng) <= edge_prob) {
+        matrix[idx] = dist_weight(rng);
+      } else {
+        matrix[idx] = neg_inf;
+      }
+    }
+  }
+
+  return matrix;
+}
+
+std::uint8_t* generate_binary_matrix_packed(const std::size_t n,
+                                            const std::size_t alignment) {
+  const std::size_t bytes_per_row = (n + 7) / 8;
+  const std::size_t bytes = bytes_per_row * n;
+
+  auto* matrix = static_cast<uint8_t*>(std::aligned_alloc(
+      alignment, ((bytes + alignment - 1) / alignment) * alignment));
   if (!matrix) {
     throw std::bad_alloc();
   }
@@ -71,16 +104,21 @@ std::uint8_t* generate_binary_matrix(const std::size_t n,
     matrix[i] = dist(rng);
   }
 
+  // Superfluous bits in last byte per row should be set to 0
+  const std::size_t valid_bits = n % 8;
+  const std::uint8_t mask =
+      (valid_bits == 0) ? 0b11111111
+                        : static_cast<std::uint8_t>((1u << valid_bits) - 1);
+  for (std::size_t i = 0; i < n; i++) {
+    matrix[i * bytes_per_row + bytes_per_row - 1] &= mask;
+  }
+
   // Diagonals should be 1.
   for (std::size_t i = 0; i < n; i++) {
     const std::size_t byte_idx = i / 8;
     const std::size_t bit_idx = i % 8;
 
-    // TODO: This assumes the LSB (i.e. the first bit) is the right-most one,
-    // which should be the case in little-endian and on pretty much all modern
-    // computers or am I misunderstanding something? This might change the
-    // algorithm too and how we think about it, so unsure about it all.
-    matrix[i * bytes_row + byte_idx] |=
+    matrix[i * bytes_per_row + byte_idx] |=
         static_cast<std::uint8_t>(1u << bit_idx);
   }
 
@@ -90,9 +128,8 @@ std::uint8_t* generate_binary_matrix(const std::size_t n,
 std::uint8_t* generate_binary_matrix_unpacked(const std::size_t n,
                                               const std::size_t alignment) {
   const std::size_t bytes = n * n * sizeof(std::uint8_t);
-  auto* matrix =
-      static_cast<uint8_t*>(std::aligned_alloc(
-          alignment, ((bytes + alignment - 1) / alignment) * alignment));
+  auto* matrix = static_cast<uint8_t*>(std::aligned_alloc(
+      alignment, ((bytes + alignment - 1) / alignment) * alignment));
   if (!matrix) {
     throw std::bad_alloc();
   }

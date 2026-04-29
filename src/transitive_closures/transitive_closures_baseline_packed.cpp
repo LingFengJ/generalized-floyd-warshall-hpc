@@ -3,7 +3,7 @@
 
 #include "transitive_closures.hpp"
 
-void fw_tc_bitpacked_baseline(std::uint8_t* C, const std::size_t n) {
+void fw_tc_baseline_packed(std::uint8_t* C, const std::size_t n) {
   const std::size_t bytes_per_row = (n + 7) / 8;
 
   for (std::size_t k = 0; k < n; ++k) {
