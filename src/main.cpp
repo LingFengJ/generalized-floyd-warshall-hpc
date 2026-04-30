@@ -1,7 +1,6 @@
 #include <CLI11/CLI11.hpp>
-#include <cstddef>  // for std::size_t
-#include <cstdint>  // for std::uint8_t
-#include <random>
+#include <cstddef>
+#include <string>
 
 #include "benchmarks.hpp"
 
@@ -32,7 +31,7 @@ int main(int argc, char* argv[]) {
     if (*size_opt) {
         run_benchmarks_for_size(size);
     } else {
-        for (std::size_t s = 64; s <= 5 * 64; s += 64) {
+        for (std::size_t s = 64; s <= 20 * 64; s += 64) {
             run_benchmarks_for_size(s);
         }
     }
