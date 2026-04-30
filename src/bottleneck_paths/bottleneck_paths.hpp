@@ -1,5 +1,5 @@
 #pragma once
 
-#include <cstddef>  // for std::size_t
+#include <cstddef>
 
 void fw_bp_baseline(double* C, std::size_t n);

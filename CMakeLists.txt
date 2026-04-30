@@ -29,10 +29,10 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 set(CORE_SOURCES
-        src/shortest_paths/shortest_paths_baseline.cpp
-        src/transitive_closures/transitive_closures_baseline_unpacked.cpp
-        src/transitive_closures/transitive_closures_baseline_packed.cpp
-        src/bottleneck_paths/bottleneck_paths_baseline.cpp
+        src/shortest_paths/sp_baseline.cpp
+        src/transitive_closures/tc_baseline_unpacked.cpp
+        src/transitive_closures/tc_baseline_packed.cpp
+        src/bottleneck_paths/bp_baseline.cpp
         src/util.cpp
 )
 add_library(fw_core STATIC ${CORE_SOURCES})
