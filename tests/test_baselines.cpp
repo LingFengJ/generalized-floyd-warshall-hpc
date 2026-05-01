@@ -70,16 +70,17 @@ std::vector<std::vector<std::size_t>> unpacked_to_adjacency(
 }
 
 std::vector<std::vector<std::size_t>> packed_to_adjacency(
-    const std::uint8_t* matrix, std::size_t n) {
-    const std::size_t bytes_per_row = (n + 7) / 8;
+    const std::uint64_t* matrix, std::size_t n) {
+    constexpr std::size_t bits_per_word = 64;
+    const std::size_t words_per_row = (n + bits_per_word - 1) / bits_per_word;
     std::vector<std::vector<std::size_t>> adjacency(n);
 
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
-            const std::size_t byte_idx = j / 8;
-            const std::uint8_t bit_mask =
-                static_cast<std::uint8_t>(1u << (j % 8));
-            if ((matrix[i * bytes_per_row + byte_idx] & bit_mask) != 0) {
+            const std::size_t word_idx = j / bits_per_word;
+            const std::uint64_t bit_mask =
+                std::uint64_t{1} << (j % bits_per_word);
+            if ((matrix[i * words_per_row + word_idx] & bit_mask) != 0) {
                 adjacency[i].push_back(j);
             }
         }
@@ -201,13 +202,14 @@ TEST(FloydWarshallBaselines, TransitiveClosureUnpackedOracle) {
 }
 
 TEST(FloydWarshallBaselines, TransitiveClosurePackedOracle) {
-    const std::size_t n = 64;
-    const std::size_t bytes_per_row = (n + 7) / 8;
-    const std::size_t total_bytes = n * bytes_per_row;
+    const std::size_t n = 70;
+    constexpr std::size_t bits_per_word = 64;
+    const std::size_t words_per_row = (n + bits_per_word - 1) / bits_per_word;
+    const std::size_t total_words = n * words_per_row;
 
-    std::uint8_t* generated = generate_binary_matrix_packed(n);
-    std::vector<std::uint8_t> closure_baseline(generated,
-                                               generated + total_bytes);
+    std::uint64_t* generated = generate_binary_matrix_packed(n);
+    std::vector<std::uint64_t> closure_baseline(generated,
+                                                generated + total_words);
     const std::vector<std::vector<std::size_t>> adjacency =
         packed_to_adjacency(generated, n);
     destroy_matrix(generated);
@@ -219,11 +221,11 @@ TEST(FloydWarshallBaselines, TransitiveClosurePackedOracle) {
 
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
-            const std::size_t byte_idx = j / 8;
-            const std::uint8_t bit_mask =
-                static_cast<std::uint8_t>(1u << (j % 8));
+            const std::size_t word_idx = j / bits_per_word;
+            const std::uint64_t bit_mask =
+                std::uint64_t{1} << (j % bits_per_word);
             const std::uint8_t packed_value = static_cast<std::uint8_t>(
-                (closure_baseline[i * bytes_per_row + byte_idx] & bit_mask) !=
+                (closure_baseline[i * words_per_row + word_idx] & bit_mask) !=
                 0);
             EXPECT_EQ(packed_value, oracle[i * n + j])
                 << "Difference at (" << i << "," << j << ")";

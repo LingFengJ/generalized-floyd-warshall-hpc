@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdlib>
+#include <limits>
 #include <new>
 #include <random>
 
@@ -75,37 +76,39 @@ double* generate_matrix_bp(const std::size_t n, const double edge_prob,
     return matrix;
 }
 
-std::uint8_t* generate_binary_matrix_packed(const std::size_t n,
-                                            const std::size_t alignment) {
-    const std::size_t bytes_per_row = (n + 7) / 8;
-    const std::size_t bytes = bytes_per_row * n;
+std::uint64_t* generate_binary_matrix_packed(const std::size_t n,
+                                             const std::size_t alignment) {
+    constexpr std::size_t bits_per_word = 64;
+    const std::size_t words_per_row = (n + bits_per_word - 1) / bits_per_word;
+    const std::size_t words = words_per_row * n;
+    const std::size_t bytes = words * sizeof(std::uint64_t);
 
-    auto* matrix = static_cast<uint8_t*>(std::aligned_alloc(
+    auto* matrix = static_cast<std::uint64_t*>(std::aligned_alloc(
         alignment, ((bytes + alignment - 1) / alignment) * alignment));
     if (!matrix) {
         throw std::bad_alloc();
     }
 
-    std::uniform_int_distribution<std::uint8_t> dist(0, 255);
-    for (std::size_t i = 0; i < bytes; i++) {
+    std::uniform_int_distribution<std::uint64_t> dist(
+        0, std::numeric_limits<std::uint64_t>::max());
+    for (std::size_t i = 0; i < words; i++) {
         matrix[i] = dist(rng);
     }
 
-    // Superfluous bits in last byte per row should be set to 0
-    const std::size_t valid_bits = n % 8;
-    const std::uint8_t mask =
-        (valid_bits == 0) ? 0b11111111
-                          : static_cast<std::uint8_t>((1u << valid_bits) - 1);
+    // Superfluous bits in last word per row should be set to 0
+    const std::size_t valid_bits = n % bits_per_word;
+    const std::uint64_t mask =
+        (valid_bits == 0) ? ~std::uint64_t{0}
+                          : ((std::uint64_t{1} << valid_bits) - 1);
     for (std::size_t i = 0; i < n; i++) {
-        matrix[i * bytes_per_row + bytes_per_row - 1] &= mask;
+        matrix[i * words_per_row + words_per_row - 1] &= mask;
     }
 
     for (std::size_t i = 0; i < n; i++) {
-        const std::size_t byte_idx = i / 8;
-        const std::size_t bit_idx = i % 8;
+        const std::size_t word_idx = i / bits_per_word;
+        const std::size_t bit_idx = i % bits_per_word;
 
-        matrix[i * bytes_per_row + byte_idx] |=
-            static_cast<std::uint8_t>(1u << bit_idx);
+        matrix[i * words_per_row + word_idx] |= std::uint64_t{1} << bit_idx;
     }
 
     return matrix;
