@@ -28,6 +28,13 @@ FetchContent_Declare(
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
+find_package(PkgConfig)
+pkg_check_modules(PAPI papi)
+
+if(PAPI_FOUND)
+    add_compile_definitions(USE_PAPI)
+endif()
+
 set(CORE_SOURCES
         src/shortest_paths/sp_baseline.cpp
         src/transitive_closures/tc_baseline_unpacked.cpp
@@ -52,6 +59,11 @@ target_compile_options(fw_core PUBLIC
         -march=native
         >
 )
+
+if(PAPI_FOUND)
+    target_include_directories(fw_core PUBLIC ${PAPI_INCLUDE_DIRS})
+    target_link_libraries(fw_core PUBLIC ${PAPI_LIBRARIES})
+endif()
 
 add_executable(${PROJECT_NAME} src/main.cpp src/benchmarks.cpp)
 target_link_libraries(${PROJECT_NAME} PRIVATE fw_core)

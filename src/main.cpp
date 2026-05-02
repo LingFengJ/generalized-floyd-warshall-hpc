@@ -15,6 +15,8 @@ const std::string APP_DESCRIPTION =
     "three variants.";
 
 int main(int argc, char* argv[]) {
+    init_hardware_counters();
+
     // Parse CLI options
     CLI::App app{"FloydWarshall36"};
     app.description(APP_DESCRIPTION);

@@ -51,17 +51,106 @@
 #include "kperf.h"
 #endif
 
+#if defined(__x86_64__) && defined(USE_PAPI)
+#include <papi.h>
+#include <iostream>
+#include <cstdlib>
+
+// To be initialized in main.cpp
+inline void init_papi() {
+  int retval = PAPI_library_init(PAPI_VER_CURRENT);
+  if (retval != PAPI_VER_CURRENT) {
+    std::cerr << "Error initializing PAPI" << std::endl;
+    exit(1);
+  }
+}
+#endif
+
+/* =========================================================================
+ * Metrics struct
+ * ========================================================================= */
+
+struct BenchmarkResults {
+  double cycles = 0.0;
+  long long l1_dcm = 0;  // L1 Data Cache Misses
+  long long l2_dcm = 0;  // L2 Data Cache Misses
+  long long tot_ins = 0; // Total Instructions Executed
+};
+
 /* =========================================================================
  * Timing Functions
  * ========================================================================= */
 
 #ifdef __x86_64__
-double rdtsc(const std::function<void()>& fn) {
+
+#ifdef USE_PAPI
+BenchmarkResults rdpapi(const std::function<void()>& fn) {
+  int i, num_runs = NUM_RUNS;
+  BenchmarkResults res;
+  int EventSet = PAPI_NULL;
+  long long values[4];
+
+  PAPI_create_eventset(&EventSet);
+  PAPI_add_event(EventSet, PAPI_TOT_CYC);
+  PAPI_add_event(EventSet, PAPI_TOT_INS);
+  PAPI_add_event(EventSet, PAPI_L1_DCM);
+  PAPI_add_event(EventSet, PAPI_L2_DCM);
+
+#ifdef CALIBRATE
+  while (num_runs < (1 << 14)) {
+    PAPI_start(EventSet);
+    for (i = 0; i < num_runs; ++i) {
+      fn();
+    }
+    PAPI_stop(EventSet, values);
+
+    if (values[0] >= CYCLES_REQUIRED) break;
+    num_runs *= 2;
+  }
+#endif
+
+  // Measurement phase
+  std::vector<double> cycle_results;
+  std::vector<long long> l1_results, l2_results, ins_results;
+
+  for (int rep = 0; rep < NUM_REPS; rep++) {
+    PAPI_start(EventSet);
+    for (i = 0; i < num_runs; ++i) {
+      fn();
+    }
+    PAPI_stop(EventSet, values);
+
+    cycle_results.push_back((double)values[0] / num_runs);
+    ins_results.push_back(values[1] / num_runs);
+    l1_results.push_back(values[2] / num_runs);
+    l2_results.push_back(values[3] / num_runs);
+  }
+
+  PAPI_cleanup_eventset(EventSet);
+  PAPI_destroy_eventset(&EventSet);
+
+  std::sort(cycle_results.begin(), cycle_results.end());
+  std::sort(ins_results.begin(), ins_results.end());
+  std::sort(l1_results.begin(), l1_results.end());
+  std::sort(l2_results.begin(), l2_results.end());
+
+  res.cycles = cycle_results[NUM_REPS / 2];
+  res.tot_ins = ins_results[NUM_REPS / 2];
+  res.l1_dcm = l1_results[NUM_REPS / 2];
+  res.l2_dcm = l2_results[NUM_REPS / 2];
+
+  return res;
+}
+#endif
+
+// Fallback to rdtsc (past implementation without PAPI)
+BenchmarkResults rdtsc(const std::function<void()>& fn) {
   int i, num_runs;
   myInt64 cycles;
   myInt64 start;
   num_runs = NUM_RUNS;
   std::vector<double> results;
+  BenchmarkResults res;
 
   /* CALIBRATION PHASE:
    * We run the computation repeatedly until enough cycles have passed
@@ -94,15 +183,17 @@ double rdtsc(const std::function<void()>& fn) {
   }
 
   std::sort(results.begin(), results.end());
-  return results[NUM_REPS / 2];
+  res.cycles = results[NUM_REPS / 2];
+  return res;
 }
 #endif
 
 #ifdef __aarch64__
-double rdvct(const std::function<void()>& fn) {
+BenchmarkResults rdvct(const std::function<void()>& fn) {
   int i, num_runs = NUM_RUNS;
   TIMESTAMP cycles, start;
   std::vector<double> results;
+  BenchmarkResults res;
 
 #ifdef CALIBRATE
   while (num_runs < (1 << 14)) {
@@ -128,15 +219,17 @@ double rdvct(const std::function<void()>& fn) {
   }
 
   std::sort(results.begin(), results.end());
-  return results[NUM_REPS / 2];
+  res.cycles = results[NUM_REPS / 2];
+  return res;
 }
 
 #ifdef PMU
-double rdpmu(const std::function<void()>& fn) {
+BenchmarkResults rdpmu(const std::function<void()>& fn) {
   kperf_init();
   int i, num_runs = NUM_RUNS;
   struct performance_counters startperf, endperf;
   std::vector<double> results;
+  BenchmarkResults res;
 
 #ifdef CALIBRATE
   while (num_runs < (1 << 14)) {
@@ -165,7 +258,8 @@ double rdpmu(const std::function<void()>& fn) {
   }
 
   std::sort(results.begin(), results.end());
-  return results[NUM_REPS / 2];
+  res.cycles = results[NUM_REPS / 2];
+  return res;
 }
 #endif
 #endif

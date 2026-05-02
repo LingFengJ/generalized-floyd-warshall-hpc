@@ -3,6 +3,8 @@
 #include <functional>
 #include <string>
 
+void init_hardware_counters();
+
 void run_benchmarks_for_size(std::size_t n);
 void run_benchmark(const std::string& name, std::size_t n,
                    const std::function<void()>& fn,

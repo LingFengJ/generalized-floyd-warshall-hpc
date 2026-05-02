@@ -22,6 +22,12 @@ struct Benchmark {
 
 static std::vector<Benchmark> benchmarks;
 
+void init_hardware_counters() {
+#if defined(__x86_64__) && defined(USE_PAPI)
+    init_papi();
+#endif
+}
+
 void run_benchmarks_for_size(const std::size_t n) {
     // SP
     auto* C1 = generate_matrix_sp(n);
@@ -53,18 +59,28 @@ void run_benchmarks_for_size(const std::size_t n) {
 void run_benchmark(const std::string& name, const std::size_t n,
                    const std::function<void()>& fn,
                    const std::function<void()>& cleanup_fn) {
-    double cycles;
+    BenchmarkResults res;
 
-#ifdef __x86_64__
-    cycles = rdtsc(fn);
+#if defined(__x86_64__)
+#ifdef USE_PAPI
+    res = rdpapi(fn);
+    double ipc = (res.cycles > 0) ? ((double)res.tot_ins / res.cycles) : 0.0;
+
     std::cout << "[" << name << "] n = " << n
-              << ", x86_64 TSC (median): " << cycles << " cycles" << std::endl;
+              << ", x86_64 PAPI (median): " << res.cycles << " cycles | "
+              << "IPC: " << ipc << " | "
+              << "L1_DCM: " << res.l1_dcm << " | "
+              << "L2_DCM: " << res.l2_dcm << std::endl;
+#else
+    res = rdtsc(fn);
+    std::cout << "[" << name << "] n = " << n
+              << ", x86_64 TSC (median): " << res.cycles << " cycles" << std::endl;
 #endif
 
-#if defined(__aarch64__) && defined(PMU)
-    cycles = rdpmu(fn);
+#elif defined(__aarch64__) && defined(PMU)
+    res = rdpmu(fn);
     std::cout << "[" << name << "] n = " << n
-              << ", aarch64 PMU (median): " << static_cast<uint64_t>(cycles)
+              << ", aarch64 PMU (median): " << static_cast<uint64_t>(res.cycles)
               << " cycles" << std::endl;
 #endif
 
