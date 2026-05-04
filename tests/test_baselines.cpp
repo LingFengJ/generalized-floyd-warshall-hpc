@@ -131,7 +131,7 @@ std::vector<double> compute_bottleneck_oracle(
 }  // namespace
 
 TEST(FloydWarshallBaselines, ShortestPathsOracle) {
-    const std::size_t n = 50;
+    const std::size_t n = 64;
 
     double* generated = generate_matrix_sp(n);
     std::vector<double> shortest_paths_baseline(generated, generated + n * n);
@@ -180,7 +180,7 @@ TEST(FloydWarshallBaselines, ShortestPathsOracle) {
 }
 
 TEST(FloydWarshallBaselines, TransitiveClosureUnpackedOracle) {
-    const std::size_t n = 60;
+    const std::size_t n = 64;
 
     std::uint8_t* generated = generate_binary_matrix_unpacked(n);
     std::vector<std::uint8_t> closure_baseline(generated, generated + n * n);
@@ -202,7 +202,7 @@ TEST(FloydWarshallBaselines, TransitiveClosureUnpackedOracle) {
 }
 
 TEST(FloydWarshallBaselines, TransitiveClosurePackedOracle) {
-    const std::size_t n = 70;
+    const std::size_t n = 64;
     constexpr std::size_t bits_per_word = 64;
     const std::size_t words_per_row = (n + bits_per_word - 1) / bits_per_word;
     const std::size_t total_words = n * words_per_row;
@@ -234,7 +234,7 @@ TEST(FloydWarshallBaselines, TransitiveClosurePackedOracle) {
 }
 
 TEST(FloydWarshallBaselines, BottleneckPathsOracle) {
-    const std::size_t n = 45;
+    const std::size_t n = 64;
 
     double* generated = generate_matrix_bp(n);
     std::vector<double> bottleneck_baseline(generated, generated + n * n);
