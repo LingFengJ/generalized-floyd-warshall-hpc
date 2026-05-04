@@ -35,6 +35,21 @@ void run_benchmarks_for_size(const std::size_t n) {
         "fw_sp_baseline", n, [=] { fw_sp_baseline(C1, n); },
         [=] { destroy_matrix(C1); });
 
+    C1 = generate_matrix_sp(n);
+    run_benchmark(
+        "fw_sp_tiled_fwi", n, [=] { fw_sp_tiled_fwi(C1, n); },
+        [=] { destroy_matrix(C1); });
+
+    C1 = generate_matrix_sp(n);
+    run_benchmark(
+        "fw_sp_tiled_fwt", n, [=] { fw_sp_tiled_fwt(C1, n); },
+        [=] { destroy_matrix(C1); });
+
+    C1 = generate_matrix_sp(n);
+    run_benchmark(
+        "fw_sp_tiled_fwd", n, [=] { fw_sp_tiled_fwd(C1, n); },
+        [=] { destroy_matrix(C1); });
+
     // TC (unpacked)
     auto* C2_unpacked = generate_binary_matrix_unpacked(n);
     run_benchmark(
@@ -53,6 +68,21 @@ void run_benchmarks_for_size(const std::size_t n) {
     auto* C3 = generate_matrix_bp(n);
     run_benchmark(
         "fw_bp_baseline", n, [=] { fw_bp_baseline(C3, n); },
+        [=] { destroy_matrix(C3); });
+
+    C3 = generate_matrix_bp(n);
+    run_benchmark(
+        "fw_bp_tiled_fwi", n, [=] { fw_bp_tiled_fwi(C3, n); },
+        [=] { destroy_matrix(C3); });
+
+    C3 = generate_matrix_bp(n);
+    run_benchmark(
+        "fw_bp_tiled_fwt", n, [=] { fw_bp_tiled_fwt(C3, n); },
+        [=] { destroy_matrix(C3); });
+
+    C3 = generate_matrix_bp(n);
+    run_benchmark(
+        "fw_bp_tiled_fwd", n, [=] { fw_bp_tiled_fwd(C3, n); },
         [=] { destroy_matrix(C3); });
 };
 
@@ -74,7 +104,8 @@ void run_benchmark(const std::string& name, const std::size_t n,
 #else
     res = rdtsc(fn);
     std::cout << "[" << name << "] n = " << n
-              << ", x86_64 TSC (median): " << res.cycles << " cycles" << std::endl;
+              << ", x86_64 TSC (median): " << res.cycles << " cycles"
+              << std::endl;
 #endif
 
 #elif defined(__aarch64__) && defined(PMU)

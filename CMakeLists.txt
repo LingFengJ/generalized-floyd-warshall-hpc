@@ -67,8 +67,8 @@ if (PAPI_FOUND)
     target_link_libraries(fw_core PUBLIC ${PAPI_LIBRARIES})
 endif ()
 
-add_executable(${PROJECT_NAME} src/main.cpp src/benchmarks.cpp)
-target_link_libraries(${PROJECT_NAME} PRIVATE fw_core)
+add_executable(fw src/main.cpp src/benchmarks.cpp)
+target_link_libraries(fw PRIVATE fw_core)
 
 add_executable(fw_profiling src/profiling_main.cpp)
 target_link_libraries(fw_profiling PRIVATE fw_core)
