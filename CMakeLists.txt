@@ -31,15 +31,17 @@ FetchContent_MakeAvailable(googletest)
 find_package(PkgConfig)
 pkg_check_modules(PAPI papi)
 
-if(PAPI_FOUND)
+if (PAPI_FOUND)
     add_compile_definitions(USE_PAPI)
-endif()
+endif ()
 
 set(CORE_SOURCES
         src/shortest_paths/sp_baseline.cpp
+        src/shortest_paths/sp_tiled.cpp
         src/transitive_closures/tc_baseline_unpacked.cpp
         src/transitive_closures/tc_baseline_packed.cpp
         src/bottleneck_paths/bp_baseline.cpp
+        src/bottleneck_paths/bp_tiled.cpp
         src/util.cpp
 )
 add_library(fw_core STATIC ${CORE_SOURCES})
@@ -60,10 +62,10 @@ target_compile_options(fw_core PUBLIC
         >
 )
 
-if(PAPI_FOUND)
+if (PAPI_FOUND)
     target_include_directories(fw_core PUBLIC ${PAPI_INCLUDE_DIRS})
     target_link_libraries(fw_core PUBLIC ${PAPI_LIBRARIES})
-endif()
+endif ()
 
 add_executable(${PROJECT_NAME} src/main.cpp src/benchmarks.cpp)
 target_link_libraries(${PROJECT_NAME} PRIVATE fw_core)

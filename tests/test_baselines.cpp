@@ -78,8 +78,8 @@ std::vector<std::vector<std::size_t>> packed_to_adjacency(
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
             const std::size_t word_idx = j / bits_per_word;
-            const std::uint64_t bit_mask =
-                std::uint64_t{1} << (j % bits_per_word);
+            const std::uint64_t bit_mask = std::uint64_t{1}
+                                           << (j % bits_per_word);
             if ((matrix[i * words_per_row + word_idx] & bit_mask) != 0) {
                 adjacency[i].push_back(j);
             }
@@ -131,7 +131,7 @@ std::vector<double> compute_bottleneck_oracle(
 }  // namespace
 
 TEST(FloydWarshallBaselines, ShortestPathsOracle) {
-    const std::size_t n = 50;
+    const std::size_t n = 64;
 
     double* generated = generate_matrix_sp(n);
     std::vector<double> shortest_paths_baseline(generated, generated + n * n);
@@ -222,8 +222,8 @@ TEST(FloydWarshallBaselines, TransitiveClosurePackedOracle) {
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
             const std::size_t word_idx = j / bits_per_word;
-            const std::uint64_t bit_mask =
-                std::uint64_t{1} << (j % bits_per_word);
+            const std::uint64_t bit_mask = std::uint64_t{1}
+                                           << (j % bits_per_word);
             const std::uint8_t packed_value = static_cast<std::uint8_t>(
                 (closure_baseline[i * words_per_row + word_idx] & bit_mask) !=
                 0);
@@ -234,7 +234,7 @@ TEST(FloydWarshallBaselines, TransitiveClosurePackedOracle) {
 }
 
 TEST(FloydWarshallBaselines, BottleneckPathsOracle) {
-    const std::size_t n = 45;
+    const std::size_t n = 64;
 
     double* generated = generate_matrix_bp(n);
     std::vector<double> bottleneck_baseline(generated, generated + n * n);
