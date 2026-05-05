@@ -8,10 +8,20 @@
 Both files use the shared oracle helpers in `fw_test_utils.hpp`, so new tests
 should not duplicate Boost or bottleneck-oracle setup.
 
+The helpers pass the matrices returned by `util.cpp` directly to the function
+under test as raw pointers. Do not copy those matrices into `std::vector` and
+then call `.data()` for optimized kernels: the util generators currently return
+64-byte aligned allocations, while `std::vector` does not promise that alignment.
+
 ## Adding An Optimized Function
 
-Add the function declaration to the matching source header, then add one line in
-`tests/test_optimizations.cpp::register_functions()`.
+`InputKind` is the local enum in `tests/test_optimizations.cpp` that selects
+which matrix generator and oracle helper to use. It is not a macro and should
+not be replaced with `double` or `uint64_t`; choose the value matching the
+function's input matrix type.
+
+Add the function declaration to the matching source header, then add one line
+in `tests/test_optimizations.cpp::register_functions()`.
 
 Examples:
 
@@ -33,6 +43,29 @@ TransitiveClosurePacked   void(std::uint64_t*, std::size_t)
 
 The default oracle size is `n = 64`, which is intentionally divisible by 64 for
 the packed TC path.
+
+## Example: New Packed TC Optimization
+
+Suppose the new implementation is in
+`src/transitive_closures/tc_scalar_replacement.cpp` and has this signature:
+
+```cpp
+void fw_tc_scalar_replacement(std::uint64_t* C, std::size_t n);
+```
+
+Steps:
+
+1. Declare it in `src/transitive_closures/transitive_closures.hpp`.
+2. Add `src/transitive_closures/tc_scalar_replacement.cpp` to `CORE_SOURCES` in
+   `CMakeLists.txt` because it is a new source file.
+3. Add one test registration line:
+
+```cpp
+add_function(InputKind::TransitiveClosurePacked, &fw_tc_scalar_replacement,
+             "fw_tc_scalar_replacement");
+```
+
+4. Run the tests.
 
 ## Running
 

@@ -15,6 +15,10 @@ add_function(InputKind::TransitiveClosurePacked, &fw_tc_baseline_packed,
              "fw_tc_baseline_packed");
 ```
 
+`InputKind` is the local enum in `src/benchmarks.cpp` that selects the input
+matrix generator. It is not a macro and should not be replaced with `double` or
+`uint64_t`; choose the value matching the function's input matrix type.
+
 Use the matching input kind for the function signature:
 
 ```text
@@ -23,6 +27,29 @@ BottleneckPath            void(double*, std::size_t)
 TransitiveClosureUnpacked void(std::uint8_t*, std::size_t)
 TransitiveClosurePacked   void(std::uint64_t*, std::size_t)
 ```
+
+## Example: New Packed TC Optimization
+
+Suppose the new implementation is in
+`src/transitive_closures/tc_scalar_replacement.cpp` and has this signature:
+
+```cpp
+void fw_tc_scalar_replacement(std::uint64_t* C, std::size_t n);
+```
+
+Steps:
+
+1. Declare it in `src/transitive_closures/transitive_closures.hpp`.
+2. Add `src/transitive_closures/tc_scalar_replacement.cpp` to `CORE_SOURCES` in
+   `CMakeLists.txt` because it is a new source file.
+3. Add one benchmark registration line in `src/benchmarks.cpp`:
+
+```cpp
+add_function(InputKind::TransitiveClosurePacked, &fw_tc_scalar_replacement,
+             "fw_tc_scalar_replacement");
+```
+
+4. Use input sizes divisible by 64 when running it.
 
 ## Running
 

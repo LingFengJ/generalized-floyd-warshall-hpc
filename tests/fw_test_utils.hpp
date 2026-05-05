@@ -138,6 +138,7 @@ inline void expect_shortest_path_correct(DoubleMatrixFunction fn,
     SCOPED_TRACE(name);
 
     double* C = generate_matrix_sp(n);
+    EXPECT_EQ(reinterpret_cast<std::uintptr_t>(C) % 64, 0u);
 
     using Graph =
         boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS,
@@ -189,22 +190,23 @@ inline void expect_tc_unpacked_correct(TcUnpackedFunction fn,
     SCOPED_TRACE(name);
 
     std::uint8_t* generated = generate_binary_matrix_unpacked(n);
-    std::vector<std::uint8_t> closure(generated, generated + n * n);
+    EXPECT_EQ(reinterpret_cast<std::uintptr_t>(generated) % 64, 0u);
     const std::vector<std::vector<std::size_t>> adjacency =
         unpacked_to_adjacency(generated, n);
-    destroy_matrix(generated);
 
     const std::vector<std::uint8_t> oracle =
         compute_transitive_closure_oracle(adjacency, n);
 
-    fn(closure.data(), n);
+    fn(generated, n);
 
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
-            EXPECT_EQ(closure[i * n + j], oracle[i * n + j])
+            EXPECT_EQ(generated[i * n + j], oracle[i * n + j])
                 << "Difference at (" << i << "," << j << ")";
         }
     }
+
+    destroy_matrix(generated);
 }
 
 inline void expect_tc_packed_correct(TcPackedFunction fn,
@@ -214,18 +216,16 @@ inline void expect_tc_packed_correct(TcPackedFunction fn,
 
     constexpr std::size_t bits_per_word = 64;
     const std::size_t words_per_row = (n + bits_per_word - 1) / bits_per_word;
-    const std::size_t total_words = n * words_per_row;
 
     std::uint64_t* generated = generate_binary_matrix_packed(n);
-    std::vector<std::uint64_t> closure(generated, generated + total_words);
+    EXPECT_EQ(reinterpret_cast<std::uintptr_t>(generated) % 64, 0u);
     const std::vector<std::vector<std::size_t>> adjacency =
         packed_to_adjacency(generated, n);
-    destroy_matrix(generated);
 
     const std::vector<std::uint8_t> oracle =
         compute_transitive_closure_oracle(adjacency, n);
 
-    fn(closure.data(), n);
+    fn(generated, n);
 
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
@@ -233,11 +233,13 @@ inline void expect_tc_packed_correct(TcPackedFunction fn,
             const std::uint64_t bit_mask = std::uint64_t{1}
                                            << (j % bits_per_word);
             const std::uint8_t function_value = static_cast<std::uint8_t>(
-                (closure[i * words_per_row + word_idx] & bit_mask) != 0);
+                (generated[i * words_per_row + word_idx] & bit_mask) != 0);
             EXPECT_EQ(function_value, oracle[i * n + j])
                 << "Difference at (" << i << "," << j << ")";
         }
     }
+
+    destroy_matrix(generated);
 }
 
 inline void expect_bottleneck_path_correct(DoubleMatrixFunction fn,
@@ -246,6 +248,7 @@ inline void expect_bottleneck_path_correct(DoubleMatrixFunction fn,
     SCOPED_TRACE(name);
 
     double* C = generate_matrix_bp(n);
+    EXPECT_EQ(reinterpret_cast<std::uintptr_t>(C) % 64, 0u);
     std::vector<std::vector<std::pair<std::size_t, double>>> adjacency(n);
 
     for (std::size_t i = 0; i < n; ++i) {
