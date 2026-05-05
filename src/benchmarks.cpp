@@ -2,6 +2,7 @@
 
 #include <timing/timing.h>
 
+#include <cstdint>
 #include <functional>
 #include <iostream>
 #include <string>
@@ -15,12 +16,30 @@
 
 struct Benchmark {
     std::string name;
+    std::function<void(std::size_t)> run;
+};
+
+struct AdHocBenchmark {
+    std::string name;
     std::size_t n;
     std::function<void()> fn;
     std::function<void()> cleanup_fn;
 };
 
 static std::vector<Benchmark> benchmarks;
+static std::vector<AdHocBenchmark> ad_hoc_benchmarks;
+static bool benchmarks_registered = false;
+
+enum class InputKind {
+    ShortestPath,
+    TransitiveClosureUnpacked,
+    TransitiveClosurePacked,
+    BottleneckPath,
+};
+
+using DoubleMatrixFunction = void (*)(double*, std::size_t);
+using TcUnpackedFunction = void (*)(std::uint8_t*, std::size_t);
+using TcPackedFunction = void (*)(std::uint64_t*, std::size_t);
 
 void init_hardware_counters() {
 #if defined(__x86_64__) && defined(USE_PAPI)
@@ -28,92 +47,88 @@ void init_hardware_counters() {
 #endif
 }
 
+void add_function(InputKind input_kind, DoubleMatrixFunction fn,
+                  std::string name) {
+    benchmarks.push_back(
+        {name, [input_kind, fn, name](const std::size_t n) {
+             double* C = (input_kind == InputKind::ShortestPath)
+                             ? generate_matrix_sp(n)
+                             : generate_matrix_bp(n);
+             run_benchmark(
+                 name, n, [=] { fn(C, n); }, [=] { destroy_matrix(C); });
+         }});
+}
+
+void add_function(InputKind input_kind, TcUnpackedFunction fn,
+                  std::string name) {
+    benchmarks.push_back(
+        {name, [input_kind, fn, name](const std::size_t n) {
+             if (input_kind != InputKind::TransitiveClosureUnpacked) {
+                 return;
+             }
+
+             std::uint8_t* C = generate_binary_matrix_unpacked(n);
+             run_benchmark(
+                 name, n, [=] { fn(C, n); }, [=] { destroy_matrix(C); });
+         }});
+}
+
+void add_function(InputKind input_kind, TcPackedFunction fn, std::string name) {
+    benchmarks.push_back(
+        {name, [input_kind, fn, name](const std::size_t n) {
+             if (input_kind != InputKind::TransitiveClosurePacked) {
+                 return;
+             }
+
+             std::uint64_t* C = generate_binary_matrix_packed(n);
+             run_benchmark(
+                 name, n, [=] { fn(C, n); }, [=] { destroy_matrix(C); });
+         }});
+}
+
+void register_functions() {
+    add_function(InputKind::ShortestPath, &fw_sp_baseline, "fw_sp_baseline");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi, "fw_sp_tiled_fwi");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx2,
+                 "fw_sp_tiled_fwi_avx2");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwt, "fw_sp_tiled_fwt");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwt_avx2,
+                 "fw_sp_tiled_fwt_avx2");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd, "fw_sp_tiled_fwd");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd_avx2,
+                 "fw_sp_tiled_fwd_avx2");
+
+    add_function(InputKind::TransitiveClosureUnpacked,
+                 &fw_tc_baseline_unpacked, "fw_tc_baseline_unpacked");
+    add_function(InputKind::TransitiveClosurePacked, &fw_tc_baseline_packed,
+                 "fw_tc_baseline_packed");
+
+    add_function(InputKind::BottleneckPath, &fw_bp_baseline, "fw_bp_baseline");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi, "fw_bp_tiled_fwi");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_avx2,
+                 "fw_bp_tiled_fwi_avx2");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwt, "fw_bp_tiled_fwt");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwt_avx2,
+                 "fw_bp_tiled_fwt_avx2");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd, "fw_bp_tiled_fwd");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_avx2,
+                 "fw_bp_tiled_fwd_avx2");
+}
+
+void ensure_benchmarks_registered() {
+    if (benchmarks_registered) {
+        return;
+    }
+
+    register_functions();
+    benchmarks_registered = true;
+}
+
 void run_benchmarks_for_size(const std::size_t n) {
-    // SP
-    auto* C1 = generate_matrix_sp(n);
-    run_benchmark(
-        "fw_sp_baseline", n, [=] { fw_sp_baseline(C1, n); },
-        [=] { destroy_matrix(C1); });
-
-    C1 = generate_matrix_sp(n);
-    run_benchmark(
-        "fw_sp_tiled_fwi", n, [=] { fw_sp_tiled_fwi(C1, n); },
-        [=] { destroy_matrix(C1); });
-
-    C1 = generate_matrix_sp(n);
-    run_benchmark(
-        "fw_sp_tiled_fwi_avx2", n, [=] { fw_sp_tiled_fwi_avx2(C1, n); },
-        [=] { destroy_matrix(C1); });
-
-    C1 = generate_matrix_sp(n);
-    run_benchmark(
-        "fw_sp_tiled_fwt", n, [=] { fw_sp_tiled_fwt(C1, n); },
-        [=] { destroy_matrix(C1); });
-
-    C1 = generate_matrix_sp(n);
-    run_benchmark(
-        "fw_sp_tiled_fwt_avx2", n, [=] { fw_sp_tiled_fwt_avx2(C1, n); },
-        [=] { destroy_matrix(C1); });
-
-    C1 = generate_matrix_sp(n);
-    run_benchmark(
-        "fw_sp_tiled_fwd", n, [=] { fw_sp_tiled_fwd(C1, n); },
-        [=] { destroy_matrix(C1); });
-
-    C1 = generate_matrix_sp(n);
-    run_benchmark(
-        "fw_sp_tiled_fwd_avx2", n, [=] { fw_sp_tiled_fwd_avx2(C1, n); },
-        [=] { destroy_matrix(C1); });
-
-    // TC (unpacked)
-    auto* C2_unpacked = generate_binary_matrix_unpacked(n);
-    run_benchmark(
-        "fw_tc_baseline_unpacked", n,
-        [=] { fw_tc_baseline_unpacked(C2_unpacked, n); },
-        [=] { destroy_matrix(C2_unpacked); });
-
-    // TC (packed)
-    auto* C2_packed = generate_binary_matrix_packed(n);
-    run_benchmark(
-        "fw_tc_baseline_packed", n,
-        [=] { fw_tc_baseline_packed(C2_packed, n); },
-        [=] { destroy_matrix(C2_packed); });
-
-    // BP
-    auto* C3 = generate_matrix_bp(n);
-    run_benchmark(
-        "fw_bp_baseline", n, [=] { fw_bp_baseline(C3, n); },
-        [=] { destroy_matrix(C3); });
-
-    C3 = generate_matrix_bp(n);
-    run_benchmark(
-        "fw_bp_tiled_fwi", n, [=] { fw_bp_tiled_fwi(C3, n); },
-        [=] { destroy_matrix(C3); });
-
-    C3 = generate_matrix_bp(n);
-    run_benchmark(
-        "fw_bp_tiled_fwi_avx2", n, [=] { fw_bp_tiled_fwi_avx2(C3, n); },
-        [=] { destroy_matrix(C3); });
-
-    C3 = generate_matrix_bp(n);
-    run_benchmark(
-        "fw_bp_tiled_fwt", n, [=] { fw_bp_tiled_fwt(C3, n); },
-        [=] { destroy_matrix(C3); });
-
-    C3 = generate_matrix_bp(n);
-    run_benchmark(
-        "fw_bp_tiled_fwt_avx2", n, [=] { fw_bp_tiled_fwt_avx2(C3, n); },
-        [=] { destroy_matrix(C3); });
-
-    C3 = generate_matrix_bp(n);
-    run_benchmark(
-        "fw_bp_tiled_fwd", n, [=] { fw_bp_tiled_fwd(C3, n); },
-        [=] { destroy_matrix(C3); });
-
-    C3 = generate_matrix_bp(n);
-    run_benchmark(
-        "fw_bp_tiled_fwd_avx2", n, [=] { fw_bp_tiled_fwd_avx2(C3, n); },
-        [=] { destroy_matrix(C3); });
+    ensure_benchmarks_registered();
+    for (const auto& benchmark : benchmarks) {
+        benchmark.run(n);
+    }
 };
 
 void run_benchmark(const std::string& name, const std::size_t n,
@@ -149,7 +164,7 @@ void run_benchmark(const std::string& name, const std::size_t n,
 }
 
 void run_benchmarks() {
-    for (const auto& [name, n, fn, cleanup_fn] : benchmarks) {
+    for (const auto& [name, n, fn, cleanup_fn] : ad_hoc_benchmarks) {
         run_benchmark(name, n, fn, cleanup_fn);
     }
 }
@@ -157,8 +172,8 @@ void run_benchmarks() {
 void register_benchmark(std::string name, std::size_t n,
                         std::function<void()> fn,
                         std::function<void()> cleanup_fn) {
-    benchmarks.push_back(
+    ad_hoc_benchmarks.push_back(
         {std::move(name), n, std::move(fn), std::move(cleanup_fn)});
 }
 
-void clear_benchmarks() { benchmarks.clear(); }
+void clear_benchmarks() { ad_hoc_benchmarks.clear(); }
