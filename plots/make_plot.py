@@ -48,7 +48,12 @@ cycles_data = {}
 
 
 # Regex to match lines like: [fw_sp_baseline] n = 100, x86_64 TSC (median): 1.20123e+06 cycles (supports scientific notation)
-line_re = re.compile(r"\[(?P<func>[^\]]+)\]\s+n\s*=\s*(?P<n>\d+),.*?:\s*(?P<cycles>[\deE\+\.-]+)\s*cycles")
+line_re = re.compile(
+	r"\[(?P<func>[^\]]+)\]\s+n\s*=\s*(?P<n>\d+),.*?(?P<cycles>[\deE\+\.-]+)\s*cycles\s*"
+	r"(?:\|\s*IPC:\s*(?P<ipc>[\deE\+\.-]+)\s*)?"
+	r"(?:\|\s*L1_DCM:\s*(?P<l1>[\deE\+\.-]+)\s*)?"
+	r"(?:\|\s*L2_DCM:\s*(?P<l2>[\deE\+\.-]+))?"
+)
 
 with open(args.path, 'r') as file:
 	for line in file:
@@ -57,9 +62,17 @@ with open(args.path, 'r') as file:
 			func = m.group('func')
 			n = int(m.group('n'))
 			cycles = float(m.group('cycles'))
+			l1_miss = float(m.group('l1')) if m.group('l1') else None
+			l2_miss = float(m.group('l2')) if m.group('l2') else None
+
 			if func not in cycles_data:
 				cycles_data[func] = {}
-			cycles_data[func][n] = cycles
+
+			cycles_data[func][n] = {
+				'cycles': cycles,
+				'l1': l1_miss,
+				'l2': l2_miss
+			}
 
 
 # Set font
@@ -85,48 +98,75 @@ for group, funcs in groups.items():
 		continue
 	if not funcs:
 		continue
-	fig, ax = plt.subplots(figsize=(13, 8))  # Change values to change size of the picture
-	fig.patch.set_facecolor("#ffffff")  # background color
-	ax.set_facecolor("#ededed")  # background color inside
-	all_n_vals = []
-	all_perf_vals = []
 
-	for idx, func in enumerate(sorted(funcs)):
-		# get data for plotting
-		n_vals = sorted(cycles_data[func].keys())
-		# Compute performance using the respective opcount function
-		perf_vals = [opcount_for_func(group, func, n) / cycles_data[func][n] for n in n_vals]
-		# add data to group list (to find max later)
-		all_n_vals.extend(n_vals)
-		all_perf_vals.extend(perf_vals)
-		# Plot the performance curve for this function
-		ax.plot(n_vals, perf_vals, marker='o', linewidth=2, markersize=6, color=colors[idx % len(colors)], label=func)
-	
-	ax.set_xlabel('Input Size n', fontsize=16)
-	ax.set_title(f'Performance Plot: {group_titles.get(group)}', fontsize=20, fontweight='bold', pad=30)
-	ax.annotate('Performance (modeled operations/cycle)', xy=(0, 1.01), xycoords=('axes fraction', 'axes fraction'), ha='left', va='bottom', fontsize=16, rotation=0, fontweight='normal')
+	metrics = [
+		('Performance', 'Performance (modeled operations/cycle)', 'plot_{group}_perf.png'),
+		('L1 Cache Misses', 'Absolute Misses', 'plot_{group}_l1.png'),
+		('L2 Cache Misses', 'Absolute Misses', 'plot_{group}_l2.png')
+	]
 
-	# Dynamic axis limits
-	x_max = max(all_n_vals)
-	ax.set_xlim(0, x_max * 1.05)
-	y_max = max(all_perf_vals)
-	ax.set_ylim(0, y_max * 1.05)
+	for metric_name, y_label, file_template in metrics:
+		fig, ax = plt.subplots(figsize=(13, 8))  # Change values to change size of the picture
+		fig.patch.set_facecolor("#ffffff")  # background color
+		ax.set_facecolor("#ededed")  # background color inside
 
-	ax.set_axisbelow(True) 
-	ax.grid(True, color='white', alpha=0.8, zorder=0, linewidth=2)
-	ax.legend(fontsize=14)
-	if all_n_vals:
-		plt.xticks(sorted(set(all_n_vals)), rotation=45, fontsize=14)  # Set x-ticks to all unique input sizes
-	plt.yticks(fontsize=14)
-	plt.tight_layout(rect=[0, 0, 1, 0.92])
+		all_n_vals = []
+		all_y_vals = []
+		valid_plot = False
 
-	# Save plot as image
-	if args.save:
-		import os
-		script_dir = os.path.dirname(os.path.abspath(__file__))
-		img_name = f"plot_{group}.png"
-		img_path = os.path.join(script_dir, img_name)
-		plt.savefig(img_path, bbox_inches='tight', dpi=200)
-		print(f"Saved plot to {img_path}")
-	if not args.save:
-		plt.show()
+		for idx, func in enumerate(sorted(funcs)):
+			# get data for plotting
+			n_vals = sorted(cycles_data[func].keys())
+
+			y_vals = []
+			for n in n_vals:
+				data = cycles_data[func][n]
+
+				if metric_name == 'Performance':
+					y_vals.append(opcount_for_func(group, func, n) / data['cycles'])
+				elif metric_name == 'L1 Cache Misses' and data['l1'] is not None:
+					y_vals.append(data['l1'])
+				elif metric_name == 'L2 Cache Misses' and data['l2'] is not None:
+					y_vals.append(data['l2'])
+
+			if not y_vals:
+				continue
+
+			valid_plot = True
+			all_n_vals.extend(n_vals)
+			all_y_vals.extend(y_vals)
+			ax.plot(n_vals, y_vals, marker='o', linewidth=2, markersize=6, color=colors[idx % len(colors)], label=func)
+
+		if not valid_plot:
+			plt.close(fig)
+			continue
+
+		ax.set_xlabel('Input Size n', fontsize=16)
+		ax.set_title(f'{metric_name}: {group_titles.get(group)}', fontsize=20, fontweight='bold', pad=30)
+		ax.annotate(y_label, xy=(0, 1.01), xycoords=('axes fraction', 'axes fraction'), ha='left', va='bottom', fontsize=16, rotation=0)
+
+		# Dynamic axis limits
+		ax.set_xlim(0, max(all_n_vals) * 1.05)
+		ax.set_ylim(0, max(all_y_vals) * 1.05)
+
+		# Per i grafici dei Cache Misses, una scala logaritmica su Y aiuta a vedere bene la differenza enorme tra Baseline e Tiled
+		if metric_name in ['L1 Cache Misses', 'L2 Cache Misses']:
+			ax.set_yscale('log')
+
+		ax.set_axisbelow(True)
+		ax.grid(True, color='white', alpha=0.8, zorder=0, linewidth=2)
+		ax.legend(fontsize=14)
+		plt.xticks(sorted(set(all_n_vals)), rotation=45, fontsize=14)
+		plt.yticks(fontsize=14)
+		plt.tight_layout(rect=[0, 0, 1, 0.92])
+
+		# Save plot as image
+		if args.save:
+			import os
+			script_dir = os.path.dirname(os.path.abspath(__file__))
+			img_name = file_template.format(group=group)
+			img_path = os.path.join(script_dir, img_name)
+			plt.savefig(img_path, bbox_inches='tight', dpi=200)
+			print(f"Saved {metric_name} plot to {img_path}")
+		else:
+			plt.show()
