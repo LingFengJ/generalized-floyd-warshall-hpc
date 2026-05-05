@@ -1,0 +1,119 @@
+#include <gtest/gtest.h>
+
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "bottleneck_paths/bottleneck_paths.hpp"
+#include "fw_test_utils.hpp"
+#include "shortest_paths/shortest_paths.hpp"
+#include "transitive_closures/transitive_closures.hpp"
+
+namespace {
+
+enum class InputKind {
+    ShortestPath,
+    TransitiveClosureUnpacked,
+    TransitiveClosurePacked,
+    BottleneckPath,
+};
+
+struct DoubleFunction {
+    InputKind input_kind;
+    fw_test::DoubleMatrixFunction fn;
+    std::string name;
+};
+
+struct TcUnpackedFunction {
+    fw_test::TcUnpackedFunction fn;
+    std::string name;
+};
+
+struct TcPackedFunction {
+    fw_test::TcPackedFunction fn;
+    std::string name;
+};
+
+std::vector<DoubleFunction> double_functions;
+std::vector<TcUnpackedFunction> tc_unpacked_functions;
+std::vector<TcPackedFunction> tc_packed_functions;
+
+void add_function(InputKind input_kind, fw_test::DoubleMatrixFunction fn,
+                  std::string name) {
+    double_functions.push_back({input_kind, fn, std::move(name)});
+}
+
+[[maybe_unused]] void add_function(InputKind input_kind,
+                                   fw_test::TcUnpackedFunction fn,
+                                   std::string name) {
+    if (input_kind == InputKind::TransitiveClosureUnpacked) {
+        tc_unpacked_functions.push_back({fn, std::move(name)});
+    }
+}
+
+[[maybe_unused]] void add_function(InputKind input_kind,
+                                   fw_test::TcPackedFunction fn,
+                                   std::string name) {
+    if (input_kind == InputKind::TransitiveClosurePacked) {
+        tc_packed_functions.push_back({fn, std::move(name)});
+    }
+}
+
+void register_functions() {
+    double_functions.clear();
+    tc_unpacked_functions.clear();
+    tc_packed_functions.clear();
+
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi,
+                 "fw_sp_tiled_fwi");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx2,
+                 "fw_sp_tiled_fwi_avx2");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwt,
+                 "fw_sp_tiled_fwt");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwt_avx2,
+                 "fw_sp_tiled_fwt_avx2");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd,
+                 "fw_sp_tiled_fwd");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd_avx2,
+                 "fw_sp_tiled_fwd_avx2");
+
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi,
+                 "fw_bp_tiled_fwi");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_avx2,
+                 "fw_bp_tiled_fwi_avx2");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwt,
+                 "fw_bp_tiled_fwt");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwt_avx2,
+                 "fw_bp_tiled_fwt_avx2");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd,
+                 "fw_bp_tiled_fwd");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_avx2,
+                 "fw_bp_tiled_fwd_avx2");
+}
+
+}  // namespace
+
+TEST(FloydWarshallOptimizations, RegisteredFunctionsMatchOracles) {
+    register_functions();
+
+    for (const DoubleFunction& function : double_functions) {
+        if (function.input_kind == InputKind::ShortestPath) {
+            fw_test::expect_shortest_path_correct(function.fn, function.name);
+        } else if (function.input_kind == InputKind::BottleneckPath) {
+            fw_test::expect_bottleneck_path_correct(function.fn, function.name);
+        } else {
+            FAIL() << function.name
+                   << " has a double-matrix signature but a TC input kind";
+        }
+    }
+
+    for (const TcUnpackedFunction& function : tc_unpacked_functions) {
+        fw_test::expect_tc_unpacked_correct(function.fn, function.name);
+    }
+
+    for (const TcPackedFunction& function : tc_packed_functions) {
+        fw_test::expect_tc_packed_correct(function.fn, function.name);
+    }
+}

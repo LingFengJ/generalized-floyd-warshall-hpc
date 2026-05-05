@@ -78,7 +78,10 @@ enable_testing()
 
 find_package(Boost REQUIRED)
 
-add_executable(fw_tests tests/test_baselines.cpp)
+add_executable(fw_tests
+        tests/test_baselines.cpp
+        tests/test_optimizations.cpp
+)
 target_link_libraries(fw_tests PRIVATE fw_core GTest::gtest_main Boost::headers)
 
 include(GoogleTest)

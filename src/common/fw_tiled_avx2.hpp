@@ -40,8 +40,8 @@
 
 #include <cstddef>
 
-inline void FWI_AVX2(double* A, double* B, double* C, const std::size_t n,
-                     const std::size_t stride) {
+static inline void FWI_AVX2(double* A, double* B, double* C,
+                            const std::size_t n, const std::size_t stride) {
     for (std::size_t k = 0; k < n; k++) {
         for (std::size_t i = 0; i < n; i += Ui) {
             for (std::size_t j = 0; j < n; j += Uj) {
@@ -64,8 +64,9 @@ inline void FWI_AVX2(double* A, double* B, double* C, const std::size_t n,
     }
 }
 
-inline void FWIabc_AVX2(double* A, double* B, double* C, const std::size_t n,
-                        const std::size_t stride) {
+static inline void FWIabc_AVX2(double* A, double* B, double* C,
+                               const std::size_t n,
+                               const std::size_t stride) {
     for (std::size_t i = 0; i < n; i += Ui_abc) {
         for (std::size_t j = 0; j < n; j += Uj_abc) {
             for (std::size_t k = 0; k < n; k += Uk_abc) {
@@ -91,8 +92,8 @@ inline void FWIabc_AVX2(double* A, double* B, double* C, const std::size_t n,
     }
 }
 
-inline void FWT_AVX2(double* A, double* B, double* C, const std::size_t n,
-                     const std::size_t stride) {
+static inline void FWT_AVX2(double* A, double* B, double* C,
+                            const std::size_t n, const std::size_t stride) {
     const std::size_t M = n / L1;
     for (std::size_t k = 0; k < M; k++) {
         double* A_k_k = A + k * L1 * stride + k * L1;
@@ -125,8 +126,9 @@ inline void FWT_AVX2(double* A, double* B, double* C, const std::size_t n,
     }
 }
 
-inline void FWTabc_AVX2(double* A, double* B, double* C, const std::size_t n,
-                        const std::size_t stride) {
+static inline void FWTabc_AVX2(double* A, double* B, double* C,
+                               const std::size_t n,
+                               const std::size_t stride) {
     const std::size_t M = n / L1;
     for (std::size_t k = 0; k < M; k++) {
         double* A_k_k = A + k * L1 * stride + k * L1;
@@ -159,8 +161,8 @@ inline void FWTabc_AVX2(double* A, double* B, double* C, const std::size_t n,
     }
 }
 
-inline void FWD_AVX2(double* A, double* B, double* C, const std::size_t n,
-                     const std::size_t stride) {
+static inline void FWD_AVX2(double* A, double* B, double* C,
+                            const std::size_t n, const std::size_t stride) {
     const std::size_t M = n / L2;
     for (std::size_t k = 0; k < M; k++) {
         double* A_k_k = A + k * L2 * stride + k * L2;
