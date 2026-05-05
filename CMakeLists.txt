@@ -47,6 +47,9 @@ set(CORE_SOURCES
         src/util.cpp
 )
 add_library(fw_core STATIC ${CORE_SOURCES})
+
+# Compile intrinsic-heavy files with their required ISA. Runtime guards decide
+# whether AVX512 code is executed.
 if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     set_source_files_properties(
             src/shortest_paths/sp_tiled.cpp
@@ -59,6 +62,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
             PROPERTIES COMPILE_OPTIONS "-mavx512f"
     )
 endif ()
+
 target_include_directories(fw_core PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/src)
 target_compile_options(fw_core PUBLIC
         -Wall

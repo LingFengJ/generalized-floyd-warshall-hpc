@@ -13,14 +13,6 @@ def opcount_tc(n):
 def opcount_bp(n):
 	return 2 * (n ** 3) # one min and one max operation
 
-def opcount_tc_bitpacked(n):
-	words_per_row = (n + 63) // 64
-	# Word-level dense/worst-case work model for the current implementation:
-	# one reachability-bit test for every (i,k), then one word-wise OR per row word
-	# when the test is true. The generated graphs are dense enough that this is the
-	# right conservative model for presentation plots; exact counts are data-dependent.
-	return (n ** 2) * (1 + words_per_row)
-
 # Map group to opcount function
 opcount_func_map = {
 	'sp': opcount_sp,
@@ -28,15 +20,7 @@ opcount_func_map = {
 	'bp': opcount_bp
 }
 
-opcount_func_overrides = {
-	'fw_tc_baseline_packed': opcount_tc_bitpacked,
-	'fw_tc_avx512_packed': opcount_tc_bitpacked,
-	'fw_tc_bitpacked_baseline': opcount_tc_bitpacked
-}
-
 def opcount_for_func(group, func, n):
-	if func in opcount_func_overrides:
-		return opcount_func_overrides[func](n)
 	return opcount_func_map.get(group)(n)
 
 # Parse command-line arguments
