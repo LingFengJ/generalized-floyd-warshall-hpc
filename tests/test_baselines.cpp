@@ -202,7 +202,7 @@ TEST(FloydWarshallBaselines, TransitiveClosureUnpackedOracle) {
 }
 
 TEST(FloydWarshallBaselines, TransitiveClosurePackedOracle) {
-    const std::size_t n = 64;
+    const std::size_t n = 512;
     constexpr std::size_t bits_per_word = 64;
     const std::size_t words_per_row = (n + bits_per_word - 1) / bits_per_word;
     const std::size_t total_words = n * words_per_row;
@@ -217,7 +217,7 @@ TEST(FloydWarshallBaselines, TransitiveClosurePackedOracle) {
     const std::vector<std::uint8_t> oracle =
         compute_transitive_closure_oracle(adjacency, n);
 
-    fw_tc_baseline_packed(closure_baseline.data(), n);
+    fw_tc_avx512_packed(closure_baseline.data(), n);
 
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
