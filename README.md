@@ -25,12 +25,12 @@ $: cmake ..
 $: make
 ```
 
-This will produce a `FloydWarshall36` binary in the `build` folder.
+This will produce a `fw` binary in the `build` folder.
 
 ## Usage
 
 ```
-FloydWarshall36
+fw
 
 FloydWarshall36 is a CLI application that runs three different variants of the
 Floyd-Warshall algorithm. These three different variants compute all-pairs
@@ -39,7 +39,7 @@ shortest paths (SP), all-pairs bottleneck paths (BP) and transitive closures
 three variants.
 
 
-./FloydWarshall36 [OPTIONS]
+./fw [OPTIONS]
 
 
 OPTIONS:
@@ -57,8 +57,8 @@ To ensure every developer has the same Python environment that will not interfer
 run the following commands:
 
 ```bash
-$: uv lock
 $: uv sync
+$: uv lock
 ```
 
 Dependencies can be added and removed like so:
