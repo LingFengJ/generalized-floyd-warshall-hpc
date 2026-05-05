@@ -124,7 +124,7 @@ void run_benchmark(const std::string& name, const std::size_t n,
 #if defined(__x86_64__)
 #ifdef USE_PAPI
     res = rdpapi(fn);
-    double ipc = (res.cycles > 0) ? ((double)res.tot_ins / res.cycles) : 0.0;
+    // double ipc = (res.cycles > 0) ? ((double)res.tot_ins / res.cycles) : 0.0;
 
     std::cout << "[" << name << "] n = " << n
               << ", x86_64 PAPI (median): " << res.cycles << " cycles | "
