@@ -36,8 +36,6 @@
 #define OUTER
 #endif
 
-#include <immintrin.h>
-
 #include <cstddef>
 
 inline void FWI(double* A, double* B, double* C, const std::size_t n,
