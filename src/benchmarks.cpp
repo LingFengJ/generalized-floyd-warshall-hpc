@@ -16,6 +16,7 @@
 
 struct Benchmark {
     std::string name;
+    std::size_t required_multiple;
     std::function<void(std::size_t)> run;
 };
 
@@ -41,16 +42,29 @@ using DoubleMatrixFunction = void (*)(double*, std::size_t);
 using TcUnpackedFunction = void (*)(std::uint8_t*, std::size_t);
 using TcPackedFunction = void (*)(std::uint64_t*, std::size_t);
 
+bool cpu_supports_avx512() {
+#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+    return __builtin_cpu_supports("avx512f");
+#else
+    return false;
+#endif
+}
+
 void init_hardware_counters() {
 #if defined(__x86_64__) && defined(USE_PAPI)
     init_papi();
 #endif
 }
 
+bool should_run_for_size(const Benchmark& benchmark, const std::size_t n) {
+    return benchmark.required_multiple == 0 ||
+           n % benchmark.required_multiple == 0;
+}
+
 void add_function(InputKind input_kind, DoubleMatrixFunction fn,
-                  std::string name) {
+                  std::string name, std::size_t required_multiple = 1) {
     benchmarks.push_back(
-        {name, [input_kind, fn, name](const std::size_t n) {
+        {name, required_multiple, [input_kind, fn, name](const std::size_t n) {
              double* C = (input_kind == InputKind::ShortestPath)
                              ? generate_matrix_sp(n)
                              : generate_matrix_bp(n);
@@ -60,9 +74,9 @@ void add_function(InputKind input_kind, DoubleMatrixFunction fn,
 }
 
 void add_function(InputKind input_kind, TcUnpackedFunction fn,
-                  std::string name) {
-    benchmarks.push_back(
-        {name, [input_kind, fn, name](const std::size_t n) {
+                  std::string name, std::size_t required_multiple = 1) {
+    benchmarks.push_back({name, required_multiple,
+                          [input_kind, fn, name](const std::size_t n) {
              if (input_kind != InputKind::TransitiveClosureUnpacked) {
                  return;
              }
@@ -73,9 +87,10 @@ void add_function(InputKind input_kind, TcUnpackedFunction fn,
          }});
 }
 
-void add_function(InputKind input_kind, TcPackedFunction fn, std::string name) {
-    benchmarks.push_back(
-        {name, [input_kind, fn, name](const std::size_t n) {
+void add_function(InputKind input_kind, TcPackedFunction fn, std::string name,
+                  std::size_t required_multiple = 1) {
+    benchmarks.push_back({name, required_multiple,
+                          [input_kind, fn, name](const std::size_t n) {
              if (input_kind != InputKind::TransitiveClosurePacked) {
                  return;
              }
@@ -102,6 +117,10 @@ void register_functions() {
                  &fw_tc_baseline_unpacked, "fw_tc_baseline_unpacked");
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_baseline_packed,
                  "fw_tc_baseline_packed");
+    if (cpu_supports_avx512()) {
+        add_function(InputKind::TransitiveClosurePacked, &fw_tc_avx512_packed,
+                     "fw_tc_avx512_packed", 512);
+    }
 
     add_function(InputKind::BottleneckPath, &fw_bp_baseline, "fw_bp_baseline");
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi, "fw_bp_tiled_fwi");
@@ -127,7 +146,9 @@ void ensure_benchmarks_registered() {
 void run_benchmarks_for_size(const std::size_t n) {
     ensure_benchmarks_registered();
     for (const auto& benchmark : benchmarks) {
-        benchmark.run(n);
+        if (should_run_for_size(benchmark, n)) {
+            benchmark.run(n);
+        }
     }
 };
 
@@ -139,13 +160,13 @@ void run_benchmark(const std::string& name, const std::size_t n,
 #if defined(__x86_64__)
 #ifdef USE_PAPI
     res = rdpapi(fn);
-    double ipc = (res.cycles > 0) ? ((double)res.tot_ins / res.cycles) : 0.0;
+    // double ipc = (res.cycles > 0) ? ((double)res.tot_ins / res.cycles) : 0.0;
 
     std::cout << "[" << name << "] n = " << n
               << ", x86_64 PAPI (median): " << res.cycles << " cycles | "
-              << "IPC: " << ipc << " | "
               << "L1_DCM: " << res.l1_dcm << " | "
-              << "L2_DCM: " << res.l2_dcm << std::endl;
+              << "L2_DCM: " << res.l2_dcm << " | "
+              << "L3_TCM: " << res.l3_tcm << std::endl;
 #else
     res = rdtsc(fn);
     std::cout << "[" << name << "] n = " << n

@@ -29,16 +29,26 @@ struct DoubleFunction {
 struct TcUnpackedFunction {
     fw_test::TcUnpackedFunction fn;
     std::string name;
+    std::size_t n;
 };
 
 struct TcPackedFunction {
     fw_test::TcPackedFunction fn;
     std::string name;
+    std::size_t n;
 };
 
 std::vector<DoubleFunction> double_functions;
 std::vector<TcUnpackedFunction> tc_unpacked_functions;
 std::vector<TcPackedFunction> tc_packed_functions;
+
+bool cpu_supports_avx512() {
+#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+    return __builtin_cpu_supports("avx512f");
+#else
+    return false;
+#endif
+}
 
 void add_function(InputKind input_kind, fw_test::DoubleMatrixFunction fn,
                   std::string name) {
@@ -47,17 +57,17 @@ void add_function(InputKind input_kind, fw_test::DoubleMatrixFunction fn,
 
 [[maybe_unused]] void add_function(InputKind input_kind,
                                    fw_test::TcUnpackedFunction fn,
-                                   std::string name) {
+                                   std::string name, std::size_t n = 64) {
     if (input_kind == InputKind::TransitiveClosureUnpacked) {
-        tc_unpacked_functions.push_back({fn, std::move(name)});
+        tc_unpacked_functions.push_back({fn, std::move(name), n});
     }
 }
 
 [[maybe_unused]] void add_function(InputKind input_kind,
                                    fw_test::TcPackedFunction fn,
-                                   std::string name) {
+                                   std::string name, std::size_t n = 64) {
     if (input_kind == InputKind::TransitiveClosurePacked) {
-        tc_packed_functions.push_back({fn, std::move(name)});
+        tc_packed_functions.push_back({fn, std::move(name), n});
     }
 }
 
@@ -91,6 +101,11 @@ void register_functions() {
                  "fw_bp_tiled_fwd");
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_avx2,
                  "fw_bp_tiled_fwd_avx2");
+
+    if (cpu_supports_avx512()) {
+        add_function(InputKind::TransitiveClosurePacked, &fw_tc_avx512_packed,
+                     "fw_tc_avx512_packed", 512);
+    }
 }
 
 }  // namespace
@@ -110,10 +125,12 @@ TEST(FloydWarshallOptimizations, RegisteredFunctionsMatchOracles) {
     }
 
     for (const TcUnpackedFunction& function : tc_unpacked_functions) {
-        fw_test::expect_tc_unpacked_correct(function.fn, function.name);
+        fw_test::expect_tc_unpacked_correct(function.fn, function.name,
+                                            function.n);
     }
 
     for (const TcPackedFunction& function : tc_packed_functions) {
-        fw_test::expect_tc_packed_correct(function.fn, function.name);
+        fw_test::expect_tc_packed_correct(function.fn, function.name,
+                                          function.n);
     }
 }

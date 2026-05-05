@@ -41,6 +41,10 @@ For a new packed TC implementation, add one line to `opcount_func_overrides` in
 'fw_tc_scalar_replacement': opcount_tc_bitpacked,
 ```
 
+This is already done for `fw_tc_baseline_packed` and
+`fw_tc_avx512_packed`. Functions skipped by the benchmark for unsupported input
+sizes simply will not appear at those sizes in the plot.
+
 Example workflow after registering and benchmarking the function:
 
 ```bash

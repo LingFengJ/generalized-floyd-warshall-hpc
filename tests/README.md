@@ -67,6 +67,17 @@ add_function(InputKind::TransitiveClosurePacked, &fw_tc_scalar_replacement,
 
 4. Run the tests.
 
+If an implementation needs a stricter input size, pass that size as the fourth
+argument. The AVX512 packed TC implementation is tested at `n = 512`:
+
+```cpp
+add_function(InputKind::TransitiveClosurePacked, &fw_tc_avx512_packed,
+             "fw_tc_avx512_packed", 512);
+```
+
+The AVX512 test registration is guarded by a runtime AVX512F CPU check, so
+machines without AVX512 can still run the rest of the correctness tests.
+
 ## Running
 
 From the repository root:

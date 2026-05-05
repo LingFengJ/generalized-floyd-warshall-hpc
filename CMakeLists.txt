@@ -42,9 +42,18 @@ set(CORE_SOURCES
         src/transitive_closures/tc_baseline_packed.cpp
         src/bottleneck_paths/bp_baseline.cpp
         src/bottleneck_paths/bp_tiled.cpp
+        src/transitive_closures/tc_avx512.cpp
+        src/transitive_closures/tc_avx512_opt.cpp
         src/util.cpp
 )
 add_library(fw_core STATIC ${CORE_SOURCES})
+if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set_source_files_properties(
+            src/transitive_closures/tc_avx512.cpp
+            src/transitive_closures/tc_avx512_opt.cpp
+            PROPERTIES COMPILE_OPTIONS "-mavx512f"
+    )
+endif ()
 target_include_directories(fw_core PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/src)
 target_compile_options(fw_core PUBLIC
         -Wall

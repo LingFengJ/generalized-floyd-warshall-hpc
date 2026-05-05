@@ -51,6 +51,21 @@ add_function(InputKind::TransitiveClosurePacked, &fw_tc_scalar_replacement,
 
 4. Use input sizes divisible by 64 when running it.
 
+If an implementation has a stricter size requirement, pass the required
+multiple as the fourth argument. The AVX512 TC implementation is registered this
+way because it currently only handles rows whose packed width is a full 512-bit
+vector:
+
+```cpp
+add_function(InputKind::TransitiveClosurePacked, &fw_tc_avx512_packed,
+             "fw_tc_avx512_packed", 512);
+```
+
+The benchmark runner silently skips that function for non-matching sizes, so a
+normal `--size 64` run still works and the default sweep only includes AVX512 at
+`n = 512, 1024, ...`. It is also registered only when the CPU reports AVX512F
+support.
+
 ## Running
 
 From the repository root:
@@ -71,6 +86,24 @@ bash benchmarks/run_registered_benchmarks.sh --size 256
 
 Use sizes divisible by 64 for packed transitive closure experiments. That keeps
 the benchmark inputs compatible with the planned no-padding packed path.
+
+## PAPI
+
+PAPI support is optional. CMake enables it only when `pkg-config` can find
+`papi`.
+
+On Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install libpapi-dev papi-tools
+pkg-config --modversion papi
+cmake -S . -B cmake-build-release -DCMAKE_BUILD_TYPE=Release
+cmake --build cmake-build-release --target fw
+```
+
+When PAPI is enabled, benchmark output includes `L1_DCM`, `L2_DCM`, and
+`L3_TCM` counters. Without PAPI, the benchmark still runs with TSC cycles.
 
 ## Output
 
