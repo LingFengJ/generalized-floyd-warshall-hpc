@@ -42,6 +42,7 @@ set(CORE_SOURCES
         src/transitive_closures/tc_baseline_packed.cpp
         src/bottleneck_paths/bp_baseline.cpp
         src/bottleneck_paths/bp_tiled.cpp
+        src/transitive_closures/tc_avx512.cpp
         src/util.cpp
 )
 add_library(fw_core STATIC ${CORE_SOURCES})
