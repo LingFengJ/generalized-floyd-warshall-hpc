@@ -42,12 +42,27 @@ void run_benchmarks_for_size(const std::size_t n) {
 
     C1 = generate_matrix_sp(n);
     run_benchmark(
+        "fw_sp_tiled_fwi_avx2", n, [=] { fw_sp_tiled_fwi_avx2(C1, n); },
+        [=] { destroy_matrix(C1); });
+
+    C1 = generate_matrix_sp(n);
+    run_benchmark(
         "fw_sp_tiled_fwt", n, [=] { fw_sp_tiled_fwt(C1, n); },
         [=] { destroy_matrix(C1); });
 
     C1 = generate_matrix_sp(n);
     run_benchmark(
+        "fw_sp_tiled_fwt_avx2", n, [=] { fw_sp_tiled_fwt_avx2(C1, n); },
+        [=] { destroy_matrix(C1); });
+
+    C1 = generate_matrix_sp(n);
+    run_benchmark(
         "fw_sp_tiled_fwd", n, [=] { fw_sp_tiled_fwd(C1, n); },
+        [=] { destroy_matrix(C1); });
+
+    C1 = generate_matrix_sp(n);
+    run_benchmark(
+        "fw_sp_tiled_fwd_avx2", n, [=] { fw_sp_tiled_fwd_avx2(C1, n); },
         [=] { destroy_matrix(C1); });
 
     // TC (unpacked)
@@ -77,12 +92,27 @@ void run_benchmarks_for_size(const std::size_t n) {
 
     C3 = generate_matrix_bp(n);
     run_benchmark(
+        "fw_bp_tiled_fwi_avx2", n, [=] { fw_bp_tiled_fwi_avx2(C3, n); },
+        [=] { destroy_matrix(C3); });
+
+    C3 = generate_matrix_bp(n);
+    run_benchmark(
         "fw_bp_tiled_fwt", n, [=] { fw_bp_tiled_fwt(C3, n); },
         [=] { destroy_matrix(C3); });
 
     C3 = generate_matrix_bp(n);
     run_benchmark(
+        "fw_bp_tiled_fwt_avx2", n, [=] { fw_bp_tiled_fwt_avx2(C3, n); },
+        [=] { destroy_matrix(C3); });
+
+    C3 = generate_matrix_bp(n);
+    run_benchmark(
         "fw_bp_tiled_fwd", n, [=] { fw_bp_tiled_fwd(C3, n); },
+        [=] { destroy_matrix(C3); });
+
+    C3 = generate_matrix_bp(n);
+    run_benchmark(
+        "fw_bp_tiled_fwd_avx2", n, [=] { fw_bp_tiled_fwd_avx2(C3, n); },
         [=] { destroy_matrix(C3); });
 };
 

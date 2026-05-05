@@ -133,8 +133,7 @@ std::vector<double> compute_bottleneck_oracle(
 TEST(FloydWarshallBaselines, ShortestPathsOracle) {
     const std::size_t n = 64;
 
-    double* generated = generate_matrix_sp(n);
-    std::vector<double> shortest_paths_baseline(generated, generated + n * n);
+    double* C = generate_matrix_sp(n);
 
     using Graph =
         boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS,
@@ -144,12 +143,11 @@ TEST(FloydWarshallBaselines, ShortestPathsOracle) {
     Graph g(n);
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
-            if (i != j && generated[i * n + j] != POS_INF) {
-                boost::add_edge(i, j, generated[i * n + j], g);
+            if (i != j && C[i * n + j] != POS_INF) {
+                boost::add_edge(i, j, C[i * n + j], g);
             }
         }
     }
-    destroy_matrix(generated);
 
     std::vector<std::vector<double>> oracle(n, std::vector<double>(n, POS_INF));
     for (std::size_t i = 0; i < n; ++i) {
@@ -159,12 +157,12 @@ TEST(FloydWarshallBaselines, ShortestPathsOracle) {
     boost::floyd_warshall_all_pairs_shortest_paths(
         g, oracle, boost::distance_inf(POS_INF).distance_zero(0.0));
 
-    fw_sp_baseline(shortest_paths_baseline.data(), n);
+    fw_sp_baseline(C, n);
 
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
             const double oracle_value = oracle[i][j];
-            const double baseline_value = shortest_paths_baseline[i * n + j];
+            const double baseline_value = C[i * n + j];
 
             if (std::isinf(oracle_value)) {
                 EXPECT_GE(baseline_value, oracle_value)
@@ -177,6 +175,8 @@ TEST(FloydWarshallBaselines, ShortestPathsOracle) {
             }
         }
     }
+
+    destroy_matrix(C);
 }
 
 TEST(FloydWarshallBaselines, TransitiveClosureUnpackedOracle) {
@@ -236,27 +236,25 @@ TEST(FloydWarshallBaselines, TransitiveClosurePackedOracle) {
 TEST(FloydWarshallBaselines, BottleneckPathsOracle) {
     const std::size_t n = 64;
 
-    double* generated = generate_matrix_bp(n);
-    std::vector<double> bottleneck_baseline(generated, generated + n * n);
+    double* C = generate_matrix_bp(n);
     std::vector<std::vector<std::pair<std::size_t, double>>> adjacency(n);
 
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
-            if (i != j && generated[i * n + j] != NEG_INF) {
-                adjacency[i].push_back({j, generated[i * n + j]});
+            if (i != j && C[i * n + j] != NEG_INF) {
+                adjacency[i].push_back({j, C[i * n + j]});
             }
         }
     }
-    destroy_matrix(generated);
 
     const std::vector<double> oracle = compute_bottleneck_oracle(adjacency, n);
 
-    fw_bp_baseline(bottleneck_baseline.data(), n);
+    fw_bp_baseline(C, n);
 
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
             const double oracle_val = oracle[i * n + j];
-            const double baseline_val = bottleneck_baseline[i * n + j];
+            const double baseline_val = C[i * n + j];
 
             if (std::isinf(oracle_val)) {
                 EXPECT_EQ(baseline_val, oracle_val)
@@ -267,4 +265,6 @@ TEST(FloydWarshallBaselines, BottleneckPathsOracle) {
             }
         }
     }
+
+    destroy_matrix(C);
 }

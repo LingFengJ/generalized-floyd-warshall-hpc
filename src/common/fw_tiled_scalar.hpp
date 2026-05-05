@@ -1,33 +1,31 @@
 #pragma once
 
-#include <cstddef>
-
 #ifndef Ui
-#define Ui 4
+#define Ui 8
 #endif
 
 #ifndef Uj
-#define Uj 4
+#define Uj 8
 #endif
 
 #ifndef Ui_abc
-#define Ui_abc 4
+#define Ui_abc 8
 #endif
 
 #ifndef Uj_abc
-#define Uj_abc 4
+#define Uj_abc 8
 #endif
 
 #ifndef Uk_abc
-#define Uk_abc 4
+#define Uk_abc 8
 #endif
 
 #ifndef L1
-#define L1 8
+#define L1 16
 #endif
 
 #ifndef L2
-#define L2 16
+#define L2 32
 #endif
 
 #ifndef INNER
@@ -37,6 +35,10 @@
 #ifndef OUTER
 #define OUTER
 #endif
+
+#include <immintrin.h>
+
+#include <cstddef>
 
 inline void FWI(double* A, double* B, double* C, const std::size_t n,
                 const std::size_t stride) {
@@ -92,41 +94,25 @@ inline void FWT(double* A, double* B, double* C, const std::size_t n,
         double* B_k_k = B + k * L1 * stride + k * L1;
         double* C_k_k = C + k * L1 * stride + k * L1;
 
-        // Phase 1
         FWI(A_k_k, B_k_k, C_k_k, L1, stride);
 
-        // Phase 2
         for (std::size_t j = 0; j < M; j++) {
-            if (j == k) {
-                continue;
-            }
-
+            if (j == k) continue;
             FWI(A_k_k, B + k * L1 * stride + j * L1,
                 C + k * L1 * stride + j * L1, L1, stride);
         }
 
-        // Phase 3
         for (std::size_t i = 0; i < M; i++) {
-            if (i == k) {
-                continue;
-            }
-
+            if (i == k) continue;
             FWI(A + i * L1 * stride + k * L1, B_k_k,
                 C + i * L1 * stride + k * L1, L1, stride);
         }
 
-        // Phase 4
         for (std::size_t i = 0; i < M; i++) {
-            if (i == k) {
-                continue;
-            }
-
+            if (i == k) continue;
             double* A_i_k = A + i * L1 * stride + k * L1;
             for (std::size_t j = 0; j < M; j++) {
-                if (j == k) {
-                    continue;
-                }
-
+                if (j == k) continue;
                 FWIabc(A_i_k, B + k * L1 * stride + j * L1,
                        C + i * L1 * stride + j * L1, L1, stride);
             }
@@ -142,41 +128,25 @@ inline void FWTabc(double* A, double* B, double* C, const std::size_t n,
         double* B_k_k = B + k * L1 * stride + k * L1;
         double* C_k_k = C + k * L1 * stride + k * L1;
 
-        // Phase 1
         FWIabc(A_k_k, B_k_k, C_k_k, L1, stride);
 
-        // Phase 2
         for (std::size_t j = 0; j < M; j++) {
-            if (j == k) {
-                continue;
-            }
-
+            if (j == k) continue;
             FWIabc(A_k_k, B + k * L1 * stride + j * L1,
                    C + k * L1 * stride + j * L1, L1, stride);
         }
 
-        // Phase 3
         for (std::size_t i = 0; i < M; i++) {
-            if (i == k) {
-                continue;
-            }
-
+            if (i == k) continue;
             FWIabc(A + i * L1 * stride + k * L1, B_k_k,
                    C + i * L1 * stride + k * L1, L1, stride);
         }
 
-        // Phase 4
         for (std::size_t i = 0; i < M; i++) {
-            if (i == k) {
-                continue;
-            }
-
+            if (i == k) continue;
             double* A_i_k = A + i * L1 * stride + k * L1;
             for (std::size_t j = 0; j < M; j++) {
-                if (j == k) {
-                    continue;
-                }
-
+                if (j == k) continue;
                 FWIabc(A_i_k, B + k * L1 * stride + j * L1,
                        C + i * L1 * stride + j * L1, L1, stride);
             }
@@ -192,41 +162,25 @@ inline void FWD(double* A, double* B, double* C, const std::size_t n,
         double* B_k_k = B + k * L2 * stride + k * L2;
         double* C_k_k = C + k * L2 * stride + k * L2;
 
-        // Phase 1
         FWT(A_k_k, B_k_k, C_k_k, L2, stride);
 
-        // Phase 2
         for (std::size_t j = 0; j < M; j++) {
-            if (j == k) {
-                continue;
-            }
-
+            if (j == k) continue;
             FWT(A_k_k, B + k * L2 * stride + j * L2,
                 C + k * L2 * stride + j * L2, L2, stride);
         }
 
-        // Phase 3
         for (std::size_t i = 0; i < M; i++) {
-            if (i == k) {
-                continue;
-            }
-
+            if (i == k) continue;
             FWT(A + i * L2 * stride + k * L2, B_k_k,
                 C + i * L2 * stride + k * L2, L2, stride);
         }
 
-        // Phase 4
         for (std::size_t i = 0; i < M; i++) {
-            if (i == k) {
-                continue;
-            }
-
+            if (i == k) continue;
             double* A_i_k = A + i * L2 * stride + k * L2;
             for (std::size_t j = 0; j < M; j++) {
-                if (j == k) {
-                    continue;
-                }
-
+                if (j == k) continue;
                 FWTabc(A_i_k, B + k * L2 * stride + j * L2,
                        C + i * L2 * stride + j * L2, L2, stride);
             }

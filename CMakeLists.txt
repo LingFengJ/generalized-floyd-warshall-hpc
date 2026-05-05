@@ -56,9 +56,10 @@ target_compile_options(fw_core PUBLIC
         $<$<CONFIG:Release>:
         -O3
         -flto=auto
+        -march=native
         -ffast-math
         -fno-finite-math-only
-        -march=native
+        -fno-tree-vectorize
         >
 )
 
