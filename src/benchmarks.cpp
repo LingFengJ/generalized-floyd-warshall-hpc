@@ -128,9 +128,9 @@ void run_benchmark(const std::string& name, const std::size_t n,
 
     std::cout << "[" << name << "] n = " << n
               << ", x86_64 PAPI (median): " << res.cycles << " cycles | "
-              << "IPC: " << ipc << " | "
               << "L1_DCM: " << res.l1_dcm << " | "
-              << "L2_DCM: " << res.l2_dcm << std::endl;
+              << "L2_DCM: " << res.l2_dcm << " | "
+              << "L3_TCM: " << res.l3_tcm << std::endl;
 #else
     res = rdtsc(fn);
     std::cout << "[" << name << "] n = " << n
