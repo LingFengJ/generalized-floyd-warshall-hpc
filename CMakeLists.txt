@@ -49,6 +49,11 @@ set(CORE_SOURCES
 add_library(fw_core STATIC ${CORE_SOURCES})
 if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     set_source_files_properties(
+            src/shortest_paths/sp_tiled.cpp
+            src/bottleneck_paths/bp_tiled.cpp
+            PROPERTIES COMPILE_OPTIONS "-mavx2"
+    )
+    set_source_files_properties(
             src/transitive_closures/tc_avx512.cpp
             src/transitive_closures/tc_avx512_opt.cpp
             PROPERTIES COMPILE_OPTIONS "-mavx512f"
@@ -79,6 +84,9 @@ endif ()
 
 add_executable(fw src/main.cpp src/benchmarks.cpp)
 target_link_libraries(fw PRIVATE fw_core)
+
+add_executable(FloydWarshall36 src/main.cpp src/benchmarks.cpp)
+target_link_libraries(FloydWarshall36 PRIVATE fw_core)
 
 add_executable(fw_profiling src/profiling_main.cpp)
 target_link_libraries(fw_profiling PRIVATE fw_core)
