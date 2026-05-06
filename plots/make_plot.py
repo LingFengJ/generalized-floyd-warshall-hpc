@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
 import argparse
 import re
 import os
@@ -90,7 +91,6 @@ for group, funcs in groups.items():
 	if not funcs:
 		continue
 
-	# Standard graphs (performance, L1 misses, L2 misses)
 	metrics = [
 		('Performance', 'Performance (operations/cycle)', 'plot_{group}_perf.png'),
 		('L1 Cache Misses', 'Absolute Misses', 'plot_{group}_l1.png'),
@@ -98,9 +98,9 @@ for group, funcs in groups.items():
 	]
 
 	for metric_name, y_label, file_template in metrics:
-		fig, ax = plt.subplots(figsize=(13, 8))  # Change values to change size of the picture
-		fig.patch.set_facecolor("#ffffff")  # background color
-		ax.set_facecolor("#ededed")  # background color inside
+		fig, ax = plt.subplots(figsize=(13, 8))
+		fig.patch.set_facecolor("#ffffff")
+		ax.set_facecolor("#ededed")
 
 		all_n_vals = []
 		all_y_vals = []
@@ -135,19 +135,22 @@ for group, funcs in groups.items():
 		ax.set_title(f'{metric_name}: {group_titles.get(group)}', fontsize=20, fontweight='bold', pad=30)
 		ax.annotate(y_label, xy=(0, 1.01), xycoords=('axes fraction', 'axes fraction'), ha='left', va='bottom', fontsize=16)
 
-		# Dynamic axis limits
 		ax.set_xlim(0, max(all_n_vals) * 1.05)
+
 		if metric_name in ['L1 Cache Misses', 'L2 Cache Misses']:
 			ax.set_yscale('log')
+			ax.yaxis.set_major_locator(ticker.LogLocator(base=10.0, subs=(1.0,), numticks=20))
 		else:
 			ax.set_ylim(0, max(all_y_vals) * 1.05)
 
 		ax.set_axisbelow(True)
-		ax.grid(True, color='white', alpha=0.8, linewidth=2)
-		ax.legend(fontsize=14)
+		ax.grid(True, which="major", color='white', alpha=0.9, linewidth=2)
+		ax.grid(True, which="minor", color='white', alpha=0.5, linewidth=1, linestyle='--')
+		ax.legend(fontsize=14, bbox_to_anchor=(1.02, 1), loc='upper left')
+
 		plt.xticks(sorted(set(all_n_vals)), rotation=45, fontsize=14)
 		plt.yticks(fontsize=14)
-		plt.tight_layout(rect=[0, 0, 1, 0.92])
+		plt.tight_layout()
 
 		if args.save:
 			plt.savefig(os.path.join(script_dir, file_template.format(group=group)), bbox_inches='tight', dpi=200)
@@ -155,7 +158,6 @@ for group, funcs in groups.items():
 		else:
 			plt.show()
 
-	# Roofline plot
 	fig_rf, ax_rf = plt.subplots(figsize=(13, 8))
 	fig_rf.patch.set_facecolor("#ffffff")
 	ax_rf.set_facecolor("#ededed")
@@ -185,40 +187,53 @@ for group, funcs in groups.items():
 			valid_roofline = True
 			all_I.extend(I_vals)
 			all_P.extend(P_vals)
-			ax_rf.plot(I_vals, P_vals, marker='o', linestyle='-', linewidth=2, markersize=8, color=colors[idx % len(colors)], label=func)
+
+			curr_color = colors[idx % len(colors)]
+			ax_rf.plot(I_vals, P_vals, marker='o', linestyle='-', linewidth=2, markersize=8, color=curr_color, label=func)
+
+			for i in range(len(I_vals) - 1):
+				ax_rf.annotate('', xy=(I_vals[i+1], P_vals[i+1]), xytext=(I_vals[i], P_vals[i]),
+				               arrowprops=dict(arrowstyle="->", color=curr_color, lw=2, shrinkA=8, shrinkB=8))
 
 	if valid_roofline:
 		peak_perf = args.peak_perf
 		mem_bw = args.mem_bw
 		ridge_point = peak_perf / mem_bw
 
-		min_I = min(all_I) * 0.5
+		min_I = min(min(all_I) * 0.5, ridge_point * 0.5)
 		max_I = max(max(all_I) * 2.0, ridge_point * 5.0)
 
 		I_line = [min_I, ridge_point, max_I]
 		P_line = [min_I * mem_bw, peak_perf, peak_perf]
 
-		ax_rf.plot(I_line, P_line, color='black', linewidth=4, linestyle='-', label='Hardware Ceilings', zorder=1)
+		ax_rf.plot(I_line, P_line, color='black', linewidth=4, linestyle='-', label='Hardware Ceilings', zorder=3)
 
-		ax_rf.text(max_I * 0.8, peak_perf * 1.1, f"Peak: {peak_perf} Ops/cyc", ha='right', va='bottom', fontsize=14, fontweight='bold')
-		ax_rf.text(min_I * 1.2, (min_I * 1.2) * mem_bw * 1.3, f"BW: {mem_bw} B/cyc", rotation=40, fontsize=14, fontweight='bold')
+		ax_rf.text(max_I * 0.8, peak_perf * 1.15, f"Peak: {peak_perf} Ops/cyc", ha='right', va='bottom', fontsize=14, fontweight='bold')
+		ax_rf.text(min_I * 1.2, (min_I * 1.2) * mem_bw * 1.4, f"BW: {mem_bw} B/cyc", rotation=35, fontsize=14, fontweight='bold')
 
 		ax_rf.set_xscale('log', base=2)
 		ax_rf.set_yscale('log', base=2)
+		ax_rf.xaxis.set_major_locator(ticker.LogLocator(base=2.0, subs=(1.0,), numticks=40))
+		ax_rf.yaxis.set_major_locator(ticker.LogLocator(base=2.0, subs=(1.0,), numticks=40))
 
 		ax_rf.set_xlabel('Operational Intensity (Ops / Byte)', fontsize=16)
-		ax_rf.set_ylabel('Performance (Ops / Cycle)', fontsize=16)
 		ax_rf.set_title(f'Roofline Plot: {group_titles.get(group)}', fontsize=20, fontweight='bold', pad=30)
 
+		ax_rf.annotate('Performance (Ops / Cycle)', xy=(0, 1.01), xycoords=('axes fraction', 'axes fraction'), ha='left', va='bottom', fontsize=16)
+
+		min_P = min(all_P)
+		y_bottom_limit = max(min_P * 0.2, 1e-4)
+
 		ax_rf.set_xlim(min_I, max_I)
-		ax_rf.set_ylim(min(all_P) * 0.5, peak_perf * 2.0)
+		ax_rf.set_ylim(y_bottom_limit, peak_perf * 3.0)
 
 		ax_rf.set_axisbelow(True)
 		ax_rf.grid(True, which="major", color='white', alpha=0.9, linewidth=2)
 		ax_rf.grid(True, which="minor", color='white', alpha=0.5, linewidth=1, linestyle='--')
-		ax_rf.legend(fontsize=14, loc='lower right')
 
-		plt.tight_layout(rect=[0, 0, 1, 0.92])
+		ax_rf.legend(fontsize=14, bbox_to_anchor=(1.02, 1), loc='upper left')
+
+		plt.tight_layout()
 
 		if args.save:
 			plt.savefig(os.path.join(script_dir, f"plot_{group}_roofline.png"), bbox_inches='tight', dpi=200)
