@@ -32,7 +32,7 @@ This will produce a `fw` binary in the `build` folder.
 ```
 fw
 
-FloydWarshall36 is a CLI application that runs three different variants of the
+fw is a CLI application that runs three different variants of the
 Floyd-Warshall algorithm. These three different variants compute all-pairs
 shortest paths (SP), all-pairs bottleneck paths (BP) and transitive closures
 (TC). The main goal is to implement optimized, single-core versions of these

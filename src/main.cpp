@@ -5,9 +5,9 @@
 #include "benchmarks.hpp"
 
 const std::string APP_DESCRIPTION =
-    "FloydWarshall36\n"
+    "fw\n"
     "\n"
-    "FloydWarshall36 is a CLI application that runs three different variants "
+    "fw is a CLI application that runs three different variants "
     "of the Floyd-Warshall algorithm. "
     "These three different variants compute all-pairs shortest paths (SP), "
     "all-pairs bottleneck paths (BP) and transitive closures (TC). "
@@ -18,7 +18,7 @@ int main(int argc, char* argv[]) {
     init_hardware_counters();
 
     // Parse CLI options
-    CLI::App app{"FloydWarshall36"};
+    CLI::App app{"fw"};
     app.description(APP_DESCRIPTION);
     argv = app.ensure_utf8(argv);
 

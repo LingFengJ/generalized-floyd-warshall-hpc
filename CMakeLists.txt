@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(
-        FloydWarshall36
+        fw
         VERSION 0.1.0
         LANGUAGES C CXX
 )
@@ -88,9 +88,6 @@ endif ()
 
 add_executable(fw src/main.cpp src/benchmarks.cpp)
 target_link_libraries(fw PRIVATE fw_core)
-
-add_executable(FloydWarshall36 src/main.cpp src/benchmarks.cpp)
-target_link_libraries(FloydWarshall36 PRIVATE fw_core)
 
 add_executable(fw_profiling src/profiling_main.cpp)
 target_link_libraries(fw_profiling PRIVATE fw_core)
