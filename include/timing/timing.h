@@ -84,17 +84,30 @@ struct BenchmarkResults {
 #ifdef __x86_64__
 
 #ifdef USE_PAPI
+inline void add_event_with_fallback(int EventSet, int std_event, const char* native_event) {
+  if (PAPI_add_event(EventSet, std_event) != PAPI_OK) {
+    if (PAPI_add_named_event(EventSet, native_event) != PAPI_OK) {
+      std::cerr << "Error adding PAPI event: annot add standard event or fallback "
+        << native_event << std::endl;
+      exit(1);
+    }
+  }
+}
+
 BenchmarkResults rdpapi(const std::function<void()>& fn) {
   int i, num_runs = NUM_RUNS;
   BenchmarkResults res;
   int EventSet = PAPI_NULL;
   long long values[4];
 
-  PAPI_create_eventset(&EventSet);
-  PAPI_add_event(EventSet, PAPI_TOT_CYC);
-  PAPI_add_event(EventSet, PAPI_L1_DCM);
-  PAPI_add_event(EventSet, PAPI_L2_DCM);
-  PAPI_add_event(EventSet, PAPI_L3_TCM);
+  if (PAPI_create_eventset(&EventSet) != PAPI_OK) {
+    std::cerr << "Error creating PAPI event set" << std::endl;
+    exit(1);
+  }
+  add_event_with_fallback(EventSet, PAPI_TOT_CYC, "ix86arch::UNHALTED_CORE_CYCLES");
+  add_event_with_fallback(EventSet, PAPI_L1_DCM, "MEM_LOAD_RETIRED:L1_MISS");
+  add_event_with_fallback(EventSet, PAPI_L2_DCM, "MEM_LOAD_RETIRED:L2_MISS");
+  add_event_with_fallback(EventSet, PAPI_L3_TCM, "MEM_LOAD_RETIRED:L3_MISS");
 
 #ifdef CALIBRATE
   while (num_runs < (1 << 14)) {
