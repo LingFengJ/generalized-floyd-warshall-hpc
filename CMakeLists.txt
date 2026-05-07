@@ -48,19 +48,21 @@ set(CORE_SOURCES
 )
 add_library(fw_core STATIC ${CORE_SOURCES})
 
-# Compile intrinsic-heavy files with their required ISA. Runtime guards decide
-# whether AVX512 code is executed.
+# Compile intrinsic-heavy files with their required ISA.
+# Runtime guards decide whether AVX512 code is executed.
 if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    set_source_files_properties(
-            src/shortest_paths/sp_tiled.cpp
-            src/bottleneck_paths/bp_tiled.cpp
-            PROPERTIES COMPILE_OPTIONS "-mavx2"
-    )
-    set_source_files_properties(
-            src/transitive_closures/tc_avx512.cpp
-            src/transitive_closures/tc_avx512_opt.cpp
-            PROPERTIES COMPILE_OPTIONS "-mavx512f"
-    )
+    if (CMAKE_SYSTEM_PROCESSOR MATCHES "(x86_64|AMD64|amd64)")
+        set_source_files_properties(
+                src/shortest_paths/sp_tiled.cpp
+                src/bottleneck_paths/bp_tiled.cpp
+                PROPERTIES COMPILE_OPTIONS "-mavx2"
+        )
+        set_source_files_properties(
+                src/transitive_closures/tc_avx512.cpp
+                src/transitive_closures/tc_avx512_opt.cpp
+                PROPERTIES COMPILE_OPTIONS "-mavx512f"
+        )
+    endif()
 endif ()
 
 target_include_directories(fw_core PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/src)

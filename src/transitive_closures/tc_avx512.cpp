@@ -1,5 +1,8 @@
 #include <cstddef>
 #include <cstdint>
+#include "transitive_closures.hpp"
+
+#if defined(__x86_64__) || defined(_M_X64)
 #include <immintrin.h>
 
 void fw_tc_avx512_packed(std::uint64_t* C, const std::size_t n) {
@@ -35,3 +38,14 @@ void fw_tc_avx512_packed(std::uint64_t* C, const std::size_t n) {
         }
     }
 }
+
+#elif defined(__aarch64__) || defined(_M_ARM64)
+void fw_tc_avx512_packed(std::uint64_t* C, const std::size_t n) {
+    fw_tc_baseline_packed(C, n);
+}
+
+#else
+void fw_tc_avx512_packed(std::uint64_t* C, const std::size_t n) {
+    fw_tc_baseline_packed(C, n);
+}
+#endif
