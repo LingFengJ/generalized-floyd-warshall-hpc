@@ -162,11 +162,17 @@ void run_benchmark(const std::string& name, const std::size_t n,
     res = rdpapi(fn);
     // double ipc = (res.cycles > 0) ? ((double)res.tot_ins / res.cycles) : 0.0;
 
-    std::cout << "[" << name << "] n = " << n
-              << ", x86_64 PAPI (median): " << res.cycles << " cycles | "
-              << "L1_DCM: " << res.l1_dcm << " | "
-              << "L2_DCM: " << res.l2_dcm << " | "
-              << "L3_TCM: " << res.l3_tcm << std::endl;
+    if (res.used_papi) {
+        std::cout << "[" << name << "] n = " << n
+                  << ", x86_64 PAPI (median): " << res.cycles << " cycles | "
+                  << "L1_DCM: " << res.l1_dcm << " | "
+                  << "L2_DCM: " << res.l2_dcm << " | "
+                  << "L3_TCM: " << res.l3_tcm << std::endl;
+    } else {
+        std::cout << "[" << name << "] n = " << n
+                  << ", x86_64 TSC (median): " << res.cycles << " cycles"
+                  << std::endl;
+    }
 #else
     res = rdtsc(fn);
     std::cout << "[" << name << "] n = " << n

@@ -75,6 +75,7 @@ struct BenchmarkResults {
   long long l1_dcm = 0;  // L1 Data Cache Misses
   long long l2_dcm = 0;  // L2 Data Cache Misses
   long long l3_tcm = 0;  // L3 Total Cache Misses
+  bool used_papi = false;
 };
 
 /* =========================================================================
@@ -84,38 +85,96 @@ struct BenchmarkResults {
 #ifdef __x86_64__
 
 #ifdef USE_PAPI
-inline void add_event_with_fallback(int EventSet, int std_event, const char* native_event) {
-  if (PAPI_add_event(EventSet, std_event) != PAPI_OK) {
-    if (PAPI_add_named_event(EventSet, native_event) != PAPI_OK) {
-      std::cerr << "Error adding PAPI event: annot add standard event or fallback "
-        << native_event << std::endl;
-      exit(1);
+BenchmarkResults rdtsc(const std::function<void()>& fn);
+
+inline void cleanup_papi_eventset(int& EventSet) {
+  if (EventSet != PAPI_NULL) {
+    PAPI_cleanup_eventset(EventSet);
+    PAPI_destroy_eventset(&EventSet);
+  }
+}
+
+inline bool add_papi_event_with_fallbacks(
+    int EventSet, int preset_event, const std::vector<const char*>& fallbacks,
+    const char* label, bool preset_first = true) {
+  if (preset_first && PAPI_add_event(EventSet, preset_event) == PAPI_OK) {
+    return true;
+  }
+
+  for (const char* fallback : fallbacks) {
+    if (PAPI_add_named_event(EventSet, fallback) == PAPI_OK) {
+      return true;
     }
   }
+
+  if (!preset_first && PAPI_add_event(EventSet, preset_event) == PAPI_OK) {
+    return true;
+  }
+
+  std::cerr << "PAPI event unavailable: " << label << std::endl;
+  return false;
 }
 
 BenchmarkResults rdpapi(const std::function<void()>& fn) {
   int i, num_runs = NUM_RUNS;
   BenchmarkResults res;
   int EventSet = PAPI_NULL;
-  long long values[4];
+  long long values[4] = {0, 0, 0, 0};
 
-  if (PAPI_create_eventset(&EventSet) != PAPI_OK) {
-    std::cerr << "Error creating PAPI event set" << std::endl;
-    exit(1);
+  auto fallback_to_tsc = [&](const char* operation, int retval) {
+    if (retval == PAPI_OK) {
+      std::cerr << "PAPI " << operation
+                << " unavailable; falling back to TSC timing." << std::endl;
+    } else {
+      std::cerr << "PAPI " << operation << " failed: "
+                << PAPI_strerror(retval)
+                << ". Falling back to TSC timing." << std::endl;
+    }
+    cleanup_papi_eventset(EventSet);
+    return rdtsc(fn);
+  };
+
+  int retval = PAPI_create_eventset(&EventSet);
+  if (retval != PAPI_OK) {
+    return fallback_to_tsc("create_eventset", retval);
   }
-  add_event_with_fallback(EventSet, PAPI_TOT_CYC, "ix86arch::UNHALTED_CORE_CYCLES");
-  add_event_with_fallback(EventSet, PAPI_L1_DCM, "MEM_LOAD_RETIRED:L1_MISS");
-  add_event_with_fallback(EventSet, PAPI_L2_DCM, "MEM_LOAD_RETIRED:L2_MISS");
-  add_event_with_fallback(EventSet, PAPI_L3_TCM, "MEM_LOAD_RETIRED:L3_MISS");
+
+  const bool events_added =
+      add_papi_event_with_fallbacks(
+          EventSet, PAPI_TOT_CYC,
+          {"ix86arch::UNHALTED_CORE_CYCLES", "perf::CPU-CYCLES",
+           "perf::CYCLES"},
+          "cycles") &&
+      add_papi_event_with_fallbacks(
+          EventSet, PAPI_L1_DCM,
+          {"perf::L1-DCACHE-LOAD-MISSES", "MEM_LOAD_RETIRED:L1_MISS"},
+          "L1 data misses") &&
+      add_papi_event_with_fallbacks(
+          EventSet, PAPI_L2_DCM, {"MEM_LOAD_RETIRED:L2_MISS"},
+          "L2 data misses") &&
+      add_papi_event_with_fallbacks(
+          EventSet, PAPI_L3_TCM,
+          {"perf::LLC-LOAD-MISSES", "ix86arch::LLC_MISSES",
+           "perf::CACHE-MISSES", "MEM_LOAD_RETIRED:L3_MISS"},
+          "LLC misses", false);
+
+  if (!events_added) {
+    return fallback_to_tsc("event setup", PAPI_OK);
+  }
 
 #ifdef CALIBRATE
   while (num_runs < (1 << 14)) {
-    PAPI_start(EventSet);
+    retval = PAPI_start(EventSet);
+    if (retval != PAPI_OK) {
+      return fallback_to_tsc("start", retval);
+    }
     for (i = 0; i < num_runs; ++i) {
       fn();
     }
-    PAPI_stop(EventSet, values);
+    retval = PAPI_stop(EventSet, values);
+    if (retval != PAPI_OK) {
+      return fallback_to_tsc("stop", retval);
+    }
 
     if (values[0] >= CYCLES_REQUIRED) break;
     num_runs *= 2;
@@ -127,11 +186,17 @@ BenchmarkResults rdpapi(const std::function<void()>& fn) {
   std::vector<long long> l1_results, l2_results, l3_results;
 
   for (int rep = 0; rep < NUM_REPS; rep++) {
-    PAPI_start(EventSet);
+    retval = PAPI_start(EventSet);
+    if (retval != PAPI_OK) {
+      return fallback_to_tsc("start", retval);
+    }
     for (i = 0; i < num_runs; ++i) {
       fn();
     }
-    PAPI_stop(EventSet, values);
+    retval = PAPI_stop(EventSet, values);
+    if (retval != PAPI_OK) {
+      return fallback_to_tsc("stop", retval);
+    }
 
     cycle_results.push_back((double)values[0] / num_runs);
     l1_results.push_back(values[1] / num_runs);
@@ -139,8 +204,7 @@ BenchmarkResults rdpapi(const std::function<void()>& fn) {
     l3_results.push_back(values[3] / num_runs);
   }
 
-  PAPI_cleanup_eventset(EventSet);
-  PAPI_destroy_eventset(&EventSet);
+  cleanup_papi_eventset(EventSet);
 
   std::sort(cycle_results.begin(), cycle_results.end());
   std::sort(l1_results.begin(), l1_results.end());
@@ -151,6 +215,7 @@ BenchmarkResults rdpapi(const std::function<void()>& fn) {
   res.l1_dcm = l1_results[NUM_REPS / 2];
   res.l2_dcm = l2_results[NUM_REPS / 2];
   res.l3_tcm = l3_results[NUM_REPS / 2];
+  res.used_papi = true;
 
   return res;
 }

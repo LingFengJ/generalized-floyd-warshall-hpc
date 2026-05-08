@@ -105,6 +105,57 @@ cmake --build cmake-build-release --target fw
 When PAPI is enabled, benchmark output includes `L1_DCM`, `L2_DCM`, and
 `L3_TCM` counters. Without PAPI, the benchmark still runs with TSC cycles.
 
+The PAPI timing path first tries the portable preset events and then falls back
+to native event names for machines where the presets are unavailable. The
+`L3_TCM` field is the outermost-cache miss counter used by the roofline plot;
+on x86 fallback paths this is measured with LLC miss events.
+
+## perf-based roofline input
+
+If PAPI is unavailable or you want to use Linux `perf` directly, use
+`fw_profiling` through the perf wrapper. It runs one profiling variant for
+several sizes and writes output in the same format consumed by
+`plots/make_plot.py`.
+
+Build first:
+
+```bash
+cmake -S . -B build
+cmake --build build --target fw_profiling
+```
+
+Run one variant over several sizes:
+
+```bash
+python3 benchmarks/run_perf_profile.py \
+  --variant tc_packed \
+  --sizes 512,1024,2048 \
+  --output benchmarks/results/perf_tc_packed.txt
+```
+
+Supported variants are the variants exposed by `src/profiling_main.cpp`:
+`sp`, `bp`, `tc_unpacked`, and `tc_packed`.
+
+Generate the normal performance and roofline plots from that file:
+
+```bash
+python3 plots/make_plot.py -p benchmarks/results/perf_tc_packed.txt -f tc -s
+```
+
+Or ask the wrapper to run the plot command after collecting the perf results:
+
+```bash
+python3 benchmarks/run_perf_profile.py \
+  --variant tc_packed \
+  --sizes 512,1024,2048 \
+  --output benchmarks/results/perf_tc_packed.txt \
+  --plot
+```
+
+The wrapper uses `cycles`, `L1-dcache-load-misses`, and `LLC-load-misses`.
+`LLC-load-misses` is written as `L3_TCM` so the existing roofline code can use
+it as outermost-cache data movement.
+
 ## Output
 
 The benchmark prints one line per registered function and input size. Without
