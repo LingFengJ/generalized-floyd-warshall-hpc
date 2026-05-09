@@ -113,6 +113,13 @@ void register_functions() {
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd_avx2,
                  "fw_sp_tiled_fwd_avx2");
 
+    // sp - basic optimizations
+    add_function(InputKind::ShortestPath, &fw_sp_blocked, "fw_sp_blocked");
+    if (cpu_supports_avx512()) {
+        add_function(InputKind::ShortestPath, &fw_sp_avx512, "fw_sp_avx512");
+        add_function(InputKind::ShortestPath, &fw_sp_blocked_avx512, "fw_sp_blocked_avx512");
+    }
+
     add_function(InputKind::TransitiveClosureUnpacked,
                  &fw_tc_baseline_unpacked, "fw_tc_baseline_unpacked");
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_baseline_packed,

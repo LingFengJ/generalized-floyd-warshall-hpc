@@ -88,6 +88,12 @@ void register_functions() {
                  "fw_sp_tiled_fwd");
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd_avx2,
                  "fw_sp_tiled_fwd_avx2");
+    add_function(InputKind::ShortestPath, &fw_sp_blocked, "fw_sp_blocked");
+    if (cpu_supports_avx512()) {
+        add_function(InputKind::ShortestPath, &fw_sp_avx512, "fw_sp_avx512");
+        add_function(InputKind::ShortestPath, &fw_sp_blocked_avx512, "fw_sp_blocked_avx512");
+    }
+
 
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi,
                  "fw_bp_tiled_fwi");

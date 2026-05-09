@@ -38,6 +38,9 @@ endif ()
 set(CORE_SOURCES
         src/shortest_paths/sp_baseline.cpp
         src/shortest_paths/sp_tiled.cpp
+        src/shortest_paths/sp_blocked.cpp
+        src/shortest_paths/sp_avx512.cpp
+        src/shortest_paths/sp_blocked_avx512.cpp
         src/transitive_closures/tc_baseline_unpacked.cpp
         src/transitive_closures/tc_baseline_packed.cpp
         src/bottleneck_paths/bp_baseline.cpp

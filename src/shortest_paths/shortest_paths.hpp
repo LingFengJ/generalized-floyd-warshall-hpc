@@ -15,3 +15,8 @@ void fw_sp_tiled_fwt_avx2(double* C, std::size_t n);
 void fw_sp_tiled_fwd(double* C, std::size_t n);
 
 void fw_sp_tiled_fwd_avx2(double* C, std::size_t n);
+
+// basic optimizations
+void fw_sp_blocked(double* C, const std::size_t n);
+void fw_sp_avx512(double* C, const std::size_t n);
+void fw_sp_blocked_avx512(double* C, const std::size_t n);
