@@ -38,6 +38,9 @@ endif ()
 set(CORE_SOURCES
         src/shortest_paths/sp_baseline.cpp
         src/shortest_paths/sp_tiled.cpp
+        src/shortest_paths/sp_blocked.cpp
+        src/shortest_paths/sp_avx512.cpp
+        src/shortest_paths/sp_blocked_avx512.cpp
         src/transitive_closures/tc_baseline_unpacked.cpp
         src/transitive_closures/tc_baseline_packed.cpp
         src/transitive_closures/tc_tiled_unpacked.cpp
@@ -61,9 +64,15 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
                 PROPERTIES COMPILE_OPTIONS "-mavx2"
         )
         set_source_files_properties(
+                src/shortest_paths/sp_avx512.cpp
+                src/shortest_paths/sp_blocked_avx512.cpp
                 src/transitive_closures/tc_avx512.cpp
                 src/transitive_closures/tc_avx512_opt.cpp
                 PROPERTIES COMPILE_OPTIONS "-mavx512f"
+        )
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm64|aarch64|ARM64|AARCH64)$")
+        target_compile_options(fw_core PRIVATE
+                $<$<CONFIG:Release>:-mcpu=apple-m1>
         )
     endif()
 endif ()

@@ -26,18 +26,33 @@ void fw_bp_tiled_fwi_avx2(double* C, const std::size_t n) { FWI_AVX2(C, C, C, n,
 void fw_bp_tiled_fwt_avx2(double* C, const std::size_t n) { FWT_AVX2(C, C, C, n, n); }
 void fw_bp_tiled_fwd_avx2(double* C, const std::size_t n) { FWD_AVX2(C, C, C, n, n); }
 
-#elif defined(__aarch64__) || defined(_M_ARM64)
-// TODO: include <arm_neon.h> e develop "common/fw_tiled_neon.hpp"
+// Fallback for NEON if compiled on x86
+void fw_bp_tiled_fwi_neon(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
+void fw_bp_tiled_fwt_neon(double* C, const std::size_t n) { fw_bp_tiled_fwt(C, n); }
+void fw_bp_tiled_fwd_neon(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n); }
 
-// Fallback to scalar tiled version
+#elif defined(__aarch64__) || defined(_M_ARM64)
+#include <arm_neon.h>
+
+#define INNER_V(a, b) vminnmq_f64(a, b)
+#define OUTER_V(a, b) vmaxnmq_f64(a, b)
+#include "common/fw_tiled_neon.hpp"
+
+void fw_bp_tiled_fwi_neon(double* C, const std::size_t n) { FWI_NEON(C, C, C, n, n); }
+void fw_bp_tiled_fwt_neon(double* C, const std::size_t n) { FWT_NEON(C, C, C, n, n); }
+void fw_bp_tiled_fwd_neon(double* C, const std::size_t n) { FWD_NEON(C, C, C, n, n); }
+
+// Fallback for AVX2 if compiled on ARM
 void fw_bp_tiled_fwi_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
 void fw_bp_tiled_fwt_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwt(C, n); }
 void fw_bp_tiled_fwd_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n); }
 
 #else
-// Fallback to scalar tiled version
 void fw_bp_tiled_fwi_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
 void fw_bp_tiled_fwt_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwt(C, n); }
 void fw_bp_tiled_fwd_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n); }
+void fw_bp_tiled_fwi_neon(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
+void fw_bp_tiled_fwt_neon(double* C, const std::size_t n) { fw_bp_tiled_fwt(C, n); }
+void fw_bp_tiled_fwd_neon(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n); }
 
 #endif

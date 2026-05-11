@@ -39,11 +39,6 @@ void fw_tc_avx512_packed(std::uint64_t* C, const std::size_t n) {
     }
 }
 
-#elif defined(__aarch64__) || defined(_M_ARM64)
-void fw_tc_avx512_packed(std::uint64_t* C, const std::size_t n) {
-    fw_tc_baseline_packed(C, n);
-}
-
 #else
 void fw_tc_avx512_packed(std::uint64_t* C, const std::size_t n) {
     fw_tc_baseline_packed(C, n);
