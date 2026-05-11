@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <functional>
 #include <iostream>
+#include <regex>
 #include <string>
 #include <utility>
 #include <vector>
@@ -194,8 +195,22 @@ void ensure_benchmarks_registered() {
 
 void run_benchmarks_for_size(std::size_t n, const std::string& filter) {
     ensure_benchmarks_registered();
+
+    std::regex filter_regex;
+    bool use_regex = false;
+
+    if (!filter.empty()) {
+        try {
+            filter_regex = std::regex(filter);
+            use_regex = true;
+        } catch (const std::regex_error& e) {
+            std::cerr << "Error in the provided regex: " << e.what() << "\n"
+                << "Running all the registered benchmarks." << std::endl;
+        }
+    }
+
     for (const auto& benchmark : benchmarks) {
-        if (!filter.empty() && benchmark.name.find(filter) == std::string::npos) {
+        if (use_regex && !std::regex_search(benchmark.name, filter_regex)) {
             continue;
         }
 
