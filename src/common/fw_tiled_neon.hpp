@@ -20,12 +20,13 @@
 #define Uk_abc 8
 #endif
 
+// Tuning for M1 Pro
 #ifndef L1
-#define L1 16
+#define L1 64
 #endif
 
 #ifndef L2
-#define L2 32
+#define L2 128
 #endif
 
 #ifndef INNER_V
@@ -46,19 +47,15 @@ static inline void FWI_NEON(double* A, double* B, double* C,
             for (std::size_t j = 0; j < n; j += Uj) {
                 for (std::size_t i1 = i; i1 < i + Ui; i1++) {
                     const double A_i1_k = A[i1 * stride + k];
-                    // NEON: Broadcast di un singolo double in un vettore da 2 double
                     float64x2_t A_i1_k_v = vdupq_n_f64(A_i1_k);
-                    
-                    // NEON: Il loop avanza di 2 alla volta
+
                     for (std::size_t j1 = j; j1 < j + Uj; j1 += 2) {
-                        // NEON: Caricamento
                         float64x2_t B_k_j1_v = vld1q_f64(&B[k * stride + j1]);
                         float64x2_t C_i1_j1_v = vld1q_f64(&C[i1 * stride + j1]);
 
                         float64x2_t res_0 = INNER_V(A_i1_k_v, B_k_j1_v);
                         float64x2_t res_1 = OUTER_V(C_i1_j1_v, res_0);
 
-                        // NEON: Salvataggio
                         vst1q_f64(&C[i1 * stride + j1], res_1);
                     }
                 }
@@ -77,8 +74,7 @@ static inline void FWIabc_NEON(double* A, double* B, double* C,
                     for (std::size_t i1 = i; i1 < i + Ui_abc; i1++) {
                         const double A_i1_k1 = A[i1 * stride + k1];
                         float64x2_t A_i1_k1_v = vdupq_n_f64(A_i1_k1);
-                        
-                        // NEON: Il loop avanza di 2 alla volta
+
                         for (std::size_t j1 = j; j1 < j + Uj_abc; j1 += 2) {
                             float64x2_t B_k1_j1_v = vld1q_f64(&B[k1 * stride + j1]);
                             float64x2_t C_i1_j1_v = vld1q_f64(&C[i1 * stride + j1]);
