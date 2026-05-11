@@ -227,35 +227,37 @@ void run_benchmark(const std::string& name, const std::size_t n,
                    const std::function<void()>& fn,
                    const std::function<void()>& cleanup_fn) {
     BenchmarkResults res;
+    std::string label = "[" + name + "]";
 
 #if defined(__x86_64__)
 #ifdef USE_PAPI
     res = rdpapi(fn);
-    // double ipc = (res.cycles > 0) ? ((double)res.tot_ins / res.cycles) : 0.0;
 
     if (res.used_papi) {
-        std::cout << "[" << name << "] n = " << n
-                  << ", x86_64 PAPI (median): " << res.cycles << " cycles | "
-                  << "L1_DCM: " << res.l1_dcm << " | "
-                  << "L2_DCM: " << res.l2_dcm << " | "
-                  << "L3_TCM: " << res.l3_tcm << std::endl;
+        std::cout << std::left << std::setw(34) << label
+                  << " n = " << std::right << std::setw(4) << n
+                  << ", x86_64 PAPI (median): " << std::setw(11) << res.cycles << " cycles"
+                  << " | L1_DCM: " << std::setw(10) << res.l1_dcm
+                  << " | L2_DCM: " << std::setw(10) << res.l2_dcm
+                  << " | L3_TCM: " << std::setw(10) << res.l3_tcm << "\n";
     } else {
-        std::cout << "[" << name << "] n = " << n
-                  << ", x86_64 TSC (median): " << res.cycles << " cycles"
-                  << std::endl;
+        std::cout << std::left << std::setw(34) << label
+                  << " n = " << std::right << std::setw(4) << n
+                  << ", x86_64 TSC  (median): " << std::setw(11) << res.cycles << " cycles\n";
     }
 #else
     res = rdtsc(fn);
-    std::cout << "[" << name << "] n = " << n
-              << ", x86_64 TSC (median): " << res.cycles << " cycles"
-              << std::endl;
+    std::cout << std::left << std::setw(34) << label
+              << " n = " << std::right << std::setw(4) << n
+              << ", x86_64 TSC  (median): " << std::setw(11) << res.cycles << " cycles\n";
 #endif
 
 #elif defined(__aarch64__) && defined(PMU)
     res = rdpmu(fn);
-    std::cout << "[" << name << "] n = " << n
-              << ", aarch64 PMU (median): " << static_cast<uint64_t>(res.cycles)
-              << " cycles" << std::endl;
+    std::cout << std::left << std::setw(34) << label
+              << " n = " << std::right << std::setw(4) << n
+              << ", aarch64 PMU (median): " << std::setw(11) << static_cast<uint64_t>(res.cycles)
+              << " cycles\n";
 #endif
 
     cleanup_fn();
