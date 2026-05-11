@@ -1,8 +1,9 @@
 #include <algorithm>
 #include <cstddef>
-#include <immintrin.h>
-
 #include "shortest_paths.hpp"
+
+#if defined(__x86_64__) || defined(_M_X64)
+#include <immintrin.h>
 
 void fw_sp_avx512(double* C, const std::size_t n) {
     for (std::size_t k = 0; k < n; k++) {
@@ -32,3 +33,9 @@ void fw_sp_avx512(double* C, const std::size_t n) {
         }
     }
 }
+
+#else
+void fw_sp_avx512(double* C, const std::size_t n) {
+    fw_sp_baseline(C, n);
+}
+#endif

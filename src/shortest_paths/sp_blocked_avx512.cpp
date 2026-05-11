@@ -1,10 +1,9 @@
-
-#include <immintrin.h>
 #include <algorithm>
 #include <cstddef>
-
 #include "shortest_paths.hpp"
 
+#if defined(__x86_64__) || defined(_M_X64)
+#include <immintrin.h>
 
 void fw_sp_blocked_avx512(double* C, const std::size_t n) {
     const std::size_t B = 64; // Block size
@@ -80,3 +79,8 @@ void fw_sp_blocked_avx512(double* C, const std::size_t n) {
         }
     }
 }
+#else
+void fw_sp_blocked_avx512(double* C, const std::size_t n) {
+    fw_sp_blocked(C, n);
+}
+#endif
