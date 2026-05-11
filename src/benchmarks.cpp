@@ -192,9 +192,13 @@ void ensure_benchmarks_registered() {
     benchmarks_registered = true;
 }
 
-void run_benchmarks_for_size(const std::size_t n) {
+void run_benchmarks_for_size(std::size_t n, const std::string& filter) {
     ensure_benchmarks_registered();
     for (const auto& benchmark : benchmarks) {
+        if (!filter.empty() && benchmark.name.find(filter) == std::string::npos) {
+            continue;
+        }
+
         if (should_run_for_size(benchmark, n)) {
             benchmark.run(n);
         }

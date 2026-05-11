@@ -28,13 +28,17 @@ int main(int argc, char* argv[]) {
                        "Size n of the matrix (positive integer)")
             ->check(CLI::PositiveNumber);
 
+    std::string filter = "";
+    app.add_option("-f,--filter", filter,
+        "Filters benchmarks to execute, running only those containing the specified string");
+
     CLI11_PARSE(app, argc, argv);
 
     if (*size_opt) {
-        run_benchmarks_for_size(size);
+        run_benchmarks_for_size(size, filter);
     } else {
         for (std::size_t s = 64; s <= 20 * 64; s += 64) {
-            run_benchmarks_for_size(s);
+            run_benchmarks_for_size(s, filter);
         }
     }
 }
