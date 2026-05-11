@@ -50,6 +50,14 @@ bool cpu_supports_avx512() {
 #endif
 }
 
+bool cpu_supports_avx2() {
+#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+    return __builtin_cpu_supports("avx2");
+#else
+    return false;
+#endif
+}
+
 void add_function(InputKind input_kind, fw_test::DoubleMatrixFunction fn,
                   std::string name) {
     double_functions.push_back({input_kind, fn, std::move(name)});
@@ -101,6 +109,21 @@ void register_functions() {
                  "fw_bp_tiled_fwd");
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_avx2,
                  "fw_bp_tiled_fwd_avx2");
+
+    add_function(InputKind::TransitiveClosureUnpacked,
+                 &fw_tc_unpacked_tiled_fwi, "fw_tc_unpacked_tiled_fwi");
+    add_function(InputKind::TransitiveClosureUnpacked,
+                 &fw_tc_unpacked_tiled_fwt, "fw_tc_unpacked_tiled_fwt");
+    add_function(InputKind::TransitiveClosureUnpacked,
+                 &fw_tc_unpacked_tiled_fwd, "fw_tc_unpacked_tiled_fwd");
+    if (cpu_supports_avx2()) {
+        add_function(InputKind::TransitiveClosureUnpacked,
+                     &fw_tc_unpacked_avx2, "fw_tc_unpacked_avx2", 64);
+    }
+    if (cpu_supports_avx2()) {
+        add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_avx2,
+                     "fw_tc_packed_avx2", 256);
+    }
 
     if (cpu_supports_avx512()) {
         add_function(InputKind::TransitiveClosurePacked, &fw_tc_avx512_packed,

@@ -5,5 +5,10 @@
 
 void fw_tc_baseline_unpacked(std::uint8_t* C, std::size_t n);
 void fw_tc_baseline_packed(std::uint64_t* C, std::size_t n);
+void fw_tc_unpacked_tiled_fwi(std::uint8_t* C, std::size_t n);
+void fw_tc_unpacked_tiled_fwt(std::uint8_t* C, std::size_t n);
+void fw_tc_unpacked_tiled_fwd(std::uint8_t* C, std::size_t n);
+void fw_tc_unpacked_avx2(std::uint8_t* C, std::size_t n);
+void fw_tc_packed_avx2(std::uint64_t* C, std::size_t n);
 void fw_tc_avx512_packed(std::uint64_t* C, std::size_t n);
 void fw_tc_avx512_optimized(std::uint64_t* __restrict__ C, const std::size_t n, const std::size_t words_per_row);

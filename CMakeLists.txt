@@ -40,6 +40,8 @@ set(CORE_SOURCES
         src/shortest_paths/sp_tiled.cpp
         src/transitive_closures/tc_baseline_unpacked.cpp
         src/transitive_closures/tc_baseline_packed.cpp
+        src/transitive_closures/tc_tiled_unpacked.cpp
+        src/transitive_closures/tc_avx2.cpp
         src/bottleneck_paths/bp_baseline.cpp
         src/bottleneck_paths/bp_tiled.cpp
         src/transitive_closures/tc_avx512.cpp
@@ -55,6 +57,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         set_source_files_properties(
                 src/shortest_paths/sp_tiled.cpp
                 src/bottleneck_paths/bp_tiled.cpp
+                src/transitive_closures/tc_avx2.cpp
                 PROPERTIES COMPILE_OPTIONS "-mavx2"
         )
         set_source_files_properties(
