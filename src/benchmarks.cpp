@@ -114,8 +114,12 @@ void register_functions() {
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi, "fw_sp_tiled_fwi");
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx2,
                  "fw_sp_tiled_fwi_avx2");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_unrolled_avx2,
+                 "fw_sp_tiled_fwi_unrolled_avx2", 8);
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_neon,
                  "fw_sp_tiled_fwi_neon");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_unrolled_neon,
+                 "fw_sp_tiled_fwi_unrolled_neon", 8);
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwt, "fw_sp_tiled_fwt");
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwt_avx2,
                  "fw_sp_tiled_fwt_avx2");
@@ -161,8 +165,12 @@ void register_functions() {
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi, "fw_bp_tiled_fwi");
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_avx2,
                  "fw_bp_tiled_fwi_avx2");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_unrolled_avx2,
+                 "fw_bp_tiled_fwi_unrolled_avx2", 8);
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_neon,
                  "fw_bp_tiled_fwi_neon");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_unrolled_neon,
+                 "fw_bp_tiled_fwi_unrolled_neon", 8);
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwt, "fw_bp_tiled_fwt");
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwt_avx2,
                  "fw_bp_tiled_fwt_avx2");
