@@ -64,7 +64,7 @@ static inline void FWI(FW_SCALAR_T* A, FW_SCALAR_T* B, FW_SCALAR_T* C, const std
     }
 }
 
-static inline void FWI_unrolled_4x4(FW_SCALAR_T* A, FW_SCALAR_T* B, FW_SCALAR_T* C,
+static inline void FWI_unrolled(FW_SCALAR_T* A, FW_SCALAR_T* B, FW_SCALAR_T* C,
                                            const std::size_t n, const std::size_t stride) {
     for (std::size_t k = 0; k < n; k++) {
         for (std::size_t i = 0; i < n; i += 4) {

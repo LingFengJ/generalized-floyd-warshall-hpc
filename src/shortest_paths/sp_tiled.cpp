@@ -11,7 +11,7 @@
 #include "common/fw_tiled_scalar.hpp"
 
 void fw_sp_tiled_fwi(double* C, const std::size_t n) { FWI(C, C, C, n, n); }
-void fw_sp_tiled_fwi_unrolled(double* C, std::size_t n) { FWI_unrolled_4x4(C, C, C, n, n); }
+void fw_sp_tiled_fwi_unrolled(double* C, std::size_t n) { FWI_unrolled(C, C, C, n, n); }
 void fw_sp_tiled_fwt(double* C, const std::size_t n) { FWT(C, C, C, n, n); }
 void fw_sp_tiled_fwd(double* C, const std::size_t n) { FWD(C, C, C, n, n); }
 
@@ -42,7 +42,7 @@ void fw_sp_tiled_fwd_neon(double* C, const std::size_t n) { fw_sp_tiled_fwd(C, n
 #include "common/fw_tiled_neon.hpp"
 
 void fw_sp_tiled_fwi_neon(double* C, const std::size_t n) { FWI_NEON(C, C, C, n, n); }
-void fw_sp_tiled_fwi_unrolled_neon(double* C, const std::size_t n) { FWI_NEON_unrolled_4x8(C, C, C, n, n); }
+void fw_sp_tiled_fwi_unrolled_neon(double* C, const std::size_t n) { FWI_NEON_unrolled(C, C, C, n, n); }
 void fw_sp_tiled_fwt_neon(double* C, const std::size_t n) { FWT_NEON(C, C, C, n, n); }
 void fw_sp_tiled_fwd_neon(double* C, const std::size_t n) { FWD_NEON(C, C, C, n, n); }
 

@@ -11,7 +11,7 @@
 #include "common/fw_tiled_scalar.hpp"
 
 void fw_bp_tiled_fwi(double* C, const std::size_t n) { FWI(C, C, C, n, n); }
-void fw_bp_tiled_fwi_unrolled(double* C, std::size_t n) { FWI_unrolled_4x4(C, C, C, n, n); }
+void fw_bp_tiled_fwi_unrolled(double* C, std::size_t n) { FWI_unrolled(C, C, C, n, n); }
 void fw_bp_tiled_fwt(double* C, const std::size_t n) { FWT(C, C, C, n, n); }
 void fw_bp_tiled_fwd(double* C, const std::size_t n) { FWD(C, C, C, n, n); }
 

@@ -67,7 +67,7 @@ static inline void FWI_NEON(double* A, double* B, double* C,
 #include <arm_neon.h>
 #include <cstddef>
 
-static inline void FWI_NEON_unrolled_4x8(double* A, double* B, double* C,
+static inline void FWI_NEON_unrolled(double* A, double* B, double* C,
                                          const std::size_t n, const std::size_t stride) {
     for (std::size_t k = 0; k < n; k++) {
         for (std::size_t i = 0; i < n; i += 4) {
