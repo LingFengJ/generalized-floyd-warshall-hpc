@@ -64,6 +64,88 @@ static inline void FWI(FW_SCALAR_T* A, FW_SCALAR_T* B, FW_SCALAR_T* C, const std
     }
 }
 
+static inline void FWI_unrolled_4x4(FW_SCALAR_T* A, FW_SCALAR_T* B, FW_SCALAR_T* C,
+                                           const std::size_t n, const std::size_t stride) {
+    for (std::size_t k = 0; k < n; k++) {
+        for (std::size_t i = 0; i < n; i += 4) {
+            for (std::size_t j = 0; j < n; j += 4) {
+                // 16 elements of C
+                FW_SCALAR_T c00 = C[(i + 0) * stride + (j + 0)];
+                FW_SCALAR_T c01 = C[(i + 0) * stride + (j + 1)];
+                FW_SCALAR_T c02 = C[(i + 0) * stride + (j + 2)];
+                FW_SCALAR_T c03 = C[(i + 0) * stride + (j + 3)];
+
+                FW_SCALAR_T c10 = C[(i + 1) * stride + (j + 0)];
+                FW_SCALAR_T c11 = C[(i + 1) * stride + (j + 1)];
+                FW_SCALAR_T c12 = C[(i + 1) * stride + (j + 2)];
+                FW_SCALAR_T c13 = C[(i + 1) * stride + (j + 3)];
+
+                FW_SCALAR_T c20 = C[(i + 2) * stride + (j + 0)];
+                FW_SCALAR_T c21 = C[(i + 2) * stride + (j + 1)];
+                FW_SCALAR_T c22 = C[(i + 2) * stride + (j + 2)];
+                FW_SCALAR_T c23 = C[(i + 2) * stride + (j + 3)];
+
+                FW_SCALAR_T c30 = C[(i + 3) * stride + (j + 0)];
+                FW_SCALAR_T c31 = C[(i + 3) * stride + (j + 1)];
+                FW_SCALAR_T c32 = C[(i + 3) * stride + (j + 2)];
+                FW_SCALAR_T c33 = C[(i + 3) * stride + (j + 3)];
+
+                // A's k-th column
+                FW_SCALAR_T a0 = A[(i + 0) * stride + k];
+                FW_SCALAR_T a1 = A[(i + 1) * stride + k];
+                FW_SCALAR_T a2 = A[(i + 2) * stride + k];
+                FW_SCALAR_T a3 = A[(i + 3) * stride + k];
+
+                // B's k-th row
+                FW_SCALAR_T b0 = B[k * stride + (j + 0)];
+                FW_SCALAR_T b1 = B[k * stride + (j + 1)];
+                FW_SCALAR_T b2 = B[k * stride + (j + 2)];
+                FW_SCALAR_T b3 = B[k * stride + (j + 3)];
+
+                c00 = OUTER(c00, INNER(a0, b0));
+                c01 = OUTER(c01, INNER(a0, b1));
+                c02 = OUTER(c02, INNER(a0, b2));
+                c03 = OUTER(c03, INNER(a0, b3));
+
+                c10 = OUTER(c10, INNER(a1, b0));
+                c11 = OUTER(c11, INNER(a1, b1));
+                c12 = OUTER(c12, INNER(a1, b2));
+                c13 = OUTER(c13, INNER(a1, b3));
+
+                c20 = OUTER(c20, INNER(a2, b0));
+                c21 = OUTER(c21, INNER(a2, b1));
+                c22 = OUTER(c22, INNER(a2, b2));
+                c23 = OUTER(c23, INNER(a2, b3));
+
+                c30 = OUTER(c30, INNER(a3, b0));
+                c31 = OUTER(c31, INNER(a3, b1));
+                c32 = OUTER(c32, INNER(a3, b2));
+                c33 = OUTER(c33, INNER(a3, b3));
+
+                C[(i + 0) * stride + (j + 0)] = c00;
+                C[(i + 0) * stride + (j + 1)] = c01;
+                C[(i + 0) * stride + (j + 2)] = c02;
+                C[(i + 0) * stride + (j + 3)] = c03;
+
+                C[(i + 1) * stride + (j + 0)] = c10;
+                C[(i + 1) * stride + (j + 1)] = c11;
+                C[(i + 1) * stride + (j + 2)] = c12;
+                C[(i + 1) * stride + (j + 3)] = c13;
+
+                C[(i + 2) * stride + (j + 0)] = c20;
+                C[(i + 2) * stride + (j + 1)] = c21;
+                C[(i + 2) * stride + (j + 2)] = c22;
+                C[(i + 2) * stride + (j + 3)] = c23;
+
+                C[(i + 3) * stride + (j + 0)] = c30;
+                C[(i + 3) * stride + (j + 1)] = c31;
+                C[(i + 3) * stride + (j + 2)] = c32;
+                C[(i + 3) * stride + (j + 3)] = c33;
+            }
+        }
+    }
+}
+
 static inline void FWIabc(FW_SCALAR_T* A, FW_SCALAR_T* B, FW_SCALAR_T* C, const std::size_t n,
                           const std::size_t stride) {
     for (std::size_t i = 0; i < n; i += Ui_abc) {

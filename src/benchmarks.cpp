@@ -9,6 +9,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <iomanip>
 
 #include "bottleneck_paths/bottleneck_paths.hpp"
 #include "shortest_paths/shortest_paths.hpp"
@@ -113,6 +114,7 @@ void add_function(InputKind input_kind, TcPackedFunction fn, std::string name,
 void register_functions() {
     add_function(InputKind::ShortestPath, &fw_sp_baseline, "fw_sp_baseline");
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi, "fw_sp_tiled_fwi");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_unrolled, "fw_sp_tiled_fwi_unrolled", 4);
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx2,
                  "fw_sp_tiled_fwi_avx2");
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_unrolled_avx2,
@@ -164,6 +166,7 @@ void register_functions() {
 
     add_function(InputKind::BottleneckPath, &fw_bp_baseline, "fw_bp_baseline");
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi, "fw_bp_tiled_fwi");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_unrolled, "fw_bp_tiled_fwi_unrolled", 4);
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_avx2,
                  "fw_bp_tiled_fwi_avx2");
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_unrolled_avx2,
