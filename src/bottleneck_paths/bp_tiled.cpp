@@ -24,7 +24,7 @@ void fw_bp_tiled_fwd(double* C, const std::size_t n) { FWD(C, C, C, n, n); }
 #include "common/fw_tiled_avx2.hpp"
 
 void fw_bp_tiled_fwi_avx2(double* C, const std::size_t n) { FWI_AVX2(C, C, C, n, n); }
-void fw_bp_tiled_fwi_unrolled_avx2(double* C, const std::size_t n) { FWI_AVX2_unrolled_4x8(C, C, C, n, n); }
+void fw_bp_tiled_fwi_unrolled_avx2(double* C, const std::size_t n) { FWI_AVX2_unrolled(C, C, C, n, n); }
 void fw_bp_tiled_fwt_avx2(double* C, const std::size_t n) { FWT_AVX2(C, C, C, n, n); }
 void fw_bp_tiled_fwd_avx2(double* C, const std::size_t n) { FWD_AVX2(C, C, C, n, n); }
 
@@ -42,7 +42,7 @@ void fw_bp_tiled_fwd_neon(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n
 #include "common/fw_tiled_neon.hpp"
 
 void fw_bp_tiled_fwi_neon(double* C, const std::size_t n) { FWI_NEON(C, C, C, n, n); }
-void fw_bp_tiled_fwi_unrolled_neon(double* C, std::size_t n) { FWI_NEON(C, C, C, n, n); }
+void fw_bp_tiled_fwi_unrolled_neon(double* C, std::size_t n) { FWI_NEON_unrolled(C, C, C, n, n); }
 void fw_bp_tiled_fwt_neon(double* C, const std::size_t n) { FWT_NEON(C, C, C, n, n); }
 void fw_bp_tiled_fwd_neon(double* C, const std::size_t n) { FWD_NEON(C, C, C, n, n); }
 
