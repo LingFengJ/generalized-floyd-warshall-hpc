@@ -144,6 +144,10 @@ void register_functions() {
     add_function(InputKind::TransitiveClosureUnpacked,
                  &fw_tc_baseline_unpacked, "fw_tc_baseline_unpacked");
     add_function(InputKind::TransitiveClosureUnpacked,
+                 &fw_tc_unpacked_csr, "fw_tc_unpacked_csr", 64);
+    add_function(InputKind::TransitiveClosureUnpacked,
+                 &fw_tc_unpacked_bcsr, "fw_tc_unpacked_bcsr", 64);
+    add_function(InputKind::TransitiveClosureUnpacked,
                  &fw_tc_unpacked_tiled_fwi, "fw_tc_unpacked_tiled_fwi", 64);
     add_function(InputKind::TransitiveClosureUnpacked,
                  &fw_tc_unpacked_tiled_fwt, "fw_tc_unpacked_tiled_fwt", 64);
@@ -155,6 +159,10 @@ void register_functions() {
     }
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_baseline_packed,
                  "fw_tc_baseline_packed");
+    add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_csr,
+                 "fw_tc_packed_csr", 64);
+    add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_bcsr,
+                 "fw_tc_packed_bcsr", 64);
     if (cpu_supports_avx2()) {
         add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_avx2,
                      "fw_tc_packed_avx2", 256);

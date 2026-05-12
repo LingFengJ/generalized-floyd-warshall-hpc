@@ -169,4 +169,25 @@ mkdir -p benchmarks/results
 bash benchmarks/run_registered_benchmarks.sh > benchmarks/results/current.txt
 ```
 
-The existing plotting scripts can consume the same `fw` output format.
+The existing plotting scripts can consume the same `fw` output format. See
+`plots/README.md` for plot-specific workflows, including TC sparse-layout
+plots.
+
+## TC Sparse Density Benchmark
+
+The normal `fw` benchmark uses the repository TC input generator, currently
+with about 50% ones. To test CSR/BCSR on other input densities without changing
+that generator, build the optional density benchmark:
+
+```bash
+cmake --build build --target fw_tc_sparse_density
+taskset -c 0 ./build/fw_tc_sparse_density \
+  --sizes 64,128,192,256,320,384,448,512,640,768,896,1024 \
+  --densities 0.10,0.20 \
+  --reps 3 \
+  > benchmarks/results/tc_sparse_density.txt
+```
+
+This benchmark locally generates fresh TC inputs for each density and copies the
+same input before every measured repetition. That avoids measuring a function
+on an already-closed matrix.

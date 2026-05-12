@@ -43,6 +43,7 @@ set(CORE_SOURCES
         src/shortest_paths/sp_blocked_avx512.cpp
         src/transitive_closures/tc_baseline_unpacked.cpp
         src/transitive_closures/tc_baseline_packed.cpp
+        src/transitive_closures/tc_sparse_layouts.cpp
         src/transitive_closures/tc_tiled_unpacked.cpp
         src/transitive_closures/tc_avx2.cpp
         src/bottleneck_paths/bp_baseline.cpp
@@ -105,6 +106,11 @@ target_link_libraries(fw PRIVATE fw_core)
 
 add_executable(fw_profiling src/profiling_main.cpp)
 target_link_libraries(fw_profiling PRIVATE fw_core)
+
+add_executable(fw_tc_sparse_density EXCLUDE_FROM_ALL
+        benchmarks/tc_sparse_density_benchmark.cpp
+)
+target_link_libraries(fw_tc_sparse_density PRIVATE fw_core)
 
 enable_testing()
 

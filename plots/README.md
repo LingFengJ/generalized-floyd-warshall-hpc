@@ -48,6 +48,156 @@ plots/alternative_benchmarks/plot0b_tc_comparison.png
 plots/alternative_benchmarks/plot0c_bp_comparison.png
 ```
 
+### TC sparse-layout plots
+
+CSR/BCSR transitive-closure experiments can be plotted with
+`plots/plot_tc_sparse_layouts.py`. It consumes normal `fw` benchmark
+output, including PAPI cache-miss counters when available.
+
+To collect a quick dataset:
+
+```bash
+mkdir -p benchmarks/results
+: > benchmarks/results/tc_sparse_layouts.txt
+for n in 64 128 256 512; do
+  taskset -c 0 ./build/fw --size "$n" \
+    -f 'fw_tc_(baseline_unpacked|unpacked_csr|unpacked_bcsr|unpacked_avx2|baseline_packed|packed_csr|packed_bcsr|packed_avx2|avx512_packed)$' \
+    >> benchmarks/results/tc_sparse_layouts.txt
+done
+```
+
+Paste the whole block into bash. The `: > file` line truncates the old result
+file once before the loop; the `>>` inside the loop appends each size. Running
+the full block again overwrites the previous result file. If you remove the
+`: > file` line, a later run appends duplicate measurements instead.
+
+For more datapoints, use only powers/multiples of 64:
+
+```bash
+mkdir -p benchmarks/results
+: > benchmarks/results/tc_sparse_layouts.txt
+for n in 64 128 192 256 320 384 448 512 640 768 896 1024; do
+  taskset -c 0 ./build/fw --size "$n" \
+    -f 'fw_tc_(baseline_unpacked|unpacked_csr|unpacked_bcsr|unpacked_avx2|baseline_packed|packed_csr|packed_bcsr|packed_avx2|avx512_packed)$' \
+    >> benchmarks/results/tc_sparse_layouts.txt
+done
+```
+
+Generate plots for all TC sparse-layout variants:
+
+```bash
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_sparse_layouts.txt \
+  --output-dir plots
+```
+
+Generate easier-to-read plots for only unpacked or only packed variants:
+
+```bash
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_sparse_layouts.txt \
+  --output-dir plots \
+  --kind unpacked
+
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_sparse_layouts.txt \
+  --output-dir plots \
+  --kind packed
+```
+
+By default the plotting script excludes AVX/NEON variants so the comparison is
+between baselines and scalar CSR/BCSR layouts. Add `--include-avx` if you also
+want the vectorized variants in the same figure.
+
+The script writes `tc_sparse_layouts*.png` files for cycles,
+logical operations/cycle, and L1/L2/L3 cache misses. The `--kind` argument adds
+`_unpacked` or `_packed` to the filenames.
+
+### TC sparse-layout memory plots
+
+The sparse-layout kernels keep the original dense output matrix and add CSR or
+BCSR metadata. To compare the memory footprint of these layouts, use:
+
+```bash
+python3 plots/plot_tc_sparse_memory.py \
+  --sizes 64,128,192,256,320,384,448,512,640,768,896,1024 \
+  --output-dir plots \
+  --kind all
+```
+
+For packed-only or unpacked-only memory plots:
+
+```bash
+python3 plots/plot_tc_sparse_memory.py \
+  --sizes 64,128,192,256,320,384,448,512,640,768,896,1024 \
+  --output-dir plots \
+  --kind unpacked
+
+python3 plots/plot_tc_sparse_memory.py \
+  --sizes 64,128,192,256,320,384,448,512,640,768,896,1024 \
+  --output-dir plots \
+  --kind packed
+```
+
+The script writes the requested CSV and two plots. With `--kind unpacked`, for
+example:
+
+```text
+benchmarks/results/tc_sparse_memory_unpacked.csv
+plots/tc_sparse_memory_unpacked_input_density_0p5.png
+plots/tc_sparse_memory_unpacked_closure_peak.png
+```
+
+`input_density_0p5` means the estimated storage after converting the generated
+input matrix. This matches the current repository generators, which create
+about 50% ones. `closure_peak` means the estimated storage after the closure has
+become dense, which is close to the peak metadata size for these random inputs.
+
+The TC input values are binary, but that alone does not make the matrix sparse:
+with density 0.5, half of all `n^2` entries are nonzero. Because the density is
+constant as `n` grows, the sparse metadata still grows like `O(n^2)`, only with
+a different constant factor.
+
+The `--density` argument can be changed for hypothetical memory estimates, but
+the default `0.5` is the one matching the current benchmark input generators.
+
+The estimate includes the dense result matrix plus sparse metadata arrays. It
+does not include allocator bookkeeping or spare `std::vector` capacity, so the
+real process memory can be slightly higher.
+
+### TC sparse density plots
+
+For density-specific CSR/BCSR experiments, first collect benchmark data with
+the optional benchmark target:
+
+```bash
+cmake --build build --target fw_tc_sparse_density
+taskset -c 0 ./build/fw_tc_sparse_density \
+  --sizes 64,128,192,256,320,384,448,512,640,768,896,1024 \
+  --densities 0.10,0.20 \
+  --reps 3 \
+  > benchmarks/results/tc_sparse_density.txt
+```
+
+Then plot packed and unpacked variants:
+
+```bash
+python3 plots/plot_tc_sparse_density.py \
+  --input benchmarks/results/tc_sparse_density.txt \
+  --output-dir plots \
+  --kind unpacked
+
+python3 plots/plot_tc_sparse_density.py \
+  --input benchmarks/results/tc_sparse_density.txt \
+  --output-dir plots \
+  --kind packed
+```
+
+The script writes one set of plots per density, plus
+`plots/tc_sparse_density_closure_density.png`, which shows the measured density
+of the final transitive closure. In the current random graph tests at densities
+0.10 and 0.20, the closure density reaches 1.0 for all measured sizes.
+
 ### Assumptions about the input file
 
 The input file must be a plain text file where each line contains the results for a specific function and input size,
