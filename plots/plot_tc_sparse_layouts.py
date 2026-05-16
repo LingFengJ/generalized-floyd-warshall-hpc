@@ -68,11 +68,13 @@ def tc_ops(n):
     return 2 * n**3
 
 
-def plot_metric(data, metric, ylabel, output_path, title, log_y=False):
+def plot_metric(data, metric, ylabel, output_path, title, log_y=False,
+                peak=None):
     plt.figure(figsize=(13, 8))
     ax = plt.gca()
     ax.set_facecolor("#ededed")
 
+    max_y = 0.0
     for func in sorted(data):
         n_vals = sorted(data[func])
         y_vals = []
@@ -89,7 +91,13 @@ def plot_metric(data, metric, ylabel, output_path, title, log_y=False):
             y_vals.append(y)
 
         if y_vals:
+            max_y = max(max_y, max(y_vals))
             ax.plot(plotted_n, y_vals, marker="o", linewidth=2, label=func)
+
+    if metric == "performance" and peak is not None:
+        ax.axhline(peak, color="#222222", linestyle="--", linewidth=2,
+                   label=f"single-core logical peak ({peak:g} ops/cycle)")
+        max_y = max(max_y, peak)
 
     ax.set_xlabel("Input Size n", fontsize=16)
     ax.annotate(ylabel, xy=(0, 1.01), xycoords=("axes fraction", "axes fraction"),
@@ -97,6 +105,8 @@ def plot_metric(data, metric, ylabel, output_path, title, log_y=False):
     ax.set_title(title, fontsize=20, fontweight="bold", pad=30)
     if log_y:
         ax.set_yscale("log")
+    elif metric == "performance" and max_y > 0:
+        ax.set_ylim(bottom=0, top=max_y * 1.12)
     ax.grid(True, which="major", color="white", alpha=0.9, linewidth=2)
     ax.grid(True, which="minor", color="white", alpha=0.5, linewidth=1,
             linestyle="--")
@@ -116,6 +126,9 @@ def main():
                         help="Choose which TC variants to plot.")
     parser.add_argument("--include-avx", action="store_true",
                         help="Also include AVX/NEON variants in the plots.")
+    parser.add_argument("--unpacked-peak", type=float, default=4.0)
+    parser.add_argument("--packed-peak", type=float, default=256.0)
+    parser.add_argument("--no-peak", action="store_true")
     args = parser.parse_args()
 
     os.makedirs(args.output_dir, exist_ok=True)
@@ -124,6 +137,12 @@ def main():
         raise SystemExit("No matching benchmark rows found for the selected filters.")
     suffix = "" if args.kind == "all" else f"_{args.kind}"
     title_suffix = "" if args.kind == "all" else f" ({args.kind})"
+    peak = None
+    if not args.no_peak:
+        if args.kind == "unpacked":
+            peak = args.unpacked_peak
+        elif args.kind == "packed":
+            peak = args.packed_peak
 
     plot_metric(data, "cycles", "Cycles",
                 os.path.join(args.output_dir,
@@ -133,7 +152,8 @@ def main():
     plot_metric(data, "performance", "Logical operations / cycle",
                 os.path.join(args.output_dir,
                              f"tc_sparse_layouts{suffix}_performance.png"),
-                f"Transitive Closure Sparse-Layout Comparison{title_suffix}")
+                f"Transitive Closure Sparse-Layout Comparison{title_suffix}",
+                peak=peak)
     plot_metric(data, "l1", "L1 data cache misses",
                 os.path.join(args.output_dir,
                              f"tc_sparse_layouts{suffix}_l1_misses.png"),
