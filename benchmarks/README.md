@@ -191,3 +191,17 @@ taskset -c 0 ./build/fw_tc_sparse_density \
 This benchmark locally generates fresh TC inputs for each density and copies the
 same input before every measured repetition. That avoids measuring a function
 on an already-closed matrix.
+
+For a density sweep at one fixed input size, keep `--sizes` to one value and
+pass a longer density list:
+
+```bash
+taskset -c 0 ./build/fw_tc_sparse_density \
+  --sizes 512 \
+  --densities 0.001,0.002,0.005,0.01,0.02,0.05,0.10,0.20,0.50 \
+  --reps 3 \
+  > benchmarks/results/tc_sparse_density_n512.txt
+```
+
+The matching plot command is documented in `plots/README.md` and uses
+`plots/plot_tc_density_sweep.py`.

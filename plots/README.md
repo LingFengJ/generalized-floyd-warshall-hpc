@@ -110,8 +110,12 @@ between baselines and scalar CSR/BCSR layouts. Add `--include-avx` if you also
 want the vectorized variants in the same figure.
 
 The script writes `tc_sparse_layouts*.png` files for cycles,
-logical operations/cycle, and L1/L2/L3 cache misses. The `--kind` argument adds
-`_unpacked` or `_packed` to the filenames.
+logical operations/cycle, and L1/L2/L3 cache misses. The performance plot adds
+a single-core logical peak line for `--kind unpacked` and `--kind packed`. The
+default peaks are `4` logical ops/cycle for scalar unpacked byte operations and
+`256` logical ops/cycle for scalar packed 64-bit operations; use
+`--unpacked-peak`, `--packed-peak`, or `--no-peak` to change that. The `--kind`
+argument adds `_unpacked` or `_packed` to the filenames.
 
 ### TC sparse-layout memory plots
 
@@ -197,6 +201,61 @@ The script writes one set of plots per density, plus
 `plots/tc_sparse_density_closure_density.png`, which shows the measured density
 of the final transitive closure. In the current random graph tests at densities
 0.10 and 0.20, the closure density reaches 1.0 for all measured sizes.
+
+To sweep input density at one fixed input size, use a denser list of densities.
+For example, at `n = 512`:
+
+```bash
+cmake --build build --target fw_tc_sparse_density
+taskset -c 0 ./build/fw_tc_sparse_density \
+  --sizes 512 \
+  --densities 0.001,0.002,0.005,0.01,0.02,0.05,0.10,0.20,0.50 \
+  --reps 3 \
+  > benchmarks/results/tc_sparse_density_n512.txt
+```
+
+Then generate plots with input density on the x-axis:
+
+```bash
+python3 plots/plot_tc_density_sweep.py \
+  --input benchmarks/results/tc_sparse_density_n512.txt \
+  --output-dir plots \
+  --n 512 \
+  --kind unpacked \
+  --log-x \
+  --min-density 0.01
+
+python3 plots/plot_tc_density_sweep.py \
+  --input benchmarks/results/tc_sparse_density_n512.txt \
+  --output-dir plots \
+  --n 512 \
+  --kind packed \
+  --log-x \
+  --min-density 0.01
+```
+
+The script writes performance and memory plots such as:
+
+```text
+plots/tc_sparse_density_sweep_n512_unpacked_performance.png
+plots/tc_sparse_density_sweep_n512_unpacked_memory_input.png
+plots/tc_sparse_density_sweep_n512_unpacked_memory_closure.png
+plots/tc_sparse_density_sweep_n512_packed_performance.png
+plots/tc_sparse_density_sweep_n512_packed_memory_input.png
+plots/tc_sparse_density_sweep_n512_packed_memory_closure.png
+plots/tc_sparse_density_sweep_n512_closure_density.png
+```
+
+The performance plot includes a configurable single-core logical peak line.
+The defaults are `4` logical ops/cycle for scalar unpacked byte operations and
+`256` logical ops/cycle for scalar packed 64-bit operations. Override them with
+`--unpacked-peak` and `--packed-peak` if the team decides to use a different
+roofline convention.
+
+The performance values still use the dense TC operation count `2n^3`. For
+sparse layouts this should be read as dense-equivalent throughput; at very low
+densities the sparse variants can appear above the scalar peak reference because
+they skip most dense updates.
 
 ### Assumptions about the input file
 

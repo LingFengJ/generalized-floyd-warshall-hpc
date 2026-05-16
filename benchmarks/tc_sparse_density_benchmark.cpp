@@ -284,7 +284,7 @@ void print_result(const std::string& name, double density, std::size_t n,
                   const Measurement& measurement) {
     const BenchmarkResults& res = measurement.counters;
     std::cout << std::left << std::setw(34) << ("[" + name + "]")
-              << " density = " << std::fixed << std::setprecision(2)
+              << " density = " << std::fixed << std::setprecision(4)
               << density << ", n = " << std::right << std::setw(4) << n;
 
     if (res.used_papi) {
