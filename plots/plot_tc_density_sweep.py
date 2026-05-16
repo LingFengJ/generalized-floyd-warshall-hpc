@@ -268,7 +268,7 @@ def main():
     )
     parser.add_argument(
         "--input", default="benchmarks/results/tc_sparse_density_n512.txt")
-    parser.add_argument("--output-dir", default="plots")
+    parser.add_argument("--output-dir", default="plots/tc_sparse/density/sweep_n512")
     parser.add_argument("--n", type=int, default=512)
     parser.add_argument("--kind", choices=["packed", "unpacked"],
                         default="unpacked")

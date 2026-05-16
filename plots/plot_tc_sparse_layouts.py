@@ -120,7 +120,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Plot TC sparse-layout benchmark results.")
     parser.add_argument("--input", default="benchmarks/results/tc_sparse_layouts.txt")
-    parser.add_argument("--output-dir", default="plots")
+    parser.add_argument("--output-dir", default="plots/tc_sparse/layouts/by_size")
     parser.add_argument("--kind", choices=["all", "packed", "unpacked"],
                         default="all",
                         help="Choose which TC variants to plot.")

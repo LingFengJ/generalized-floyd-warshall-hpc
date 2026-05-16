@@ -150,7 +150,7 @@ def main():
         description="Plot density-aware TC sparse-layout benchmark results.")
     parser.add_argument("--input",
                         default="benchmarks/results/tc_sparse_density.txt")
-    parser.add_argument("--output-dir", default="plots")
+    parser.add_argument("--output-dir", default="plots/tc_sparse/density/by_size")
     parser.add_argument("--kind", choices=["packed", "unpacked"],
                         default="unpacked")
     args = parser.parse_args()

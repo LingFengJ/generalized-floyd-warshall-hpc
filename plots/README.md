@@ -2,6 +2,19 @@
 
 This script plots performance data from a measured cycles file. It currently assumes 2n^3 flops for all variants.
 
+Generated plot images are grouped by topic:
+
+```text
+plots/main/                         Main SP/TC/BP and roofline plots
+plots/alternative_benchmarks/       BGL/igraph comparison plots
+plots/tc_sparse/layouts/by_size/    CSR/BCSR cycles, performance, cache plots vs n
+plots/tc_sparse/memory/by_size/     CSR/BCSR memory estimates vs n
+plots/tc_sparse/density/by_size/    CSR/BCSR density experiments vs n
+plots/tc_sparse/density/sweep_n512/ CSR/BCSR fixed-size density sweep plots
+```
+
+The plotting scripts remain directly under `plots/`.
+
 You can run it from the command line as follows:
 
 ### Basic Usage
@@ -88,7 +101,7 @@ Generate plots for all TC sparse-layout variants:
 ```bash
 python3 plots/plot_tc_sparse_layouts.py \
   --input benchmarks/results/tc_sparse_layouts.txt \
-  --output-dir plots
+  --output-dir plots/tc_sparse/layouts/by_size
 ```
 
 Generate easier-to-read plots for only unpacked or only packed variants:
@@ -96,12 +109,12 @@ Generate easier-to-read plots for only unpacked or only packed variants:
 ```bash
 python3 plots/plot_tc_sparse_layouts.py \
   --input benchmarks/results/tc_sparse_layouts.txt \
-  --output-dir plots \
+  --output-dir plots/tc_sparse/layouts/by_size \
   --kind unpacked
 
 python3 plots/plot_tc_sparse_layouts.py \
   --input benchmarks/results/tc_sparse_layouts.txt \
-  --output-dir plots \
+  --output-dir plots/tc_sparse/layouts/by_size \
   --kind packed
 ```
 
@@ -125,7 +138,7 @@ BCSR metadata. To compare the memory footprint of these layouts, use:
 ```bash
 python3 plots/plot_tc_sparse_memory.py \
   --sizes 64,128,192,256,320,384,448,512,640,768,896,1024 \
-  --output-dir plots \
+  --output-dir plots/tc_sparse/memory/by_size \
   --kind all
 ```
 
@@ -134,12 +147,12 @@ For packed-only or unpacked-only memory plots:
 ```bash
 python3 plots/plot_tc_sparse_memory.py \
   --sizes 64,128,192,256,320,384,448,512,640,768,896,1024 \
-  --output-dir plots \
+  --output-dir plots/tc_sparse/memory/by_size \
   --kind unpacked
 
 python3 plots/plot_tc_sparse_memory.py \
   --sizes 64,128,192,256,320,384,448,512,640,768,896,1024 \
-  --output-dir plots \
+  --output-dir plots/tc_sparse/memory/by_size \
   --kind packed
 ```
 
@@ -148,8 +161,8 @@ example:
 
 ```text
 benchmarks/results/tc_sparse_memory_unpacked.csv
-plots/tc_sparse_memory_unpacked_input_density_0p5.png
-plots/tc_sparse_memory_unpacked_closure_peak.png
+plots/tc_sparse/memory/by_size/tc_sparse_memory_unpacked_input_density_0p5.png
+plots/tc_sparse/memory/by_size/tc_sparse_memory_unpacked_closure_peak.png
 ```
 
 `input_density_0p5` means the estimated storage after converting the generated
@@ -188,17 +201,17 @@ Then plot packed and unpacked variants:
 ```bash
 python3 plots/plot_tc_sparse_density.py \
   --input benchmarks/results/tc_sparse_density.txt \
-  --output-dir plots \
+  --output-dir plots/tc_sparse/density/by_size \
   --kind unpacked
 
 python3 plots/plot_tc_sparse_density.py \
   --input benchmarks/results/tc_sparse_density.txt \
-  --output-dir plots \
+  --output-dir plots/tc_sparse/density/by_size \
   --kind packed
 ```
 
 The script writes one set of plots per density, plus
-`plots/tc_sparse_density_closure_density.png`, which shows the measured density
+`plots/tc_sparse/density/by_size/tc_sparse_density_closure_density.png`, which shows the measured density
 of the final transitive closure. In the current random graph tests at densities
 0.10 and 0.20, the closure density reaches 1.0 for all measured sizes.
 
@@ -219,7 +232,7 @@ Then generate plots with input density on the x-axis:
 ```bash
 python3 plots/plot_tc_density_sweep.py \
   --input benchmarks/results/tc_sparse_density_n512.txt \
-  --output-dir plots \
+  --output-dir plots/tc_sparse/density/sweep_n512 \
   --n 512 \
   --kind unpacked \
   --log-x \
@@ -227,7 +240,7 @@ python3 plots/plot_tc_density_sweep.py \
 
 python3 plots/plot_tc_density_sweep.py \
   --input benchmarks/results/tc_sparse_density_n512.txt \
-  --output-dir plots \
+  --output-dir plots/tc_sparse/density/sweep_n512 \
   --n 512 \
   --kind packed \
   --log-x \
@@ -237,13 +250,13 @@ python3 plots/plot_tc_density_sweep.py \
 The script writes performance and memory plots such as:
 
 ```text
-plots/tc_sparse_density_sweep_n512_unpacked_performance.png
-plots/tc_sparse_density_sweep_n512_unpacked_memory_input.png
-plots/tc_sparse_density_sweep_n512_unpacked_memory_closure.png
-plots/tc_sparse_density_sweep_n512_packed_performance.png
-plots/tc_sparse_density_sweep_n512_packed_memory_input.png
-plots/tc_sparse_density_sweep_n512_packed_memory_closure.png
-plots/tc_sparse_density_sweep_n512_closure_density.png
+plots/tc_sparse/density/sweep_n512/tc_sparse_density_sweep_n512_unpacked_performance.png
+plots/tc_sparse/density/sweep_n512/tc_sparse_density_sweep_n512_unpacked_memory_input.png
+plots/tc_sparse/density/sweep_n512/tc_sparse_density_sweep_n512_unpacked_memory_closure.png
+plots/tc_sparse/density/sweep_n512/tc_sparse_density_sweep_n512_packed_performance.png
+plots/tc_sparse/density/sweep_n512/tc_sparse_density_sweep_n512_packed_memory_input.png
+plots/tc_sparse/density/sweep_n512/tc_sparse_density_sweep_n512_packed_memory_closure.png
+plots/tc_sparse/density/sweep_n512/tc_sparse_density_sweep_n512_closure_density.png
 ```
 
 The performance plot includes a configurable single-core logical peak line.

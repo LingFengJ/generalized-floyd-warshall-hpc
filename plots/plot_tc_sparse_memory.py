@@ -129,7 +129,7 @@ def main():
                         help="sizeof(std::vector<uint32_t>) on common 64-bit libstdc++ builds.")
     parser.add_argument("--kind", choices=["all", "packed", "unpacked"],
                         default="all")
-    parser.add_argument("--output-dir", default="plots")
+    parser.add_argument("--output-dir", default="plots/tc_sparse/memory/by_size")
     parser.add_argument("--csv", default="benchmarks/results/tc_sparse_memory.csv")
     args = parser.parse_args()
 
