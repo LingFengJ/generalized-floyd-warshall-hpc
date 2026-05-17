@@ -47,7 +47,7 @@ def is_vector_variant(func):
     return "avx" in func or "neon" in func
 
 
-def filter_data(data, kind, include_avx):
+def filter_data(data, kind, include_avx, only_patterns, exclude_patterns):
     filtered = data
 
     if kind == "packed":
@@ -61,6 +61,20 @@ def filter_data(data, kind, include_avx):
         filtered = {func: values for func, values in filtered.items()
                     if not is_vector_variant(func)}
 
+    if only_patterns:
+        compiled = [re.compile(pattern) for pattern in only_patterns]
+        filtered = {
+            func: values for func, values in filtered.items()
+            if any(pattern.search(func) for pattern in compiled)
+        }
+
+    if exclude_patterns:
+        compiled = [re.compile(pattern) for pattern in exclude_patterns]
+        filtered = {
+            func: values for func, values in filtered.items()
+            if not any(pattern.search(func) for pattern in compiled)
+        }
+
     return filtered
 
 
@@ -68,12 +82,24 @@ def tc_ops(n):
     return 2 * n**3
 
 
+def parse_peak_lines(values):
+    peak_lines = []
+    for value in values:
+        if ":" not in value:
+            raise SystemExit(
+                f"Invalid --peak-line '{value}'. Use 'label:value'.")
+        label, number = value.rsplit(":", 1)
+        peak_lines.append((label.strip(), float(number)))
+    return peak_lines
+
+
 def plot_metric(data, metric, ylabel, output_path, title, log_y=False,
-                peak=None):
+                peak_lines=None):
     plt.figure(figsize=(13, 8))
     ax = plt.gca()
     ax.set_facecolor("#ededed")
 
+    has_data = False
     max_y = 0.0
     for func in sorted(data):
         n_vals = sorted(data[func])
@@ -91,13 +117,20 @@ def plot_metric(data, metric, ylabel, output_path, title, log_y=False,
             y_vals.append(y)
 
         if y_vals:
+            has_data = True
             max_y = max(max_y, max(y_vals))
             ax.plot(plotted_n, y_vals, marker="o", linewidth=2, label=func)
 
-    if metric == "performance" and peak is not None:
-        ax.axhline(peak, color="#222222", linestyle="--", linewidth=2,
-                   label=f"single-core logical peak ({peak:g} ops/cycle)")
-        max_y = max(max_y, peak)
+    if not has_data and not (metric == "performance" and peak_lines):
+        plt.close()
+        return
+
+    if metric == "performance" and peak_lines:
+        colors = ["#222222", "#8c2d04", "#54278f", "#005a32"]
+        for index, (label, peak) in enumerate(peak_lines):
+            ax.axhline(peak, color=colors[index % len(colors)],
+                       linestyle="--", linewidth=2, label=label)
+            max_y = max(max_y, peak)
 
     ax.set_xlabel("Input Size n", fontsize=16)
     ax.annotate(ylabel, xy=(0, 1.01), xycoords=("axes fraction", "axes fraction"),
@@ -126,48 +159,78 @@ def main():
                         help="Choose which TC variants to plot.")
     parser.add_argument("--include-avx", action="store_true",
                         help="Also include AVX/NEON variants in the plots.")
+    parser.add_argument("--only", action="append", default=[],
+                        help="Only plot functions matching this regex. Can be repeated.")
+    parser.add_argument("--exclude", action="append", default=[],
+                        help="Drop functions matching this regex. Can be repeated.")
+    parser.add_argument("--output-prefix",
+                        help="Filename prefix for generated plots.")
+    parser.add_argument("--title",
+                        help="Custom plot title.")
     parser.add_argument("--unpacked-peak", type=float, default=4.0)
     parser.add_argument("--packed-peak", type=float, default=256.0)
+    parser.add_argument("--unpacked-vector-peak", type=float, default=128.0)
+    parser.add_argument("--packed-vector-peak", type=float, default=1024.0)
+    parser.add_argument("--vector-peak", action="store_true",
+                        help="Add a default vector logical peak line.")
+    parser.add_argument("--peak-line", action="append", default=[],
+                        help="Add a custom peak line as 'label:value'. Can be repeated.")
     parser.add_argument("--no-peak", action="store_true")
     args = parser.parse_args()
 
     os.makedirs(args.output_dir, exist_ok=True)
-    data = filter_data(parse_results(args.input), args.kind, args.include_avx)
+    data = filter_data(parse_results(args.input), args.kind, args.include_avx,
+                       args.only, args.exclude)
     if not data:
         raise SystemExit("No matching benchmark rows found for the selected filters.")
     suffix = "" if args.kind == "all" else f"_{args.kind}"
     title_suffix = "" if args.kind == "all" else f" ({args.kind})"
-    peak = None
+    output_prefix = args.output_prefix or f"tc_sparse_layouts{suffix}"
+    title = args.title or f"Transitive Closure Sparse-Layout Comparison{title_suffix}"
+    peak_lines = []
     if not args.no_peak:
         if args.kind == "unpacked":
-            peak = args.unpacked_peak
+            peak_lines.append(
+                (f"single-core scalar logical peak ({args.unpacked_peak:g} ops/cycle)",
+                 args.unpacked_peak))
+            if args.vector_peak:
+                peak_lines.append(
+                    (f"single-core vector logical peak ({args.unpacked_vector_peak:g} ops/cycle)",
+                     args.unpacked_vector_peak))
         elif args.kind == "packed":
-            peak = args.packed_peak
+            peak_lines.append(
+                (f"single-core scalar packed logical peak ({args.packed_peak:g} ops/cycle)",
+                 args.packed_peak))
+            if args.vector_peak:
+                peak_lines.append(
+                    (f"single-core AVX512 packed logical peak ({args.packed_vector_peak:g} ops/cycle)",
+                     args.packed_vector_peak))
+    peak_lines.extend(parse_peak_lines(args.peak_line))
 
     plot_metric(data, "cycles", "Cycles",
                 os.path.join(args.output_dir,
-                             f"tc_sparse_layouts{suffix}_cycles.png"),
-                f"Transitive Closure Sparse-Layout Comparison{title_suffix}",
+                             f"{output_prefix}_cycles.png"),
+                title,
                 log_y=True)
     plot_metric(data, "performance", "Logical operations / cycle",
                 os.path.join(args.output_dir,
-                             f"tc_sparse_layouts{suffix}_performance.png"),
-                f"Transitive Closure Sparse-Layout Comparison{title_suffix}",
-                peak=peak)
+                             f"{output_prefix}_performance.png"),
+                title,
+                peak_lines=peak_lines)
     plot_metric(data, "l1", "L1 data cache misses",
                 os.path.join(args.output_dir,
-                             f"tc_sparse_layouts{suffix}_l1_misses.png"),
-                f"Transitive Closure Sparse-Layout Comparison{title_suffix}",
+                             f"{output_prefix}_l1_misses.png"),
+                title,
                 log_y=True)
     plot_metric(data, "l2", "L2 data cache misses",
                 os.path.join(args.output_dir,
-                             f"tc_sparse_layouts{suffix}_l2_misses.png"),
-                f"Transitive Closure Sparse-Layout Comparison{title_suffix}",
+                             f"{output_prefix}_l2_misses.png"),
+                title,
                 log_y=True)
     plot_metric(data, "l3", "L3 total cache misses",
                 os.path.join(args.output_dir,
-                             f"tc_sparse_layouts{suffix}_l3_misses.png"),
-                f"Transitive Closure Sparse-Layout Comparison{title_suffix}",
+                             f"{output_prefix}_l3_misses.png"),
+                title,
                 log_y=True)
 
 

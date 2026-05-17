@@ -139,6 +139,9 @@ void register_functions() {
         add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_avx2,
                      "fw_tc_packed_avx2", 256);
     }
+    add_function(InputKind::TransitiveClosurePacked,
+                 &fw_tc_baseline_packed_unrolled,
+                 "fw_tc_baseline_packed_unrolled");
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_csr,
                  "fw_tc_packed_csr", 64);
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_bcsr,
@@ -147,6 +150,9 @@ void register_functions() {
     if (cpu_supports_avx512()) {
         add_function(InputKind::TransitiveClosurePacked, &fw_tc_avx512_packed,
                      "fw_tc_avx512_packed", 512);
+        add_function(InputKind::TransitiveClosurePacked,
+                     &fw_tc_avx512_packed_unrolled,
+                     "fw_tc_avx512_packed_unrolled", 512);
     }
 }
 

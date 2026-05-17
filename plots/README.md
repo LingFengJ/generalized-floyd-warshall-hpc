@@ -11,6 +11,9 @@ plots/tc_sparse/layouts/by_size/    CSR/BCSR cycles, performance, cache plots vs
 plots/tc_sparse/memory/by_size/     CSR/BCSR memory estimates vs n
 plots/tc_sparse/density/by_size/    CSR/BCSR density experiments vs n
 plots/tc_sparse/density/sweep_n512/ CSR/BCSR fixed-size density sweep plots
+plots/tc_packed/avx512_baseline/    Packed baseline vs AVX512 plots
+plots/tc_packed/sparse_layouts/     Packed sparse-layout comparison plots
+plots/tc_packed/unroll/             Packed scalar/AVX512 unroll plots
 ```
 
 The plotting scripts remain directly under `plots/`.
@@ -127,8 +130,78 @@ logical operations/cycle, and L1/L2/L3 cache misses. The performance plot adds
 a single-core logical peak line for `--kind unpacked` and `--kind packed`. The
 default peaks are `4` logical ops/cycle for scalar unpacked byte operations and
 `256` logical ops/cycle for scalar packed 64-bit operations; use
-`--unpacked-peak`, `--packed-peak`, or `--no-peak` to change that. The `--kind`
-argument adds `_unpacked` or `_packed` to the filenames.
+`--unpacked-peak`, `--packed-peak`, or `--no-peak` to change that. Add
+`--vector-peak` to also draw the default vector peak line. For packed TC this
+is `1024` logical ops/cycle, which corresponds to two 512-bit logical vector
+operations per cycle scaled by 64 logical bits per word. The `--kind` argument
+adds `_unpacked` or `_packed` to the filenames.
+
+For focused comparisons, pass one or more `--only` regexes and choose a custom
+`--output-prefix`. These focused packed-TC plots should go under
+`plots/tc_packed/`, not under the sparse-layout result folder. For example,
+packed baseline vs AVX512:
+
+```bash
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_sparse_layouts.txt \
+  --output-dir plots/tc_packed/avx512_baseline \
+  --kind packed \
+  --include-avx \
+  --only 'fw_tc_(baseline_packed|avx512_packed)$' \
+  --vector-peak \
+  --output-prefix tc_packed_baseline_vs_avx512 \
+  --title 'TC Packed Baseline vs AVX512'
+```
+
+Packed baseline, packed AVX512, and packed sparse layouts:
+
+```bash
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_sparse_layouts.txt \
+  --output-dir plots/tc_packed/sparse_layouts \
+  --kind packed \
+  --include-avx \
+  --only 'fw_tc_(baseline_packed|avx512_packed|packed_csr|packed_bcsr)$' \
+  --vector-peak \
+  --output-prefix tc_packed_sparse_vs_avx512 \
+  --title 'TC Packed Sparse Layouts vs AVX512'
+```
+
+For the packed TC unroll experiment, collect a focused dataset:
+
+```bash
+mkdir -p benchmarks/results
+: > benchmarks/results/tc_packed_unroll_512_4096.txt
+for n in 512 1024 1536 2048 4096; do
+  taskset -c 0 ./build/fw --size "$n" \
+    -f 'fw_tc_(baseline_packed|baseline_packed_unrolled|avx512_packed|avx512_packed_unrolled)$' \
+    >> benchmarks/results/tc_packed_unroll_512_4096.txt
+done
+```
+
+Then generate plots with and without peak lines:
+
+```bash
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_packed_unroll_512_4096.txt \
+  --output-dir plots/tc_packed/unroll \
+  --kind packed \
+  --include-avx \
+  --only 'fw_tc_(baseline_packed|baseline_packed_unrolled|avx512_packed|avx512_packed_unrolled)$' \
+  --vector-peak \
+  --output-prefix tc_packed_unroll_512_4096 \
+  --title 'TC Packed Unroll Comparison'
+
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_packed_unroll_512_4096.txt \
+  --output-dir plots/tc_packed/unroll \
+  --kind packed \
+  --include-avx \
+  --only 'fw_tc_(baseline_packed|baseline_packed_unrolled|avx512_packed|avx512_packed_unrolled)$' \
+  --no-peak \
+  --output-prefix tc_packed_unroll_512_4096_no_peak \
+  --title 'TC Packed Unroll Comparison'
+```
 
 ### TC sparse-layout memory plots
 
