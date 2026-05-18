@@ -145,6 +145,61 @@ static inline void FWIabc_AVX2(double* A, double* B, double* C,
     }
 }
 
+static inline void FWIabc_AVX2_unrolled(double* A, double* B, double* C,
+                                        const std::size_t n,
+                                        const std::size_t stride) {
+    for (std::size_t i = 0; i < n; i += 4) {
+        for (std::size_t j = 0; j < n; j += 8) {
+
+            __m256d c00 = _mm256_load_pd(&C[(i + 0) * stride + j + 0]);
+            __m256d c01 = _mm256_load_pd(&C[(i + 0) * stride + j + 4]);
+
+            __m256d c10 = _mm256_load_pd(&C[(i + 1) * stride + j + 0]);
+            __m256d c11 = _mm256_load_pd(&C[(i + 1) * stride + j + 4]);
+
+            __m256d c20 = _mm256_load_pd(&C[(i + 2) * stride + j + 0]);
+            __m256d c21 = _mm256_load_pd(&C[(i + 2) * stride + j + 4]);
+
+            __m256d c30 = _mm256_load_pd(&C[(i + 3) * stride + j + 0]);
+            __m256d c31 = _mm256_load_pd(&C[(i + 3) * stride + j + 4]);
+
+            for (std::size_t k = 0; k < n; ++k) {
+                __m256d a0 = _mm256_set1_pd(A[(i + 0) * stride + k]);
+                __m256d a1 = _mm256_set1_pd(A[(i + 1) * stride + k]);
+                __m256d a2 = _mm256_set1_pd(A[(i + 2) * stride + k]);
+                __m256d a3 = _mm256_set1_pd(A[(i + 3) * stride + k]);
+
+                __m256d b0 = _mm256_load_pd(&B[k * stride + j + 0]);
+                __m256d b1 = _mm256_load_pd(&B[k * stride + j + 4]);
+
+                c00 = OUTER_V(c00, INNER_V(a0, b0));
+                c01 = OUTER_V(c01, INNER_V(a0, b1));
+
+                c10 = OUTER_V(c10, INNER_V(a1, b0));
+                c11 = OUTER_V(c11, INNER_V(a1, b1));
+
+                c20 = OUTER_V(c20, INNER_V(a2, b0));
+                c21 = OUTER_V(c21, INNER_V(a2, b1));
+
+                c30 = OUTER_V(c30, INNER_V(a3, b0));
+                c31 = OUTER_V(c31, INNER_V(a3, b1));
+            }
+
+            _mm256_store_pd(&C[(i + 0) * stride + j + 0], c00);
+            _mm256_store_pd(&C[(i + 0) * stride + j + 4], c01);
+
+            _mm256_store_pd(&C[(i + 1) * stride + j + 0], c10);
+            _mm256_store_pd(&C[(i + 1) * stride + j + 4], c11);
+
+            _mm256_store_pd(&C[(i + 2) * stride + j + 0], c20);
+            _mm256_store_pd(&C[(i + 2) * stride + j + 4], c21);
+
+            _mm256_store_pd(&C[(i + 3) * stride + j + 0], c30);
+            _mm256_store_pd(&C[(i + 3) * stride + j + 4], c31);
+        }
+    }
+}
+
 static inline void FWT_AVX2(double* A, double* B, double* C,
                             const std::size_t n, const std::size_t stride) {
     const std::size_t M = n / L1;
@@ -173,6 +228,40 @@ static inline void FWT_AVX2(double* A, double* B, double* C,
             for (std::size_t j = 0; j < M; j++) {
                 if (j == k) continue;
                 FWIabc_AVX2(A_i_k, B + k * L1 * stride + j * L1,
+                            C + i * L1 * stride + j * L1, L1, stride);
+            }
+        }
+    }
+}
+
+static inline void FWT_AVX2_unrolled(double* A, double* B, double* C,
+                            const std::size_t n, const std::size_t stride) {
+    const std::size_t M = n / L1;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L1 * stride + k * L1;
+        double* B_k_k = B + k * L1 * stride + k * L1;
+        double* C_k_k = C + k * L1 * stride + k * L1;
+
+        FWI_AVX2_unrolled(A_k_k, B_k_k, C_k_k, L1, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWI_AVX2_unrolled(A_k_k, B + k * L1 * stride + j * L1,
+                     C + k * L1 * stride + j * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWI_AVX2_unrolled(A + i * L1 * stride + k * L1, B_k_k,
+                     C + i * L1 * stride + k * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L1 * stride + k * L1;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWIabc_AVX2_unrolled(A_i_k, B + k * L1 * stride + j * L1,
                             C + i * L1 * stride + j * L1, L1, stride);
             }
         }
@@ -214,6 +303,41 @@ static inline void FWTabc_AVX2(double* A, double* B, double* C,
     }
 }
 
+static inline void FWTabc_AVX2_unrolled(double* A, double* B, double* C,
+                                        const std::size_t n,
+                                        const std::size_t stride) {
+    const std::size_t M = n / L1;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L1 * stride + k * L1;
+        double* B_k_k = B + k * L1 * stride + k * L1;
+        double* C_k_k = C + k * L1 * stride + k * L1;
+
+        FWIabc_AVX2_unrolled(A_k_k, B_k_k, C_k_k, L1, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWIabc_AVX2_unrolled(A_k_k, B + k * L1 * stride + j * L1,
+                                 C + k * L1 * stride + j * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWIabc_AVX2_unrolled(A + i * L1 * stride + k * L1, B_k_k,
+                                 C + i * L1 * stride + k * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L1 * stride + k * L1;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWIabc_AVX2_unrolled(A_i_k, B + k * L1 * stride + j * L1,
+                                     C + i * L1 * stride + j * L1, L1, stride);
+            }
+        }
+    }
+}
+
 static inline void FWD_AVX2(double* A, double* B, double* C,
                             const std::size_t n, const std::size_t stride) {
     const std::size_t M = n / L2;
@@ -242,6 +366,40 @@ static inline void FWD_AVX2(double* A, double* B, double* C,
             for (std::size_t j = 0; j < M; j++) {
                 if (j == k) continue;
                 FWTabc_AVX2(A_i_k, B + k * L2 * stride + j * L2,
+                            C + i * L2 * stride + j * L2, L2, stride);
+            }
+        }
+    }
+}
+
+static inline void FWD_AVX2_unrolled(double* A, double* B, double* C,
+                            const std::size_t n, const std::size_t stride) {
+    const std::size_t M = n / L2;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L2 * stride + k * L2;
+        double* B_k_k = B + k * L2 * stride + k * L2;
+        double* C_k_k = C + k * L2 * stride + k * L2;
+
+        FWT_AVX2_unrolled(A_k_k, B_k_k, C_k_k, L2, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWT_AVX2_unrolled(A_k_k, B + k * L2 * stride + j * L2,
+                     C + k * L2 * stride + j * L2, L2, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWT_AVX2_unrolled(A + i * L2 * stride + k * L2, B_k_k,
+                     C + i * L2 * stride + k * L2, L2, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L2 * stride + k * L2;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWTabc_AVX2_unrolled(A_i_k, B + k * L2 * stride + j * L2,
                             C + i * L2 * stride + j * L2, L2, stride);
             }
         }
