@@ -12,6 +12,7 @@ plots/tc_sparse/memory/by_size/     CSR/BCSR memory estimates vs n
 plots/tc_sparse/density/by_size/    CSR/BCSR density experiments vs n
 plots/tc_sparse/density/sweep_n512/ CSR/BCSR fixed-size density sweep plots
 plots/tc_packed/avx512_baseline/    Packed baseline vs AVX512 plots
+plots/tc_packed/avx2/               Packed AVX2 tiled/unrolled plots
 plots/tc_packed/sparse_layouts/     Packed sparse-layout comparison plots
 plots/tc_packed/unroll/             Packed scalar/AVX512 unroll plots
 ```
@@ -201,6 +202,82 @@ python3 plots/plot_tc_sparse_layouts.py \
   --no-peak \
   --output-prefix tc_packed_unroll_512_4096_no_peak \
   --title 'TC Packed Unroll Comparison'
+```
+
+For the packed AVX2 variants, including the TC-specific tiled and unrolled
+versions:
+
+```bash
+mkdir -p benchmarks/results
+: > benchmarks/results/tc_packed_avx2_avx512_step512.txt
+for n in 512 1024 1536 2048 2560 3072 3584 4096; do
+  taskset -c 0 ./build/fw --size "$n" \
+    -f 'fw_tc_(baseline_packed|packed_avx2|packed_avx2_tiled|packed_avx2_unrolled|avx512_packed|avx512_packed_unrolled)$' \
+    >> benchmarks/results/tc_packed_avx2_avx512_step512.txt
+done
+```
+
+AVX2-only plot:
+
+```bash
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_packed_avx2_avx512_step512.txt \
+  --output-dir plots/tc_packed/avx2 \
+  --kind packed \
+  --include-avx \
+  --only 'fw_tc_(baseline_packed|packed_avx2|packed_avx2_tiled|packed_avx2_unrolled)$' \
+  --peak-line 'single-core AVX2 packed logical peak (512 ops/cycle):512' \
+  --output-prefix tc_packed_avx2_variants_step512 \
+  --title 'TC Packed AVX2 Variant Comparison'
+```
+
+AVX2 plus AVX512 plot:
+
+```bash
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_packed_avx2_avx512_step512.txt \
+  --output-dir plots/tc_packed/avx2 \
+  --kind packed \
+  --include-avx \
+  --only 'fw_tc_(baseline_packed|packed_avx2|packed_avx2_tiled|packed_avx2_unrolled|avx512_packed|avx512_packed_unrolled)$' \
+  --vector-peak \
+  --peak-line 'single-core AVX2 packed logical peak (512 ops/cycle):512' \
+  --output-prefix tc_packed_avx2_avx512_variants_step512 \
+  --title 'TC Packed AVX2 and AVX512 Variant Comparison'
+```
+
+For the final packed TC comparison, including the AVX512 conditional-store
+experiment:
+
+```bash
+mkdir -p benchmarks/results
+: > benchmarks/results/tc_packed_final_variants_step512.txt
+for n in 512 1024 1536 2048 2560 3072 3584 4096; do
+  taskset -c 0 ./build/fw --size "$n" \
+    -f 'fw_tc_(baseline_packed|baseline_packed_unrolled|packed_bcsr|packed_avx2_unrolled|avx512_packed|avx512_packed_unrolled|avx512_packed_store_skip)$' \
+    >> benchmarks/results/tc_packed_final_variants_step512.txt
+done
+
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_packed_final_variants_step512.txt \
+  --output-dir plots/tc_packed/final \
+  --kind packed \
+  --include-avx \
+  --only 'fw_tc_(baseline_packed|baseline_packed_unrolled|packed_bcsr|packed_avx2_unrolled|avx512_packed|avx512_packed_unrolled|avx512_packed_store_skip)$' \
+  --vector-peak \
+  --peak-line 'single-core AVX2 packed logical peak (512 ops/cycle):512' \
+  --output-prefix tc_packed_final_variants_step512 \
+  --title 'Packed TC Final Variant Comparison'
+
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_packed_final_variants_step512.txt \
+  --output-dir plots/tc_packed/final \
+  --kind packed \
+  --include-avx \
+  --only 'fw_tc_(baseline_packed|baseline_packed_unrolled|packed_bcsr|packed_avx2_unrolled|avx512_packed|avx512_packed_unrolled|avx512_packed_store_skip)$' \
+  --no-peak \
+  --output-prefix tc_packed_final_variants_step512_no_peak \
+  --title 'Packed TC Final Variant Comparison'
 ```
 
 ### TC sparse-layout memory plots
