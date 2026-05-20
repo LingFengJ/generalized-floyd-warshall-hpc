@@ -280,6 +280,37 @@ python3 plots/plot_tc_sparse_layouts.py \
   --title 'Packed TC Final Variant Comparison'
 ```
 
+For the packed TC row-blocking decomposition:
+
+```bash
+mkdir -p benchmarks/results
+: > benchmarks/results/tc_packed_row_block_decomposition_step512.txt
+for n in 512 1024 1536 2048 2560 3072 3584 4096; do
+  taskset -c 0 ./build/fw --size "$n" \
+    -f 'fw_tc_(baseline_packed|baseline_packed_unrolled|baseline_packed_row_block4_basic|baseline_packed_row_block4|avx512_packed|avx512_packed_unrolled|avx512_packed_store_skip|avx512_packed_row_block4_basic|avx512_packed_row_block4)$' \
+    >> benchmarks/results/tc_packed_row_block_decomposition_step512.txt
+done
+
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_packed_row_block_decomposition_step512.txt \
+  --output-dir plots/tc_packed/row_blocking \
+  --kind packed \
+  --only 'fw_tc_baseline_packed$|fw_tc_baseline_packed_unrolled$|fw_tc_baseline_packed_row_block4_basic$|fw_tc_baseline_packed_row_block4$' \
+  --no-peak \
+  --output-prefix tc_packed_scalar_row_block_decomposition_no_peak \
+  --title 'Packed TC Scalar Row Blocking Decomposition'
+
+python3 plots/plot_tc_sparse_layouts.py \
+  --input benchmarks/results/tc_packed_row_block_decomposition_step512.txt \
+  --output-dir plots/tc_packed/row_blocking \
+  --kind packed \
+  --include-avx \
+  --only 'fw_tc_avx512_packed$|fw_tc_avx512_packed_unrolled$|fw_tc_avx512_packed_store_skip$|fw_tc_avx512_packed_row_block4_basic$|fw_tc_avx512_packed_row_block4$' \
+  --no-peak \
+  --output-prefix tc_packed_avx512_row_block_decomposition_no_peak \
+  --title 'Packed TC AVX512 Row Blocking Decomposition'
+```
+
 ### TC sparse-layout memory plots
 
 The sparse-layout kernels keep the original dense output matrix and add CSR or

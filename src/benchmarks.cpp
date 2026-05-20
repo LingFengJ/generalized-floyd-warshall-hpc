@@ -172,6 +172,12 @@ void register_functions() {
     add_function(InputKind::TransitiveClosurePacked,
                  &fw_tc_baseline_packed_unrolled,
                  "fw_tc_baseline_packed_unrolled");
+    add_function(InputKind::TransitiveClosurePacked,
+                 &fw_tc_baseline_packed_row_block4_basic,
+                 "fw_tc_baseline_packed_row_block4_basic");
+    add_function(InputKind::TransitiveClosurePacked,
+                 &fw_tc_baseline_packed_row_block4,
+                 "fw_tc_baseline_packed_row_block4");
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_csr,
                  "fw_tc_packed_csr", 64);
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_bcsr,
@@ -195,6 +201,12 @@ void register_functions() {
         add_function(InputKind::TransitiveClosurePacked,
                      &fw_tc_avx512_packed_store_skip,
                      "fw_tc_avx512_packed_store_skip", 512);
+        add_function(InputKind::TransitiveClosurePacked,
+                     &fw_tc_avx512_packed_row_block4_basic,
+                     "fw_tc_avx512_packed_row_block4_basic", 512);
+        add_function(InputKind::TransitiveClosurePacked,
+                     &fw_tc_avx512_packed_row_block4,
+                     "fw_tc_avx512_packed_row_block4", 512);
     }
 
     add_function(InputKind::BottleneckPath, &fw_bp_baseline, "fw_bp_baseline");
