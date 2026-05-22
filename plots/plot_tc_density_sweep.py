@@ -69,8 +69,15 @@ def filter_kind(data, kind):
     return data
 
 
-def tc_ops(n):
+def tc_dense_ops(n):
     return 2 * n**3
+
+
+def tc_integer_performance(n, cycles, func):
+    performance = tc_dense_ops(n) / cycles
+    if is_packed_variant(func):
+        performance /= 64.0
+    return performance
 
 
 def expected_nonempty(total_groups, entries_per_group, density):
@@ -153,7 +160,8 @@ def plot_performance(data, n, kind, output_dir, peak, log_x, min_density):
         ]
         if not densities:
             continue
-        y_vals = [tc_ops(n) / selected[func][density]["cycles"]
+        y_vals = [tc_integer_performance(
+            n, selected[func][density]["cycles"], func)
                   for density in densities]
         max_y = max(max_y, max(y_vals))
         ax.plot(densities, y_vals, marker="o", linewidth=2, label=func)
@@ -164,14 +172,14 @@ def plot_performance(data, n, kind, output_dir, peak, log_x, min_density):
             color="#222222",
             linestyle="--",
             linewidth=2,
-            label=f"single-core logical peak ({peak:g} ops/cycle)",
+            label=f"single-core integer peak ({peak:g} ops/cycle)",
         )
         max_y = max(max_y, peak)
 
     configure_axis(
         ax,
         f"TC Sparse Layout Performance vs Input Density, n = {n} ({kind})",
-        "Logical operations / cycle",
+        "Integer operations / cycle",
         log_x,
     )
     ax.set_ylim(bottom=0, top=max_y * 1.12 if max_y > 0 else None)
@@ -273,7 +281,7 @@ def main():
     parser.add_argument("--kind", choices=["packed", "unpacked"],
                         default="unpacked")
     parser.add_argument("--unpacked-peak", type=float, default=4.0)
-    parser.add_argument("--packed-peak", type=float, default=256.0)
+    parser.add_argument("--packed-peak", type=float, default=4.0)
     parser.add_argument("--no-peak", action="store_true")
     parser.add_argument("--log-x", action="store_true",
                         help="Use a logarithmic input-density axis.")

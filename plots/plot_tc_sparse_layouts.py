@@ -78,8 +78,15 @@ def filter_data(data, kind, include_avx, only_patterns, exclude_patterns):
     return filtered
 
 
-def tc_ops(n):
+def tc_dense_ops(n):
     return 2 * n**3
+
+
+def tc_integer_performance(n, cycles, func):
+    performance = tc_dense_ops(n) / cycles
+    if is_packed_variant(func):
+        performance /= 64.0
+    return performance
 
 
 def parse_peak_lines(values):
@@ -108,7 +115,7 @@ def plot_metric(data, metric, ylabel, output_path, title, log_y=False,
         for n in n_vals:
             entry = data[func][n]
             if metric == "performance":
-                y = tc_ops(n) / entry["cycles"]
+                y = tc_integer_performance(n, entry["cycles"], func)
             else:
                 y = entry[metric]
                 if y is None:
@@ -168,11 +175,11 @@ def main():
     parser.add_argument("--title",
                         help="Custom plot title.")
     parser.add_argument("--unpacked-peak", type=float, default=4.0)
-    parser.add_argument("--packed-peak", type=float, default=256.0)
+    parser.add_argument("--packed-peak", type=float, default=4.0)
     parser.add_argument("--unpacked-vector-peak", type=float, default=128.0)
-    parser.add_argument("--packed-vector-peak", type=float, default=1024.0)
+    parser.add_argument("--packed-vector-peak", type=float, default=32.0)
     parser.add_argument("--vector-peak", action="store_true",
-                        help="Add a default vector logical peak line.")
+                        help="Add a default vector integer peak line.")
     parser.add_argument("--peak-line", action="append", default=[],
                         help="Add a custom peak line as 'label:value'. Can be repeated.")
     parser.add_argument("--no-peak", action="store_true")
@@ -191,19 +198,19 @@ def main():
     if not args.no_peak:
         if args.kind == "unpacked":
             peak_lines.append(
-                (f"single-core scalar logical peak ({args.unpacked_peak:g} ops/cycle)",
+                (f"single-core scalar integer peak ({args.unpacked_peak:g} ops/cycle)",
                  args.unpacked_peak))
             if args.vector_peak:
                 peak_lines.append(
-                    (f"single-core vector logical peak ({args.unpacked_vector_peak:g} ops/cycle)",
+                    (f"single-core vector integer peak ({args.unpacked_vector_peak:g} ops/cycle)",
                      args.unpacked_vector_peak))
         elif args.kind == "packed":
             peak_lines.append(
-                (f"single-core scalar packed logical peak ({args.packed_peak:g} ops/cycle)",
+                (f"single-core scalar packed integer peak ({args.packed_peak:g} ops/cycle)",
                  args.packed_peak))
             if args.vector_peak:
                 peak_lines.append(
-                    (f"single-core AVX512 packed logical peak ({args.packed_vector_peak:g} ops/cycle)",
+                    (f"single-core AVX512 packed integer peak ({args.packed_vector_peak:g} ops/cycle)",
                      args.packed_vector_peak))
     peak_lines.extend(parse_peak_lines(args.peak_line))
 
@@ -212,7 +219,7 @@ def main():
                              f"{output_prefix}_cycles.png"),
                 title,
                 log_y=True)
-    plot_metric(data, "performance", "Logical operations / cycle",
+    plot_metric(data, "performance", "Integer operations / cycle",
                 os.path.join(args.output_dir,
                              f"{output_prefix}_performance.png"),
                 title,

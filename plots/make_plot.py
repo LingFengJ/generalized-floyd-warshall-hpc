@@ -24,6 +24,12 @@ opcount_func_map = {
 def opcount_for_func(group, func, n):
 	return opcount_func_map.get(group)(n)
 
+def performance_for_func(group, func, n, cycles):
+	performance = opcount_for_func(group, func, n) / cycles
+	if group == 'tc' and ('packed' in func or 'bitpacked' in func):
+		performance /= 64.0
+	return performance
+
 # Parse command-line arguments
 parser = argparse.ArgumentParser(description="Plot performance and hardware metrics from measured cycles file.")
 parser.add_argument('-p', '--path', type=str, default='measured_cycles.txt', help='Path to measured cycles file')
@@ -91,8 +97,9 @@ for group, funcs in groups.items():
 	if not funcs:
 		continue
 
+	perf_label = 'Performance (integer operations/cycle)' if group == 'tc' else 'Performance (operations/cycle)'
 	metrics = [
-		('Performance', 'Performance (operations/cycle)', 'plot_{group}_perf.png'),
+		('Performance', perf_label, 'plot_{group}_perf.png'),
 		('L1 Cache Misses', 'Absolute Misses', 'plot_{group}_l1.png'),
 		('L2 Cache Misses', 'Absolute Misses', 'plot_{group}_l2.png')
 	]
@@ -113,7 +120,7 @@ for group, funcs in groups.items():
 			for n in n_vals:
 				data = cycles_data[func][n]
 				if metric_name == 'Performance':
-					y_vals.append(opcount_for_func(group, func, n) / data['cycles'])
+					y_vals.append(performance_for_func(group, func, n, data['cycles']))
 				elif metric_name == 'L1 Cache Misses' and data['l1'] is not None:
 					y_vals.append(data['l1'])
 				elif metric_name == 'L2 Cache Misses' and data['l2'] is not None:
@@ -175,6 +182,8 @@ for group, funcs in groups.items():
 			data = cycles_data[func][n]
 			if data['l3'] is not None and data['l3'] > 0:
 				work = opcount_for_func(group, func, n)
+				if group == 'tc' and ('packed' in func or 'bitpacked' in func):
+					work /= 64.0
 				data_movement = data['l3'] * args.cache_line
 
 				intensity = work / data_movement
@@ -196,7 +205,7 @@ for group, funcs in groups.items():
 				               arrowprops=dict(arrowstyle="->", color=curr_color, lw=2, shrinkA=8, shrinkB=8))
 
 	if valid_roofline:
-		peak_perf = args.peak_perf
+		peak_perf = 4.0 if group == 'tc' and args.peak_perf == 8.0 else args.peak_perf
 		mem_bw = args.mem_bw
 		ridge_point = peak_perf / mem_bw
 
@@ -216,10 +225,12 @@ for group, funcs in groups.items():
 		ax_rf.xaxis.set_major_locator(ticker.LogLocator(base=2.0, subs=(1.0,), numticks=40))
 		ax_rf.yaxis.set_major_locator(ticker.LogLocator(base=2.0, subs=(1.0,), numticks=40))
 
-		ax_rf.set_xlabel('Operational Intensity (Ops / Byte)', fontsize=16)
+		intensity_label = 'Integer Operational Intensity (Ops / Byte)' if group == 'tc' else 'Operational Intensity (Ops / Byte)'
+		performance_label = 'Performance (Integer Ops / Cycle)' if group == 'tc' else 'Performance (Ops / Cycle)'
+		ax_rf.set_xlabel(intensity_label, fontsize=16)
 		ax_rf.set_title(f'Roofline Plot: {group_titles.get(group)}', fontsize=20, fontweight='bold', pad=30)
 
-		ax_rf.annotate('Performance (Ops / Cycle)', xy=(0, 1.01), xycoords=('axes fraction', 'axes fraction'), ha='left', va='bottom', fontsize=16)
+		ax_rf.annotate(performance_label, xy=(0, 1.01), xycoords=('axes fraction', 'axes fraction'), ha='left', va='bottom', fontsize=16)
 
 		min_P = min(all_P)
 		y_bottom_limit = max(min_P * 0.2, 1e-4)

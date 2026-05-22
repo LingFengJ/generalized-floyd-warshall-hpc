@@ -178,6 +178,9 @@ void register_functions() {
     add_function(InputKind::TransitiveClosurePacked,
                  &fw_tc_baseline_packed_row_block4,
                  "fw_tc_baseline_packed_row_block4");
+    add_function(InputKind::TransitiveClosurePacked,
+                 &fw_tc_baseline_packed_row_block4_early_stop,
+                 "fw_tc_baseline_packed_row_block4_early_stop", 64);
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_csr,
                  "fw_tc_packed_csr", 64);
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_bcsr,
@@ -207,6 +210,12 @@ void register_functions() {
         add_function(InputKind::TransitiveClosurePacked,
                      &fw_tc_avx512_packed_row_block4,
                      "fw_tc_avx512_packed_row_block4", 512);
+        add_function(InputKind::TransitiveClosurePacked,
+                     &fw_tc_avx512_packed_row_block8_basic,
+                     "fw_tc_avx512_packed_row_block8_basic", 512);
+        add_function(InputKind::TransitiveClosurePacked,
+                     &fw_tc_avx512_packed_row_block8_early_stop,
+                     "fw_tc_avx512_packed_row_block8_early_stop", 512);
     }
 
     add_function(InputKind::BottleneckPath, &fw_bp_baseline, "fw_bp_baseline");

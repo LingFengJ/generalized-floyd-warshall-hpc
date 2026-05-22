@@ -5,6 +5,24 @@
 #if defined(__x86_64__) || defined(_M_X64)
 #include <immintrin.h>
 
+namespace {
+
+constexpr std::size_t kEarlyStopCheckPeriod = 1;
+
+bool all_packed_rows_full(const std::uint64_t* C,
+                          const std::size_t n,
+                          const std::size_t words_per_row) {
+    const std::size_t words = n * words_per_row;
+    for (std::size_t word = 0; word < words; ++word) {
+        if (C[word] != UINT64_MAX) {
+            return false;
+        }
+    }
+    return true;
+}
+
+}  // namespace
+
 void fw_tc_avx512_packed(std::uint64_t* C, const std::size_t n) {
     constexpr std::size_t bits_per_word = 64;
     constexpr std::size_t vec_width = 8; // 8 * 64-bit = 512 bits
@@ -453,6 +471,379 @@ void fw_tc_avx512_packed_row_block4(std::uint64_t* C, const std::size_t n) {
     }
 }
 
+void fw_tc_avx512_packed_row_block8_basic(std::uint64_t* C,
+                                          const std::size_t n) {
+    constexpr std::size_t bits_per_word = 64;
+    constexpr std::size_t vec_width = 8; // 8 * 64-bit = 512 bits
+    constexpr std::size_t row_block = 8;
+
+    const std::size_t words_per_row = n / bits_per_word;
+
+    for (std::size_t k = 0; k < n; ++k) {
+        const std::size_t k_word = k / bits_per_word;
+        const std::uint64_t k_mask = std::uint64_t{1} << (k % bits_per_word);
+        const std::uint64_t* row_k = C + k * words_per_row;
+
+        std::size_t i = 0;
+        for (; i + row_block <= n; i += row_block) {
+            std::uint64_t* row0 = C + (i + 0) * words_per_row;
+            std::uint64_t* row1 = C + (i + 1) * words_per_row;
+            std::uint64_t* row2 = C + (i + 2) * words_per_row;
+            std::uint64_t* row3 = C + (i + 3) * words_per_row;
+            std::uint64_t* row4 = C + (i + 4) * words_per_row;
+            std::uint64_t* row5 = C + (i + 5) * words_per_row;
+            std::uint64_t* row6 = C + (i + 6) * words_per_row;
+            std::uint64_t* row7 = C + (i + 7) * words_per_row;
+
+            const bool active0 = (row0[k_word] & k_mask) != 0;
+            const bool active1 = (row1[k_word] & k_mask) != 0;
+            const bool active2 = (row2[k_word] & k_mask) != 0;
+            const bool active3 = (row3[k_word] & k_mask) != 0;
+            const bool active4 = (row4[k_word] & k_mask) != 0;
+            const bool active5 = (row5[k_word] & k_mask) != 0;
+            const bool active6 = (row6[k_word] & k_mask) != 0;
+            const bool active7 = (row7[k_word] & k_mask) != 0;
+            const unsigned active_mask =
+                static_cast<unsigned>(active0) |
+                (static_cast<unsigned>(active1) << 1) |
+                (static_cast<unsigned>(active2) << 2) |
+                (static_cast<unsigned>(active3) << 3) |
+                (static_cast<unsigned>(active4) << 4) |
+                (static_cast<unsigned>(active5) << 5) |
+                (static_cast<unsigned>(active6) << 6) |
+                (static_cast<unsigned>(active7) << 7);
+
+            if (active_mask == 0) {
+                continue;
+            }
+
+            if (active_mask == 0xff) {
+                for (std::size_t word = 0; word + vec_width <= words_per_row;
+                     word += vec_width) {
+                    const __m512i vk =
+                        _mm512_load_si512((__m512i const*)(row_k + word));
+                    _mm512_store_si512(
+                        (__m512i*)(row0 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row0 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row1 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row1 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row2 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row2 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row3 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row3 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row4 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row4 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row5 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row5 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row6 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row6 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row7 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row7 + word)),
+                            vk));
+                }
+            } else {
+                for (std::size_t word = 0; word + vec_width <= words_per_row;
+                     word += vec_width) {
+                    const __m512i vk =
+                        _mm512_load_si512((__m512i const*)(row_k + word));
+                    if (active0) {
+                        _mm512_store_si512(
+                            (__m512i*)(row0 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row0 + word)),
+                                vk));
+                    }
+                    if (active1) {
+                        _mm512_store_si512(
+                            (__m512i*)(row1 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row1 + word)),
+                                vk));
+                    }
+                    if (active2) {
+                        _mm512_store_si512(
+                            (__m512i*)(row2 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row2 + word)),
+                                vk));
+                    }
+                    if (active3) {
+                        _mm512_store_si512(
+                            (__m512i*)(row3 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row3 + word)),
+                                vk));
+                    }
+                    if (active4) {
+                        _mm512_store_si512(
+                            (__m512i*)(row4 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row4 + word)),
+                                vk));
+                    }
+                    if (active5) {
+                        _mm512_store_si512(
+                            (__m512i*)(row5 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row5 + word)),
+                                vk));
+                    }
+                    if (active6) {
+                        _mm512_store_si512(
+                            (__m512i*)(row6 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row6 + word)),
+                                vk));
+                    }
+                    if (active7) {
+                        _mm512_store_si512(
+                            (__m512i*)(row7 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row7 + word)),
+                                vk));
+                    }
+                }
+            }
+        }
+
+        for (; i < n; ++i) {
+            std::uint64_t* row_i = C + i * words_per_row;
+            if ((row_i[k_word] & k_mask) == 0) {
+                continue;
+            }
+
+            for (std::size_t word = 0; word + vec_width <= words_per_row;
+                 word += vec_width) {
+                const __m512i vi =
+                    _mm512_load_si512((__m512i const*)(row_i + word));
+                const __m512i vk =
+                    _mm512_load_si512((__m512i const*)(row_k + word));
+                _mm512_store_si512((__m512i*)(row_i + word),
+                                   _mm512_or_si512(vi, vk));
+            }
+        }
+    }
+}
+
+void fw_tc_avx512_packed_row_block8_early_stop(std::uint64_t* C,
+                                               const std::size_t n) {
+    constexpr std::size_t bits_per_word = 64;
+    constexpr std::size_t vec_width = 8; // 8 * 64-bit = 512 bits
+    constexpr std::size_t row_block = 8;
+
+    const std::size_t words_per_row = n / bits_per_word;
+
+    for (std::size_t k = 0; k < n; ++k) {
+        const std::size_t k_word = k / bits_per_word;
+        const std::uint64_t k_mask = std::uint64_t{1} << (k % bits_per_word);
+        const std::uint64_t* row_k = C + k * words_per_row;
+
+        std::size_t i = 0;
+        for (; i + row_block <= n; i += row_block) {
+            std::uint64_t* row0 = C + (i + 0) * words_per_row;
+            std::uint64_t* row1 = C + (i + 1) * words_per_row;
+            std::uint64_t* row2 = C + (i + 2) * words_per_row;
+            std::uint64_t* row3 = C + (i + 3) * words_per_row;
+            std::uint64_t* row4 = C + (i + 4) * words_per_row;
+            std::uint64_t* row5 = C + (i + 5) * words_per_row;
+            std::uint64_t* row6 = C + (i + 6) * words_per_row;
+            std::uint64_t* row7 = C + (i + 7) * words_per_row;
+
+            const bool active0 = (row0[k_word] & k_mask) != 0;
+            const bool active1 = (row1[k_word] & k_mask) != 0;
+            const bool active2 = (row2[k_word] & k_mask) != 0;
+            const bool active3 = (row3[k_word] & k_mask) != 0;
+            const bool active4 = (row4[k_word] & k_mask) != 0;
+            const bool active5 = (row5[k_word] & k_mask) != 0;
+            const bool active6 = (row6[k_word] & k_mask) != 0;
+            const bool active7 = (row7[k_word] & k_mask) != 0;
+            const unsigned active_mask =
+                static_cast<unsigned>(active0) |
+                (static_cast<unsigned>(active1) << 1) |
+                (static_cast<unsigned>(active2) << 2) |
+                (static_cast<unsigned>(active3) << 3) |
+                (static_cast<unsigned>(active4) << 4) |
+                (static_cast<unsigned>(active5) << 5) |
+                (static_cast<unsigned>(active6) << 6) |
+                (static_cast<unsigned>(active7) << 7);
+
+            if (active_mask == 0) {
+                continue;
+            }
+
+            if (active_mask == 0xff) {
+                for (std::size_t word = 0; word + vec_width <= words_per_row;
+                     word += vec_width) {
+                    const __m512i vk =
+                        _mm512_load_si512((__m512i const*)(row_k + word));
+                    _mm512_store_si512(
+                        (__m512i*)(row0 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row0 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row1 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row1 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row2 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row2 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row3 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row3 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row4 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row4 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row5 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row5 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row6 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row6 + word)),
+                            vk));
+                    _mm512_store_si512(
+                        (__m512i*)(row7 + word),
+                        _mm512_or_si512(
+                            _mm512_load_si512((__m512i const*)(row7 + word)),
+                            vk));
+                }
+            } else {
+                for (std::size_t word = 0; word + vec_width <= words_per_row;
+                     word += vec_width) {
+                    const __m512i vk =
+                        _mm512_load_si512((__m512i const*)(row_k + word));
+                    if (active0) {
+                        _mm512_store_si512(
+                            (__m512i*)(row0 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row0 + word)),
+                                vk));
+                    }
+                    if (active1) {
+                        _mm512_store_si512(
+                            (__m512i*)(row1 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row1 + word)),
+                                vk));
+                    }
+                    if (active2) {
+                        _mm512_store_si512(
+                            (__m512i*)(row2 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row2 + word)),
+                                vk));
+                    }
+                    if (active3) {
+                        _mm512_store_si512(
+                            (__m512i*)(row3 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row3 + word)),
+                                vk));
+                    }
+                    if (active4) {
+                        _mm512_store_si512(
+                            (__m512i*)(row4 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row4 + word)),
+                                vk));
+                    }
+                    if (active5) {
+                        _mm512_store_si512(
+                            (__m512i*)(row5 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row5 + word)),
+                                vk));
+                    }
+                    if (active6) {
+                        _mm512_store_si512(
+                            (__m512i*)(row6 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row6 + word)),
+                                vk));
+                    }
+                    if (active7) {
+                        _mm512_store_si512(
+                            (__m512i*)(row7 + word),
+                            _mm512_or_si512(
+                                _mm512_load_si512(
+                                    (__m512i const*)(row7 + word)),
+                                vk));
+                    }
+                }
+            }
+        }
+
+        for (; i < n; ++i) {
+            std::uint64_t* row_i = C + i * words_per_row;
+            if ((row_i[k_word] & k_mask) == 0) {
+                continue;
+            }
+
+            for (std::size_t word = 0; word + vec_width <= words_per_row;
+                 word += vec_width) {
+                const __m512i vi =
+                    _mm512_load_si512((__m512i const*)(row_i + word));
+                const __m512i vk =
+                    _mm512_load_si512((__m512i const*)(row_k + word));
+                _mm512_store_si512((__m512i*)(row_i + word),
+                                   _mm512_or_si512(vi, vk));
+            }
+        }
+
+        if ((k + 1) % kEarlyStopCheckPeriod == 0 &&
+            all_packed_rows_full(C, n, words_per_row)) {
+            return;
+        }
+    }
+}
+
 #else
 void fw_tc_avx512_packed(std::uint64_t* C, const std::size_t n) {
     fw_tc_baseline_packed(C, n);
@@ -472,6 +863,16 @@ void fw_tc_avx512_packed_row_block4_basic(std::uint64_t* C,
 }
 
 void fw_tc_avx512_packed_row_block4(std::uint64_t* C, const std::size_t n) {
+    fw_tc_baseline_packed(C, n);
+}
+
+void fw_tc_avx512_packed_row_block8_basic(std::uint64_t* C,
+                                          const std::size_t n) {
+    fw_tc_baseline_packed(C, n);
+}
+
+void fw_tc_avx512_packed_row_block8_early_stop(std::uint64_t* C,
+                                               const std::size_t n) {
     fw_tc_baseline_packed(C, n);
 }
 

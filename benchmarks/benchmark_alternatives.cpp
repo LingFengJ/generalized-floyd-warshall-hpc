@@ -1,0 +1,719 @@
+#include <boost/graph/adjacency_list.hpp>
+#include <boost/graph/floyd_warshall_shortest.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdlib>
+#include <cstdint>
+#include <exception>
+#include <iostream>
+#include <random>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <timing/tsc_x86.h>
+
+#ifdef FW36_HAVE_IGRAPH
+#include <igraph.h>
+#endif
+
+#include "bottleneck_paths/bottleneck_paths.hpp"
+#include "shortest_paths/shortest_paths.hpp"
+#include "transitive_closures/transitive_closures.hpp"
+
+namespace {
+
+constexpr double kInf = 1e9;
+constexpr double kTolerance = 1e-6;
+volatile double sink_double = 0.0;
+volatile std::uint64_t sink_uint = 0;
+
+using Graph = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS>;
+
+struct Config {
+  std::vector<std::size_t> sizes{64, 128, 192, 256, 320};
+  int reps = 5;
+  bool verify = true;
+};
+
+struct Plus {
+  double operator()(const double a, const double b) const { return a + b; }
+};
+
+struct MinCapacity {
+  double operator()(const double a, const double b) const {
+    return std::min(a, b);
+  }
+};
+
+struct BoolAnd {
+  std::uint8_t operator()(const std::uint8_t a, const std::uint8_t b) const {
+    return static_cast<std::uint8_t>(a & b);
+  }
+};
+
+std::vector<double> make_sp_matrix(const std::size_t n) {
+  std::mt19937 rng(1000 + static_cast<unsigned>(n));
+  std::uniform_real_distribution<double> potential_dist(-512.0, 512.0);
+  std::uniform_real_distribution<double> offset_dist(0.0, 1024.0);
+
+  std::vector<double> potentials(n);
+  for (double& potential : potentials) {
+    potential = potential_dist(rng);
+  }
+
+  std::vector<double> matrix(n * n);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      matrix[i * n + j] =
+          (i == j) ? 0.0 : potentials[j] - potentials[i] + offset_dist(rng);
+    }
+  }
+  return matrix;
+}
+
+std::vector<double> make_bp_matrix(const std::size_t n) {
+  std::mt19937 rng(2000 + static_cast<unsigned>(n));
+  std::uniform_real_distribution<double> dist(1.0, 1024.0);
+
+  std::vector<double> matrix(n * n);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      matrix[i * n + j] = (i == j) ? kInf : dist(rng);
+    }
+  }
+  return matrix;
+}
+
+std::vector<std::uint8_t> make_tc_matrix(const std::size_t n) {
+  std::mt19937 rng(3000 + static_cast<unsigned>(n));
+  std::bernoulli_distribution dist(0.5);
+
+  std::vector<std::uint8_t> matrix(n * n);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      matrix[i * n + j] = static_cast<std::uint8_t>(dist(rng));
+    }
+    matrix[i * n + i] = 1;
+  }
+  return matrix;
+}
+
+std::vector<std::uint8_t> pack_tc_matrix(
+    const std::vector<std::uint8_t>& matrix, const std::size_t n) {
+  const std::size_t bytes_per_row = (n + 7) / 8;
+  std::vector<std::uint8_t> packed(n * bytes_per_row, 0);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      if (matrix[i * n + j] == 0) {
+        continue;
+      }
+      packed[i * bytes_per_row + j / 8] |=
+          static_cast<std::uint8_t>(1u << (j % 8));
+    }
+  }
+  return packed;
+}
+
+std::vector<std::uint8_t> unpack_tc_matrix(
+    const std::vector<std::uint8_t>& packed, const std::size_t n) {
+  const std::size_t bytes_per_row = (n + 7) / 8;
+  std::vector<std::uint8_t> matrix(n * n, 0);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      const std::uint8_t mask = static_cast<std::uint8_t>(1u << (j % 8));
+      matrix[i * n + j] =
+          static_cast<std::uint8_t>((packed[i * bytes_per_row + j / 8] & mask) !=
+                                    0);
+    }
+  }
+  return matrix;
+}
+
+template <typename T>
+std::vector<std::vector<T>> to_nested(const std::vector<T>& matrix,
+                                      const std::size_t n) {
+  std::vector<std::vector<T>> nested(n, std::vector<T>(n));
+  for (std::size_t i = 0; i < n; ++i) {
+    std::copy(matrix.begin() + static_cast<std::ptrdiff_t>(i * n),
+              matrix.begin() + static_cast<std::ptrdiff_t>((i + 1) * n),
+              nested[i].begin());
+  }
+  return nested;
+}
+
+template <typename T>
+std::vector<T> flatten(const std::vector<std::vector<T>>& matrix) {
+  std::vector<T> flat;
+  if (matrix.empty()) {
+    return flat;
+  }
+  flat.reserve(matrix.size() * matrix.front().size());
+  for (const auto& row : matrix) {
+    flat.insert(flat.end(), row.begin(), row.end());
+  }
+  return flat;
+}
+
+void bgl_sp_reference(const Graph& graph,
+                      std::vector<std::vector<double>>& matrix) {
+  boost::floyd_warshall_initialized_all_pairs_shortest_paths(
+      graph, matrix, std::less<double>(), Plus(), kInf, 0.0);
+}
+
+void bgl_tc_reference(const Graph& graph,
+                      std::vector<std::vector<std::uint8_t>>& matrix) {
+  boost::floyd_warshall_initialized_all_pairs_shortest_paths(
+      graph, matrix, std::greater<std::uint8_t>(), BoolAnd(),
+      static_cast<std::uint8_t>(0), static_cast<std::uint8_t>(1));
+}
+
+void bgl_bp_reference(const Graph& graph,
+                      std::vector<std::vector<double>>& matrix) {
+  boost::floyd_warshall_initialized_all_pairs_shortest_paths(
+      graph, matrix, std::greater<double>(), MinCapacity(), 0.0, kInf);
+}
+
+double checksum(const std::vector<double>& values) {
+  double sum = 0.0;
+  const std::size_t step = std::max<std::size_t>(1, values.size() / 257);
+  for (std::size_t i = 0; i < values.size(); i += step) {
+    sum += values[i];
+  }
+  return sum;
+}
+
+std::uint64_t checksum(const std::vector<std::uint8_t>& values) {
+  std::uint64_t sum = 0;
+  const std::size_t step = std::max<std::size_t>(1, values.size() / 257);
+  for (std::size_t i = 0; i < values.size(); i += step) {
+    sum += values[i];
+  }
+  return sum;
+}
+
+template <typename T>
+double checksum_nested(const std::vector<std::vector<T>>& values) {
+  double sum = 0.0;
+  for (const auto& row : values) {
+    const std::size_t step = std::max<std::size_t>(1, row.size() / 17);
+    for (std::size_t i = 0; i < row.size(); i += step) {
+      sum += static_cast<double>(row[i]);
+    }
+  }
+  return sum;
+}
+
+template <typename Fn>
+double run_cycles(Fn&& fn) {
+  const auto start = start_tsc();
+  fn();
+  return static_cast<double>(stop_tsc(start));
+}
+
+template <typename Fn>
+double median_cycles(Fn&& timed_run, const int reps) {
+  std::vector<double> cycles;
+  cycles.reserve(static_cast<std::size_t>(reps));
+  for (int rep = 0; rep < reps; ++rep) {
+    cycles.push_back(timed_run());
+  }
+  std::sort(cycles.begin(), cycles.end());
+  return cycles[cycles.size() / 2];
+}
+
+void print_result(const std::string& name, const std::size_t n,
+                  const double cycles) {
+  std::cout << "[" << name << "] n = " << n << ", x86_64 TSC (median): "
+            << cycles << " cycles\n";
+}
+
+void require_close(const std::vector<double>& actual,
+                   const std::vector<double>& expected,
+                   const std::string& label) {
+  if (actual.size() != expected.size()) {
+    throw std::runtime_error(label + ": size mismatch");
+  }
+
+  for (std::size_t idx = 0; idx < actual.size(); ++idx) {
+    const double diff = std::abs(actual[idx] - expected[idx]);
+    if (diff > kTolerance) {
+      std::ostringstream message;
+      message << label << ": mismatch at flat index " << idx << ", actual "
+              << actual[idx] << ", expected " << expected[idx] << ", diff "
+              << diff;
+      throw std::runtime_error(message.str());
+    }
+  }
+}
+
+void require_equal(const std::vector<std::uint8_t>& actual,
+                   const std::vector<std::uint8_t>& expected,
+                   const std::string& label) {
+  if (actual.size() != expected.size()) {
+    throw std::runtime_error(label + ": size mismatch");
+  }
+
+  for (std::size_t idx = 0; idx < actual.size(); ++idx) {
+    if (actual[idx] != expected[idx]) {
+      std::ostringstream message;
+      message << label << ": mismatch at flat index " << idx << ", actual "
+              << static_cast<unsigned>(actual[idx]) << ", expected "
+              << static_cast<unsigned>(expected[idx]);
+      throw std::runtime_error(message.str());
+    }
+  }
+}
+
+#ifdef FW36_HAVE_IGRAPH
+
+void check_igraph(const igraph_error_t error, const char* label) {
+  if (error != IGRAPH_SUCCESS) {
+    std::ostringstream message;
+    message << label << " failed with igraph error code " << error;
+    throw std::runtime_error(message.str());
+  }
+}
+
+void setup_igraph_once() {
+  static const bool initialized = [] {
+    igraph_setup();
+    return true;
+  }();
+  (void)initialized;
+}
+
+class IgraphMatrix {
+ public:
+  explicit IgraphMatrix(const std::size_t n) {
+    check_igraph(igraph_matrix_init(&matrix_, static_cast<igraph_int_t>(n),
+                                    static_cast<igraph_int_t>(n)),
+                 "igraph_matrix_init");
+  }
+
+  ~IgraphMatrix() { igraph_matrix_destroy(&matrix_); }
+
+  IgraphMatrix(const IgraphMatrix&) = delete;
+  IgraphMatrix& operator=(const IgraphMatrix&) = delete;
+
+  igraph_matrix_t* get() { return &matrix_; }
+  const igraph_matrix_t* get() const { return &matrix_; }
+
+ private:
+  igraph_matrix_t matrix_;
+};
+
+class IgraphWeightedGraph {
+ public:
+  IgraphWeightedGraph(const std::vector<double>& matrix, const std::size_t n) {
+    edge_storage_.reserve(2 * n * (n - 1));
+    weight_storage_.reserve(n * (n - 1));
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < n; ++j) {
+        if (i == j) {
+          continue;
+        }
+        edge_storage_.push_back(static_cast<igraph_int_t>(i));
+        edge_storage_.push_back(static_cast<igraph_int_t>(j));
+        weight_storage_.push_back(static_cast<igraph_real_t>(matrix[i * n + j]));
+      }
+    }
+
+    igraph_vector_int_t edge_view =
+        igraph_vector_int_view(edge_storage_.data(), edge_storage_.size());
+    check_igraph(igraph_create(&graph_, &edge_view, static_cast<igraph_int_t>(n),
+                               IGRAPH_DIRECTED),
+                 "igraph_create");
+    weight_view_ =
+        igraph_vector_view(weight_storage_.data(), weight_storage_.size());
+  }
+
+  ~IgraphWeightedGraph() { igraph_destroy(&graph_); }
+
+  IgraphWeightedGraph(const IgraphWeightedGraph&) = delete;
+  IgraphWeightedGraph& operator=(const IgraphWeightedGraph&) = delete;
+
+  const igraph_t* graph() const { return &graph_; }
+  const igraph_vector_t* weights() const { return &weight_view_; }
+
+ private:
+  std::vector<igraph_int_t> edge_storage_;
+  std::vector<igraph_real_t> weight_storage_;
+  igraph_t graph_;
+  igraph_vector_t weight_view_;
+};
+
+class IgraphUnweightedGraph {
+ public:
+  IgraphUnweightedGraph(const std::vector<std::uint8_t>& matrix,
+                        const std::size_t n) {
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < n; ++j) {
+        if (matrix[i * n + j] == 0) {
+          continue;
+        }
+        edge_storage_.push_back(static_cast<igraph_int_t>(i));
+        edge_storage_.push_back(static_cast<igraph_int_t>(j));
+      }
+    }
+
+    igraph_vector_int_t edge_view =
+        igraph_vector_int_view(edge_storage_.data(), edge_storage_.size());
+    check_igraph(igraph_create(&graph_, &edge_view, static_cast<igraph_int_t>(n),
+                               IGRAPH_DIRECTED),
+                 "igraph_create");
+  }
+
+  ~IgraphUnweightedGraph() { igraph_destroy(&graph_); }
+
+  IgraphUnweightedGraph(const IgraphUnweightedGraph&) = delete;
+  IgraphUnweightedGraph& operator=(const IgraphUnweightedGraph&) = delete;
+
+  const igraph_t* graph() const { return &graph_; }
+
+ private:
+  std::vector<igraph_int_t> edge_storage_;
+  igraph_t graph_;
+};
+
+void igraph_sp_reference(const IgraphWeightedGraph& graph, IgraphMatrix& result) {
+  check_igraph(igraph_distances_floyd_warshall(
+                   graph.graph(), result.get(), igraph_vss_all(),
+                   igraph_vss_all(), graph.weights(), IGRAPH_OUT,
+                   IGRAPH_FLOYD_WARSHALL_ORIGINAL),
+               "igraph_distances_floyd_warshall");
+}
+
+void igraph_bp_reference(const IgraphWeightedGraph& graph, IgraphMatrix& result) {
+  check_igraph(igraph_widest_path_widths_floyd_warshall(
+                   graph.graph(), result.get(), igraph_vss_all(),
+                   igraph_vss_all(), graph.weights(), IGRAPH_OUT),
+               "igraph_widest_path_widths_floyd_warshall");
+}
+
+std::vector<double> flatten_igraph_matrix(const igraph_matrix_t* matrix,
+                                          const std::size_t n,
+                                          const bool clamp_diagonal_inf) {
+  std::vector<double> flat(n * n);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      double value = MATRIX(*matrix, i, j);
+      if (clamp_diagonal_inf && i == j && std::isinf(value)) {
+        value = kInf;
+      }
+      flat[i * n + j] = value;
+    }
+  }
+  return flat;
+}
+
+std::vector<std::uint8_t> flatten_igraph_closure(const igraph_t* closure,
+                                                 const std::size_t n) {
+  std::vector<std::uint8_t> flat(n * n, 0);
+  for (std::size_t i = 0; i < n; ++i) {
+    flat[i * n + i] = 1;
+  }
+
+  igraph_vector_int_t edges;
+  check_igraph(igraph_vector_int_init(&edges, 0), "igraph_vector_int_init");
+  check_igraph(igraph_get_edgelist(closure, &edges, false),
+               "igraph_get_edgelist");
+  for (igraph_int_t idx = 0; idx < igraph_vector_int_size(&edges); idx += 2) {
+    const auto source = static_cast<std::size_t>(VECTOR(edges)[idx]);
+    const auto target = static_cast<std::size_t>(VECTOR(edges)[idx + 1]);
+    flat[source * n + target] = 1;
+  }
+  igraph_vector_int_destroy(&edges);
+  return flat;
+}
+
+#endif
+
+void verify_size(const std::size_t n) {
+  const Graph graph(n);
+  const auto sp_base = make_sp_matrix(n);
+  const auto bp_base = make_bp_matrix(n);
+  const auto tc_base = make_tc_matrix(n);
+  const auto tc_packed_base = pack_tc_matrix(tc_base, n);
+
+  auto sp_expected = to_nested(sp_base, n);
+  bgl_sp_reference(graph, sp_expected);
+
+  auto sp_baseline = sp_base;
+  fw_sp_baseline(sp_baseline.data(), n);
+  require_close(sp_baseline, flatten(sp_expected), "fw_sp_baseline vs BGL");
+
+  auto tc_expected = to_nested(tc_base, n);
+  bgl_tc_reference(graph, tc_expected);
+
+  auto tc_baseline = tc_base;
+  fw_tc_baseline(tc_baseline.data(), n);
+  auto tc_packed = tc_packed_base;
+  fw_tc_bitpacked_baseline(tc_packed.data(), n);
+  require_equal(tc_baseline, flatten(tc_expected), "fw_tc_baseline vs BGL");
+  require_equal(unpack_tc_matrix(tc_packed, n), flatten(tc_expected),
+                "fw_tc_bitpacked_baseline vs BGL");
+
+  auto bp_expected = to_nested(bp_base, n);
+  bgl_bp_reference(graph, bp_expected);
+
+  auto bp_baseline = bp_base;
+  fw_bp_baseline(bp_baseline.data(), n);
+  require_close(bp_baseline, flatten(bp_expected), "fw_bp_baseline vs BGL");
+
+#ifdef FW36_HAVE_IGRAPH
+  setup_igraph_once();
+
+  const IgraphWeightedGraph igraph_sp_graph(sp_base, n);
+  IgraphMatrix igraph_sp_result(n);
+  igraph_sp_reference(igraph_sp_graph, igraph_sp_result);
+  require_close(flatten_igraph_matrix(igraph_sp_result.get(), n, false),
+                flatten(sp_expected), "igraph_sp_floyd_warshall vs BGL");
+
+  const IgraphUnweightedGraph igraph_tc_graph(tc_base, n);
+  igraph_t igraph_tc_closure;
+  check_igraph(igraph_transitive_closure(igraph_tc_graph.graph(),
+                                         &igraph_tc_closure),
+               "igraph_transitive_closure");
+  require_equal(flatten_igraph_closure(&igraph_tc_closure, n),
+                flatten(tc_expected), "igraph_transitive_closure vs BGL");
+  igraph_destroy(&igraph_tc_closure);
+
+  const IgraphWeightedGraph igraph_bp_graph(bp_base, n);
+  IgraphMatrix igraph_bp_result(n);
+  igraph_bp_reference(igraph_bp_graph, igraph_bp_result);
+  require_close(flatten_igraph_matrix(igraph_bp_result.get(), n, true),
+                flatten(bp_expected),
+                "igraph_widest_path_widths_floyd_warshall vs BGL");
+#endif
+
+  std::cout << "[verify] n = " << n << ", all comparison outputs match\n";
+}
+
+void benchmark_size(const std::size_t n, const Config& config) {
+  if (config.verify) {
+    verify_size(n);
+  }
+
+  const Graph graph(n);
+  const auto sp_base = make_sp_matrix(n);
+  const auto bp_base = make_bp_matrix(n);
+  const auto tc_base = make_tc_matrix(n);
+  const auto tc_packed_base = pack_tc_matrix(tc_base, n);
+
+  print_result("fw_sp_baseline", n,
+               median_cycles(
+                   [&] {
+                     auto work = sp_base;
+                     const double cycles =
+                         run_cycles([&] { fw_sp_baseline(work.data(), n); });
+                     sink_double += checksum(work);
+                     return cycles;
+                   },
+                   config.reps));
+
+  print_result("bgl_sp_initialized", n,
+               median_cycles(
+                   [&] {
+                     auto work = to_nested(sp_base, n);
+                     const double cycles =
+                         run_cycles([&] { bgl_sp_reference(graph, work); });
+                     sink_double += checksum_nested(work);
+                     return cycles;
+                   },
+                   config.reps));
+
+#ifdef FW36_HAVE_IGRAPH
+  setup_igraph_once();
+  const IgraphWeightedGraph igraph_sp_graph(sp_base, n);
+  print_result("igraph_sp_floyd_warshall_original", n,
+               median_cycles(
+                   [&] {
+                     IgraphMatrix result(n);
+                     const double cycles = run_cycles(
+                         [&] { igraph_sp_reference(igraph_sp_graph, result); });
+                     sink_double +=
+                         checksum(flatten_igraph_matrix(result.get(), n, false));
+                     return cycles;
+                   },
+                   config.reps));
+#endif
+
+  print_result("fw_tc_baseline", n,
+               median_cycles(
+                   [&] {
+                     auto work = tc_base;
+                     const double cycles =
+                         run_cycles([&] { fw_tc_baseline(work.data(), n); });
+                     sink_uint += checksum(work);
+                     return cycles;
+                   },
+                   config.reps));
+
+  print_result("fw_tc_bitpacked_baseline", n,
+               median_cycles(
+                   [&] {
+                     auto work = tc_packed_base;
+                     const double cycles = run_cycles(
+                         [&] { fw_tc_bitpacked_baseline(work.data(), n); });
+                     sink_uint += checksum(work);
+                     return cycles;
+                   },
+                   config.reps));
+
+  print_result("bgl_tc_initialized", n,
+               median_cycles(
+                   [&] {
+                     auto work = to_nested(tc_base, n);
+                     const double cycles =
+                         run_cycles([&] { bgl_tc_reference(graph, work); });
+                     sink_double += checksum_nested(work);
+                     return cycles;
+                   },
+                   config.reps));
+
+#ifdef FW36_HAVE_IGRAPH
+  const IgraphUnweightedGraph igraph_tc_graph(tc_base, n);
+  print_result("igraph_tc_transitive_closure", n,
+               median_cycles(
+                   [&] {
+                     igraph_t closure;
+                     const double cycles =
+                         run_cycles([&] {
+                           check_igraph(igraph_transitive_closure(
+                                            igraph_tc_graph.graph(), &closure),
+                                        "igraph_transitive_closure");
+                         });
+                     sink_uint += checksum(flatten_igraph_closure(&closure, n));
+                     igraph_destroy(&closure);
+                     return cycles;
+                   },
+                   config.reps));
+#endif
+
+  print_result("fw_bp_baseline", n,
+               median_cycles(
+                   [&] {
+                     auto work = bp_base;
+                     const double cycles =
+                         run_cycles([&] { fw_bp_baseline(work.data(), n); });
+                     sink_double += checksum(work);
+                     return cycles;
+                   },
+                   config.reps));
+
+  print_result("bgl_bp_initialized", n,
+               median_cycles(
+                   [&] {
+                     auto work = to_nested(bp_base, n);
+                     const double cycles =
+                         run_cycles([&] { bgl_bp_reference(graph, work); });
+                     sink_double += checksum_nested(work);
+                     return cycles;
+                   },
+                   config.reps));
+
+#ifdef FW36_HAVE_IGRAPH
+  const IgraphWeightedGraph igraph_bp_graph(bp_base, n);
+  print_result("igraph_bp_widest_floyd_warshall", n,
+               median_cycles(
+                   [&] {
+                     IgraphMatrix result(n);
+                     const double cycles = run_cycles(
+                         [&] { igraph_bp_reference(igraph_bp_graph, result); });
+                     sink_double +=
+                         checksum(flatten_igraph_matrix(result.get(), n, true));
+                     return cycles;
+                   },
+                   config.reps));
+#endif
+}
+
+std::vector<std::size_t> parse_sizes(const std::string& input) {
+  std::vector<std::size_t> sizes;
+  std::stringstream stream(input);
+  std::string token;
+  while (std::getline(stream, token, ',')) {
+    if (token.empty()) {
+      continue;
+    }
+    const auto parsed = std::stoull(token);
+    if (parsed == 0) {
+      throw std::runtime_error("sizes must be positive");
+    }
+    sizes.push_back(static_cast<std::size_t>(parsed));
+  }
+  if (sizes.empty()) {
+    throw std::runtime_error("at least one size is required");
+  }
+  return sizes;
+}
+
+void print_usage(const char* program) {
+  std::cout << "Usage: " << program << " [--sizes 64,128,192] [--reps 5]"
+            << " [--no-verify]\n";
+}
+
+Config parse_args(const int argc, char** argv) {
+  Config config;
+  for (int i = 1; i < argc; ++i) {
+    const std::string arg = argv[i];
+    if (arg == "--help" || arg == "-h") {
+      print_usage(argv[0]);
+      std::exit(0);
+    }
+    if (arg == "--no-verify") {
+      config.verify = false;
+      continue;
+    }
+    if (arg == "--sizes") {
+      if (i + 1 >= argc) {
+        throw std::runtime_error("--sizes requires a comma-separated list");
+      }
+      config.sizes = parse_sizes(argv[++i]);
+      continue;
+    }
+    if (arg == "--reps") {
+      if (i + 1 >= argc) {
+        throw std::runtime_error("--reps requires an integer");
+      }
+      config.reps = std::stoi(argv[++i]);
+      if (config.reps <= 0) {
+        throw std::runtime_error("--reps must be positive");
+      }
+      continue;
+    }
+    throw std::runtime_error("unknown argument: " + arg);
+  }
+  return config;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  try {
+#ifndef __x86_64__
+    throw std::runtime_error(
+        "benchmark_alternatives currently reports x86_64 TSC cycles only");
+#endif
+#ifndef FW36_HAVE_IGRAPH
+    std::cerr << "[info] igraph support not compiled; install libigraph-dev "
+                 "and rebuild to include igraph series.\n";
+#endif
+    const Config config = parse_args(argc, argv);
+    for (const std::size_t n : config.sizes) {
+      benchmark_size(n, config);
+    }
+    if (sink_double == -1.0 || sink_uint == 123456789) {
+      std::cerr << "unreachable\n";
+    }
+  } catch (const std::exception& error) {
+    std::cerr << "benchmark_alternatives: " << error.what() << '\n';
+    return 1;
+  }
+  return 0;
+}

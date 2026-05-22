@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+
+import argparse
+import os
+import re
+
+import matplotlib.pyplot as plt
+
+
+LINE_RE = re.compile(
+    r"\[(?P<func>[^\]]+)\]\s+density\s*=\s*(?P<density>[\deE+\.-]+),"
+    r"\s*n\s*=\s*(?P<n>\d+),.*?"
+    r"(?P<cycles>[\deE+\.-]+)\s*cycles"
+)
+
+PAIRS = [
+    (
+        "scalar row-block4",
+        "fw_tc_baseline_packed_row_block4",
+        "fw_tc_baseline_packed_row_block4_early_stop",
+    ),
+    (
+        "AVX512 row-block8",
+        "fw_tc_avx512_packed_row_block8_basic",
+        "fw_tc_avx512_packed_row_block8_early_stop",
+    ),
+]
+
+
+def parse_results(path):
+    data = {}
+    with open(path, "r", encoding="utf-8") as file:
+        for line in file:
+            match = LINE_RE.search(line)
+            if not match:
+                continue
+            func = match.group("func")
+            density = float(match.group("density"))
+            n = int(match.group("n"))
+            cycles = float(match.group("cycles"))
+            data.setdefault(n, {}).setdefault(density, {})[func] = cycles
+    return data
+
+
+def parse_size_results(path):
+    line_re = re.compile(
+        r"\[(?P<func>[^\]]+)\]\s+n\s*=\s*(?P<n>\d+),.*?"
+        r"(?P<cycles>[\deE+\.-]+)\s*cycles"
+    )
+    data = {}
+    with open(path, "r", encoding="utf-8") as file:
+        for line in file:
+            match = line_re.search(line)
+            if not match:
+                continue
+            func = match.group("func")
+            n = int(match.group("n"))
+            cycles = float(match.group("cycles"))
+            data.setdefault(n, {})[func] = cycles
+    return data
+
+
+def configure_axis(ax, ylabel, title):
+    ax.set_facecolor("#ededed")
+    ax.set_xlabel("Input density", fontsize=16)
+    ax.annotate(
+        ylabel,
+        xy=(0, 1.01),
+        xycoords=("axes fraction", "axes fraction"),
+        ha="left",
+        va="bottom",
+        fontsize=16,
+    )
+    ax.set_title(title, fontsize=20, fontweight="bold", pad=30)
+    ax.grid(True, axis="y", color="white", alpha=0.9, linewidth=2)
+    ax.set_axisbelow(True)
+
+
+def save_plot(output_dir, filename):
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, filename), bbox_inches="tight", dpi=200)
+    plt.close()
+
+
+def plot_speedups(data, n, output_dir):
+    densities = sorted(data[n])
+    x = range(len(densities))
+    width = 0.36
+
+    fig, ax = plt.subplots(figsize=(12, 7))
+    fig.patch.set_facecolor("#ffffff")
+
+    for pair_index, (label, baseline, early_stop) in enumerate(PAIRS):
+        speedups = []
+        for density in densities:
+            rows = data[n][density]
+            speedups.append(rows[baseline] / rows[early_stop])
+
+        offsets = [value + (pair_index - 0.5) * width for value in x]
+        ax.bar(offsets, speedups, width=width, label=label)
+
+    ax.set_xticks(list(x))
+    ax.set_xticklabels([f"{density:.0%}" for density in densities], fontsize=13)
+    configure_axis(ax, "Runtime speedup vs non-early-stop variant",
+                   f"Packed TC Early Stop Speedup vs Density, n = {n}")
+    ax.legend(fontsize=12)
+    save_plot(output_dir, f"tc_packed_early_stop_density_n{n}_speedup.png")
+
+
+def plot_cycles(data, n, output_dir):
+    densities = sorted(data[n])
+
+    fig, ax = plt.subplots(figsize=(13, 8))
+    fig.patch.set_facecolor("#ffffff")
+
+    for _, baseline, early_stop in PAIRS:
+        for func in [baseline, early_stop]:
+            y_vals = [data[n][density][func] for density in densities]
+            ax.plot(densities, y_vals, marker="o", linewidth=2, label=func)
+
+    configure_axis(ax, "Cycles",
+                   f"Packed TC Early Stop Runtime vs Density, n = {n}")
+    ax.set_yscale("log")
+    ax.legend(fontsize=12, bbox_to_anchor=(1.02, 1), loc="upper left")
+    save_plot(output_dir, f"tc_packed_early_stop_density_n{n}_cycles.png")
+
+
+def plot_best_vs_compiler(data, compiler_data, n, density, output_dir):
+    density_rows = data[n][density]
+    compiler_rows = compiler_data[n]
+    labels = [
+        "compiler autovec\npacked baseline",
+        "our AVX512\nrow-block8",
+        "our AVX512 row-block8\n+ early stop",
+    ]
+    values = [
+        compiler_rows["fw_tc_baseline_packed_local"],
+        density_rows["fw_tc_avx512_packed_row_block8_basic"],
+        density_rows["fw_tc_avx512_packed_row_block8_early_stop"],
+    ]
+
+    fig, ax = plt.subplots(figsize=(10, 7))
+    fig.patch.set_facecolor("#ffffff")
+    ax.bar(labels, values, color=["#4c78a8", "#f58518", "#54a24b"])
+    configure_axis(
+        ax,
+        "Cycles",
+        f"Packed TC Best Runtime vs Compiler Autovec, n = {n}, density = {density:.0%}",
+    )
+    ax.set_yscale("log")
+    ax.tick_params(axis="x", labelsize=12)
+    save_plot(output_dir, f"tc_packed_best_vs_compiler_n{n}_d{density:g}_cycles.png")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Plot packed TC early-stop density experiments.")
+    parser.add_argument("--input",
+                        default="benchmarks/results/tc_early_stop_density_n4096.txt")
+    parser.add_argument("--output-dir", default="plots/tc_packed/early_stop")
+    parser.add_argument("--n", type=int, default=4096)
+    parser.add_argument("--compiler-input",
+                        help="Optional size-based compiler-vectorization result file.")
+    parser.add_argument("--compare-density", type=float, default=0.50)
+    args = parser.parse_args()
+
+    data = parse_results(args.input)
+    if args.n not in data:
+        available = ", ".join(str(n) for n in sorted(data))
+        raise SystemExit(
+            f"No measurements for n = {args.n}. Available sizes: {available}")
+
+    os.makedirs(args.output_dir, exist_ok=True)
+    plot_speedups(data, args.n, args.output_dir)
+    plot_cycles(data, args.n, args.output_dir)
+    if args.compiler_input:
+        compiler_data = parse_size_results(args.compiler_input)
+        plot_best_vs_compiler(
+            data, compiler_data, args.n, args.compare_density, args.output_dir)
+
+
+if __name__ == "__main__":
+    main()

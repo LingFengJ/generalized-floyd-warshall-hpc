@@ -65,8 +65,15 @@ def density_tag(density):
     return f"{density:g}".replace(".", "p")
 
 
-def tc_ops(n):
+def tc_dense_ops(n):
     return 2 * n**3
+
+
+def tc_integer_performance(n, cycles, func):
+    performance = tc_dense_ops(n) / cycles
+    if is_packed_variant(func):
+        performance /= 64.0
+    return performance
 
 
 def plot_metric(data, density, kind, metric, ylabel, output_dir, log_y=False):
@@ -85,7 +92,7 @@ def plot_metric(data, density, kind, metric, ylabel, output_dir, log_y=False):
         for n in n_vals:
             entry = selected[func][n]
             if metric == "performance":
-                y = tc_ops(n) / entry["cycles"]
+                y = tc_integer_performance(n, entry["cycles"], func)
             else:
                 y = entry[metric]
                 if y is None:
@@ -162,7 +169,7 @@ def main():
         plot_metric(data, density, args.kind, "cycles", "Cycles",
                     args.output_dir, log_y=True)
         plot_metric(data, density, args.kind, "performance",
-                    "Logical operations / cycle", args.output_dir)
+                    "Integer operations / cycle", args.output_dir)
         plot_metric(data, density, args.kind, "l1", "L1 data cache misses",
                     args.output_dir, log_y=True)
         plot_metric(data, density, args.kind, "l2", "L2 data cache misses",
