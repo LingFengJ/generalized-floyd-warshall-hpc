@@ -26,6 +26,13 @@ void fw_bp_morton(double* C, const std::size_t n) {
     convertFromBlockMorton(morton_matrix.data(), C, n, L1);
 }
 
+void fw_bp_tiled_bdl(double* C, const std::size_t n) {
+    std::vector<double> bdl_matrix(n * n);
+    convertToBDL(C, bdl_matrix.data(), n, L2);
+    FWD_BDL_Scalar(bdl_matrix.data(), n);
+    convertFromBDL(bdl_matrix.data(), C, n, L2);
+}
+
 #if defined(__x86_64__) || defined(_M_X64)
 #include <immintrin.h>
 
@@ -48,6 +55,13 @@ void fw_bp_morton_avx2(double* C, std::size_t n) {
     convertFromBlockMorton(morton_matrix.data(), C, n, L1);
 }
 
+void fw_bp_tiled_bdl_avx2(double* C, const std::size_t n) {
+    std::vector<double> bdl_matrix(n * n);
+    convertToBDL(C, bdl_matrix.data(), n, L2);
+    FWD_BDL_AVX2(bdl_matrix.data(), n);
+    convertFromBDL(bdl_matrix.data(), C, n, L2);
+}
+
 // Fallback for NEON if compiled on x86
 void fw_bp_tiled_fwi_neon(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
 void fw_bp_tiled_fwi_unrolled_neon(double* C, const std::size_t n) { fw_bp_tiled_fwi_unrolled(C, n); }
@@ -57,6 +71,7 @@ void fw_bp_tiled_fwd_neon(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n
 void fw_bp_tiled_fwd_unrolled_neon(double* C, const std::size_t n) { fw_bp_tiled_fwd_unrolled(C, n); }
 
 void fw_bp_morton_neon(double* C, std::size_t n) { fw_bp_morton(C, n); }
+void fw_bp_tiled_bdl_neon(double* C, const std::size_t n) { fw_bp_tiled_bdl(C, n); }
 
 #elif defined(__aarch64__) || defined(_M_ARM64)
 #include <arm_neon.h>
@@ -79,6 +94,13 @@ void fw_bp_morton_neon(double* C, std::size_t n) {
     convertFromBlockMorton(morton_matrix.data(), C, n, L1);
 }
 
+void fw_bp_tiled_bdl_neon(double* C, const std::size_t n) {
+    std::vector<double> bdl_matrix(n * n);
+    convertToBDL(C, bdl_matrix.data(), n, L2);
+    FWD_BDL_NEON(bdl_matrix.data(), n);
+    convertFromBDL(bdl_matrix.data(), C, n, L2);
+}
+
 // Fallback for AVX2 if compiled on ARM
 void fw_bp_tiled_fwi_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
 void fw_bp_tiled_fwi_unrolled_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwi_unrolled(C, n); }
@@ -88,6 +110,7 @@ void fw_bp_tiled_fwd_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n
 void fw_bp_tiled_fwd_unrolled_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwd_unrolled(C, n); }
 
 void fw_bp_morton_avx2(double* C, std::size_t n) { fw_bp_morton(C, n); }
+void fw_bp_tiled_bdl_avx2(double* C, const std::size_t n) { fw_bp_tiled_bdl(C, n); }
 
 #else
 void fw_bp_tiled_fwi_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
@@ -98,6 +121,7 @@ void fw_bp_tiled_fwd_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n
 void fw_bp_tiled_fwd_unrolled_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwd_unrolled(C, n); }
 
 void fw_bp_morton_avx2(double* C, std::size_t n) { fw_bp_morton(C, n); }
+void fw_bp_tiled_bdl_avx2(double* C, const std::size_t n) { fw_bp_tiled_bdl(C, n); }
 
 void fw_bp_tiled_fwi_neon(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
 void fw_bp_tiled_fwi_unrolled_neon(double* C, const std::size_t n) { fw_bp_tiled_fwi_unrolled(C, n); }
@@ -107,5 +131,6 @@ void fw_bp_tiled_fwd_neon(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n
 void fw_bp_tiled_fwd_unrolled_neon(double* C, const std::size_t n) { fw_bp_tiled_fwd_unrolled(C, n); }
 
 void fw_bp_morton_neon(double* C, std::size_t n) { fw_bp_morton(C, n); }
+void fw_bp_tiled_bdl_neon(double* C, const std::size_t n) { fw_bp_tiled_bdl(C, n); }
 
 #endif

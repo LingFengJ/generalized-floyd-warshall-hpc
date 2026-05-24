@@ -62,3 +62,37 @@ void convertFromBlockMorton(const T* src, T* dst, std::size_t n, std::size_t blo
     convertFromBlockMorton(src, dst, half, block_size, r + half, c, src_idx + 2 * q_size, original_stride);
     convertFromBlockMorton(src, dst, half, block_size, r + half, c + half, src_idx + 3 * q_size, original_stride);
 }
+
+template <typename T>
+void convertToBDL(const T* src, T* dst, std::size_t n, std::size_t B) {
+    std::size_t blocks_per_row = n / B;
+
+    for (std::size_t br = 0; br < blocks_per_row; ++br) {
+        for (std::size_t bc = 0; bc < blocks_per_row; ++bc) {
+            std::size_t block_offset = (br * blocks_per_row + bc) * B * B;
+
+            for (std::size_t i = 0; i < B; ++i) {
+                std::memcpy(&dst[block_offset + i * B],
+                            &src[(br * B + i) * n + bc * B],
+                            B * sizeof(T));
+            }
+        }
+    }
+}
+
+template <typename T>
+void convertFromBDL(const T* src, T* dst, std::size_t n, std::size_t B) {
+    std::size_t blocks_per_row = n / B;
+
+    for (std::size_t br = 0; br < blocks_per_row; ++br) {
+        for (std::size_t bc = 0; bc < blocks_per_row; ++bc) {
+            std::size_t block_offset = (br * blocks_per_row + bc) * B * B;
+
+            for (std::size_t i = 0; i < B; ++i) {
+                std::memcpy(&dst[(br * B + i) * n + bc * B],
+                            &src[block_offset + i * B],
+                            B * sizeof(T));
+            }
+        }
+    }
+}

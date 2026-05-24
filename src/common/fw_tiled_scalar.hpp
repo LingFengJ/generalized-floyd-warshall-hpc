@@ -480,3 +480,37 @@ static inline void FWR_Scalar(FW_SCALAR_T* A, FW_SCALAR_T* B, FW_SCALAR_T* C, st
     FWR_Scalar(A12, B22, C12, half);
     FWR_Scalar(A12, B21, C11, half);
 }
+
+static inline void FWD_BDL_Scalar(FW_SCALAR_T* M_bdl, const std::size_t n) {
+    const std::size_t B = L2;
+    const std::size_t blocks = n / B;
+    const std::size_t elements_per_block = B * B;
+
+    auto get_block = [&](std::size_t r, std::size_t c) {
+        return M_bdl + (r * blocks + c) * elements_per_block;
+    };
+
+    for (std::size_t k = 0; k < blocks; k++) {
+        FW_SCALAR_T* M_k_k = get_block(k, k);
+        FWT_unrolled(M_k_k, M_k_k, M_k_k, B, B);
+
+        for (std::size_t j = 0; j < blocks; j++) {
+            if (j == k) continue;
+            FWT_unrolled(M_k_k, get_block(k, j), get_block(k, j), B, B);
+        }
+
+        for (std::size_t i = 0; i < blocks; i++) {
+            if (i == k) continue;
+            FWT_unrolled(get_block(i, k), M_k_k, get_block(i, k), B, B);
+        }
+
+        for (std::size_t i = 0; i < blocks; i++) {
+            if (i == k) continue;
+            FW_SCALAR_T* M_i_k = get_block(i, k);
+            for (std::size_t j = 0; j < blocks; j++) {
+                if (j == k) continue;
+                FWTabc_unrolled(M_i_k, get_block(k, j), get_block(i, j), B, B);
+            }
+        }
+    }
+}

@@ -66,7 +66,15 @@ void init_hardware_counters() {
 #endif
 }
 
+inline bool is_power_of_two(std::size_t x) {
+    return (x > 0) && ((x & (x - 1)) == 0);
+}
+
 bool should_run_for_size(const Benchmark& benchmark, const std::size_t n) {
+    if (benchmark.name.find("morton") != std::string::npos)
+        if (!is_power_of_two(n))
+            return false;
+
     return benchmark.required_multiple == 0 ||
            n % benchmark.required_multiple == 0;
 }
@@ -146,6 +154,9 @@ void register_functions() {
     add_function(InputKind::ShortestPath, &fw_sp_morton, "fw_sp_morton");
     add_function(InputKind::ShortestPath, &fw_sp_morton_avx2, "fw_sp_morton_avx2");
     add_function(InputKind::ShortestPath, &fw_sp_morton_neon, "fw_sp_morton_neon");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_bdl, "fw_sp_tiled_bdl");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_bdl_avx2, "fw_sp_tiled_bdl_avx2");
+    add_function(InputKind::ShortestPath, &fw_sp_tiled_bdl_neon, "fw_sp_tiled_bdl_neon");
 
     // sp - basic optimizations
     add_function(InputKind::ShortestPath, &fw_sp_blocked, "fw_sp_blocked");
@@ -255,6 +266,9 @@ void register_functions() {
     add_function(InputKind::BottleneckPath, &fw_bp_morton, "fw_bp_morton");
     add_function(InputKind::BottleneckPath, &fw_bp_morton_avx2, "fw_bp_morton_avx2");
     add_function(InputKind::BottleneckPath, &fw_bp_morton_neon, "fw_bp_morton_neon");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_bdl, "fw_bp_tiled_bdl");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_bdl_avx2, "fw_bp_tiled_bdl_avx2");
+    add_function(InputKind::BottleneckPath, &fw_bp_tiled_bdl_neon, "fw_bp_tiled_bdl_neon");
 }
 
 void ensure_benchmarks_registered() {
