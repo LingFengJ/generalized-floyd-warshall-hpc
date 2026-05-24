@@ -105,6 +105,10 @@ void register_functions() {
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd_unrolled_avx2, "fw_sp_tiled_fwd_unrolled_avx2");
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd_unrolled_neon, "fw_sp_tiled_fwd_unrolled_neon");
 
+    add_function(InputKind::ShortestPath, &fw_sp_morton, "fw_sp_morton");
+    add_function(InputKind::ShortestPath, &fw_sp_morton_avx2, "fw_sp_morton_avx2");
+    add_function(InputKind::ShortestPath, &fw_sp_morton_neon, "fw_sp_morton_neon");
+
     add_function(InputKind::ShortestPath, &fw_sp_blocked, "fw_sp_blocked");
 
     if (cpu_supports_avx512()) {
@@ -132,6 +136,10 @@ void register_functions() {
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_neon, "fw_bp_tiled_fwd_neon");
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_unrolled_avx2, "fw_bp_tiled_fwd_unrolled_avx2");
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_unrolled_neon, "fw_bp_tiled_fwd_unrolled_neon");
+
+    add_function(InputKind::BottleneckPath, &fw_bp_morton, "fw_bp_morton");
+    add_function(InputKind::BottleneckPath, &fw_bp_morton_avx2, "fw_bp_morton_avx2");
+    add_function(InputKind::BottleneckPath, &fw_bp_morton_neon, "fw_bp_morton_neon");
 
     add_function(InputKind::TransitiveClosureUnpacked,
                  &fw_tc_unpacked_tiled_fwi, "fw_tc_unpacked_tiled_fwi");

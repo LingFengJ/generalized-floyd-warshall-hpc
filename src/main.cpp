@@ -37,7 +37,7 @@ int main(int argc, char* argv[]) {
     if (*size_opt) {
         run_benchmarks_for_size(size, filter);
     } else {
-        for (std::size_t s = 64; s <= 20 * 64; s += 64) {
+        for (std::size_t s = 64; s <= 20 * 64; s *= 2) {
             run_benchmarks_for_size(s, filter);
         }
     }

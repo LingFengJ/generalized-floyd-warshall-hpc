@@ -452,3 +452,31 @@ static inline void FWD_unrolled(FW_SCALAR_T* A, FW_SCALAR_T* B, FW_SCALAR_T* C, 
         }
     }
 }
+
+static inline void FWR_Scalar(FW_SCALAR_T* A, FW_SCALAR_T* B, FW_SCALAR_T* C, std::size_t n) {
+    if (n <= L1) {
+        if (A == B && B == C) {
+            FWI_unrolled(A, B, C, n, n);
+        } else {
+            FWIabc_unrolled(A, B, C, n, n);
+        }
+        return;
+    }
+
+    std::size_t half = n / 2;
+    std::size_t q_size = half * half;
+
+    FW_SCALAR_T* A11 = A; FW_SCALAR_T* A12 = A + q_size; FW_SCALAR_T* A21 = A + 2 * q_size; FW_SCALAR_T* A22 = A + 3 * q_size;
+    FW_SCALAR_T* B11 = B; FW_SCALAR_T* B12 = B + q_size; FW_SCALAR_T* B21 = B + 2 * q_size; FW_SCALAR_T* B22 = B + 3 * q_size;
+    FW_SCALAR_T* C11 = C; FW_SCALAR_T* C12 = C + q_size; FW_SCALAR_T* C21 = C + 2 * q_size; FW_SCALAR_T* C22 = C + 3 * q_size;
+
+    FWR_Scalar(A11, B11, C11, half);
+    FWR_Scalar(A11, B12, C12, half);
+    FWR_Scalar(A21, B11, C21, half);
+    FWR_Scalar(A21, B12, C22, half);
+
+    FWR_Scalar(A22, B22, C22, half);
+    FWR_Scalar(A22, B21, C21, half);
+    FWR_Scalar(A12, B22, C12, half);
+    FWR_Scalar(A12, B21, C11, half);
+}

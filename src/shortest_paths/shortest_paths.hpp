@@ -10,6 +10,7 @@ void fw_sp_tiled_fwt(double* C, std::size_t n);
 void fw_sp_tiled_fwt_unrolled(double* C, std::size_t n);
 void fw_sp_tiled_fwd(double* C, std::size_t n);
 void fw_sp_tiled_fwd_unrolled(double* C, std::size_t n);
+void fw_sp_morton(double* C, std::size_t n);
 
 void fw_sp_tiled_fwi_avx2(double* C, std::size_t n);
 void fw_sp_tiled_fwi_unrolled_avx2(double* C, std::size_t n);
@@ -17,6 +18,7 @@ void fw_sp_tiled_fwt_avx2(double* C, std::size_t n);
 void fw_sp_tiled_fwt_unrolled_avx2(double* C, std::size_t n);
 void fw_sp_tiled_fwd_avx2(double* C, std::size_t n);
 void fw_sp_tiled_fwd_unrolled_avx2(double* C, std::size_t n);
+void fw_sp_morton_avx2(double* C, std::size_t n);
 
 void fw_sp_tiled_fwi_neon(double* C, std::size_t n);
 void fw_sp_tiled_fwi_unrolled_neon(double* C, std::size_t n);
@@ -24,6 +26,7 @@ void fw_sp_tiled_fwt_neon(double* C, std::size_t n);
 void fw_sp_tiled_fwt_unrolled_neon(double* C, std::size_t n);
 void fw_sp_tiled_fwd_neon(double* C, std::size_t n);
 void fw_sp_tiled_fwd_unrolled_neon(double* C, std::size_t n);
+void fw_sp_morton_neon(double* C, std::size_t n);
 
 // basic optimizations
 void fw_sp_blocked(double* C, const std::size_t n);

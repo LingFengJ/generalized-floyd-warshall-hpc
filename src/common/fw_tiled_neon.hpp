@@ -455,3 +455,31 @@ static inline void FWD_NEON_unrolled(double* A, double* B, double* C,
         }
     }
 }
+
+static inline void FWR_NEON(double* A, double* B, double* C, std::size_t n) {
+    if (n <= L1) {
+        if (A == B && B == C) {
+            FWI_NEON_unrolled(A, B, C, n, n);
+        } else {
+            FWIabc_NEON_unrolled(A, B, C, n, n);
+        }
+        return;
+    }
+
+    std::size_t half = n / 2;
+    std::size_t q_size = half * half;
+
+    double* A11 = A; double* A12 = A + q_size; double* A21 = A + 2 * q_size; double* A22 = A + 3 * q_size;
+    double* B11 = B; double* B12 = B + q_size; double* B21 = B + 2 * q_size; double* B22 = B + 3 * q_size;
+    double* C11 = C; double* C12 = C + q_size; double* C21 = C + 2 * q_size; double* C22 = C + 3 * q_size;
+
+    FWR_NEON(A11, B11, C11, half);
+    FWR_NEON(A11, B12, C12, half);
+    FWR_NEON(A21, B11, C21, half);
+    FWR_NEON(A21, B12, C22, half);
+
+    FWR_NEON(A22, B22, C22, half);
+    FWR_NEON(A22, B21, C21, half);
+    FWR_NEON(A12, B22, C12, half);
+    FWR_NEON(A12, B21, C11, half);
+}
