@@ -199,6 +199,8 @@ void register_functions() {
                  "fw_tc_packed_csr", 64);
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_bcsr,
                  "fw_tc_packed_bcsr", 64);
+    add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_tiled,
+                 "fw_tc_packed_tiled", 64);
     if (cpu_supports_avx2()) {
         add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_avx2,
                      "fw_tc_packed_avx2", 256);

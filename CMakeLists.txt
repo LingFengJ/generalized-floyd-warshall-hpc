@@ -45,6 +45,7 @@ set(CORE_SOURCES
         src/transitive_closures/tc_baseline_packed.cpp
         src/transitive_closures/tc_sparse_layouts.cpp
         src/transitive_closures/tc_tiled_unpacked.cpp
+        src/transitive_closures/tc_tiled_packed.cpp
         src/transitive_closures/tc_avx2.cpp
         src/bottleneck_paths/bp_baseline.cpp
         src/bottleneck_paths/bp_tiled.cpp

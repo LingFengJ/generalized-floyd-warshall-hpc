@@ -18,6 +18,7 @@ void fw_tc_unpacked_tiled_fwd(std::uint8_t* C, std::size_t n);
 void fw_tc_unpacked_avx2(std::uint8_t* C, std::size_t n);
 void fw_tc_packed_csr(std::uint64_t* C, std::size_t n);
 void fw_tc_packed_bcsr(std::uint64_t* C, std::size_t n);
+void fw_tc_packed_tiled(std::uint64_t* C, std::size_t n);
 void fw_tc_packed_avx2(std::uint64_t* C, std::size_t n);
 void fw_tc_packed_avx2_unrolled(std::uint64_t* C, std::size_t n);
 void fw_tc_packed_avx2_tiled(std::uint64_t* C, std::size_t n);
