@@ -21,11 +21,11 @@
 #endif
 
 #ifndef L1
-#define L1 16
+#define L1 64
 #endif
 
 #ifndef L2
-#define L2 32
+#define L2 128
 #endif
 
 #ifndef INNER_V

@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <vector>
+#include <cstdlib>
 #include "shortest_paths/shortest_paths.hpp"
 
 #define ADD(a, b) ((a) + (b))
@@ -20,17 +21,25 @@ void fw_sp_tiled_fwd(double* C, const std::size_t n) { FWD(C, C, C, n, n); }
 void fw_sp_tiled_fwd_unrolled(double* C, const std::size_t n) { FWD_unrolled(C, C, C, n, n); }
 
 void fw_sp_morton(double* C, const std::size_t n) {
-    std::vector<double> morton_matrix(n * n);
-    convertToBlockMorton(C, morton_matrix.data(), n, L1);
-    FWR_Scalar(morton_matrix.data(), morton_matrix.data(), morton_matrix.data(), n);
-    convertFromBlockMorton(morton_matrix.data(), C, n, L1);
+    std::size_t bytes = n * n * sizeof(double);
+    double* morton_matrix = static_cast<double*>(std::aligned_alloc(64, bytes));
+
+    convertToBlockMorton(C, morton_matrix, n, L1);
+    FWR_Scalar(morton_matrix, morton_matrix, morton_matrix, n);
+    convertFromBlockMorton(morton_matrix, C, n, L1);
+
+    std::free(morton_matrix);
 }
 
 void fw_sp_tiled_bdl(double* C, std::size_t n) {
-    std::vector<double> bdl_matrix(n * n);
-    convertToBDL(C, bdl_matrix.data(), n, L2);
-    FWD_BDL_Scalar(bdl_matrix.data(), n);
-    convertFromBDL(bdl_matrix.data(), C, n, L2);
+    std::size_t bytes = n * n * sizeof(double);
+    double* bdl_matrix = static_cast<double*>(std::aligned_alloc(64, bytes));
+
+    convertToBDL(C, bdl_matrix, n, L2);
+    FWD_BDL_Scalar(bdl_matrix, n);
+    convertFromBDL(bdl_matrix, C, n, L2);
+
+    std::free(bdl_matrix);
 }
 
 #if defined(__x86_64__) || defined(_M_X64)
@@ -49,17 +58,25 @@ void fw_sp_tiled_fwd_avx2(double* C, const std::size_t n) { FWD_AVX2(C, C, C, n,
 void fw_sp_tiled_fwd_unrolled_avx2(double* C, const std::size_t n) { FWD_AVX2_unrolled(C, C, C, n, n); }
 
 void fw_sp_morton_avx2(double* C, std::size_t n) {
-    std::vector<double> morton_matrix(n * n);
-    convertToBlockMorton(C, morton_matrix.data(), n, L1);
-    FWR_AVX2(morton_matrix.data(), morton_matrix.data(), morton_matrix.data(), n);
-    convertFromBlockMorton(morton_matrix.data(), C, n, L1);
+    std::size_t bytes = n * n * sizeof(double);
+    double* morton_matrix = static_cast<double*>(std::aligned_alloc(64, bytes));
+
+    convertToBlockMorton(C, morton_matrix, n, L1);
+    FWR_AVX2(morton_matrix, morton_matrix, morton_matrix, n);
+    convertFromBlockMorton(morton_matrix, C, n, L1);
+
+    std::free(morton_matrix);
 }
 
 void fw_sp_tiled_bdl_avx2(double* C, std::size_t n) {
-    std::vector<double> bdl_matrix(n * n);
-    convertToBDL(C, bdl_matrix.data(), n, L2);
-    FWD_BDL_AVX2(bdl_matrix.data(), n);
-    convertFromBDL(bdl_matrix.data(), C, n, L2);
+    std::size_t bytes = n * n * sizeof(double);
+    double* bdl_matrix = static_cast<double*>(std::aligned_alloc(64, bytes));
+
+    convertToBDL(C, bdl_matrix, n, L2);
+    FWD_BDL_AVX2(bdl_matrix, n);
+    convertFromBDL(bdl_matrix, C, n, L2);
+
+    std::free(bdl_matrix);
 }
 
 // Fallback for NEON
@@ -88,17 +105,25 @@ void fw_sp_tiled_fwd_neon(double* C, const std::size_t n) { FWD_NEON(C, C, C, n,
 void fw_sp_tiled_fwd_unrolled_neon(double* C, const std::size_t n) { FWD_NEON_unrolled(C, C, C, n, n); }
 
 void fw_sp_morton_neon(double* C, std::size_t n) {
-    std::vector<double> morton_matrix(n * n);
-    convertToBlockMorton(C, morton_matrix.data(), n, L1);
-    FWR_NEON(morton_matrix.data(), morton_matrix.data(), morton_matrix.data(), n);
-    convertFromBlockMorton(morton_matrix.data(), C, n, L1);
+    std::size_t bytes = n * n * sizeof(double);
+    double* morton_matrix = static_cast<double*>(std::aligned_alloc(64, bytes));
+
+    convertToBlockMorton(C, morton_matrix, n, L1);
+    FWR_NEON(morton_matrix, morton_matrix, morton_matrix, n);
+    convertFromBlockMorton(morton_matrix, C, n, L1);
+
+    std::free(morton_matrix);
 }
 
 void fw_sp_tiled_bdl_neon(double* C, std::size_t n) {
-    std::vector<double> bdl_matrix(n * n);
-    convertToBDL(C, bdl_matrix.data(), n, L2);
-    FWD_BDL_NEON(bdl_matrix.data(), n);
-    convertFromBDL(bdl_matrix.data(), C, n, L2);
+    std::size_t bytes = n * n * sizeof(double);
+    double* bdl_matrix = static_cast<double*>(std::aligned_alloc(64, bytes));
+
+    convertToBDL(C, bdl_matrix, n, L2);
+    FWD_BDL_NEON(bdl_matrix, n);
+    convertFromBDL(bdl_matrix, C, n, L2);
+
+    std::free(bdl_matrix);
 }
 
 // Fallback for AVX2
