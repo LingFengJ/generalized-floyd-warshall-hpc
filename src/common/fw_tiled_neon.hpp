@@ -1,19 +1,19 @@
 #pragma once
 
 #ifndef Ui
-#define Ui 8
+#define Ui 2
 #endif
 
 #ifndef Uj
-#define Uj 8
+#define Uj 16
 #endif
 
 #ifndef Ui_abc
-#define Ui_abc 8
+#define Ui_abc 2
 #endif
 
 #ifndef Uj_abc
-#define Uj_abc 8
+#define Uj_abc 16
 #endif
 
 #ifndef Uk_abc
@@ -22,19 +22,19 @@
 
 // Tuning for M1 Pro
 #ifndef L1
-#define L1 64
+#define L1 16
 #endif
 
 #ifndef L2
-#define L2 128
+#define L2 256
 #endif
 
 #ifndef INNER_V
-#define INNER_V
+#define INNER_V(a, b) vminnmq_f64(a, b)
 #endif
 
 #ifndef OUTER_V
-#define OUTER_V
+#define OUTER_V(a, b) vmaxnmq_f64(a, b)
 #endif
 
 #include <arm_neon.h>
@@ -65,79 +65,72 @@ static inline void FWI_NEON(double* A, double* B, double* C,
 }
 
 static inline void FWI_NEON_unrolled(double* A, double* B, double* C,
-                                         const std::size_t n, const std::size_t stride) {
+                                     const std::size_t n, const std::size_t stride) {
     for (std::size_t k = 0; k < n; k++) {
-        for (std::size_t i = 0; i < n; i += 4) {
-            for (std::size_t j = 0; j < n; j += 8) {
+        for (std::size_t i = 0; i < n; i += 2) {
+            for (std::size_t j = 0; j < n; j += 16) {
                 float64x2_t c00 = vld1q_f64(&C[(i + 0) * stride + j + 0]);
-                float64x2_t c01 = vld1q_f64(&C[(i + 0) * stride + j + 2]);
-                float64x2_t c02 = vld1q_f64(&C[(i + 0) * stride + j + 4]);
-                float64x2_t c03 = vld1q_f64(&C[(i + 0) * stride + j + 6]);
-
+                float64x2_t c02 = vld1q_f64(&C[(i + 0) * stride + j + 2]);
+                float64x2_t c04 = vld1q_f64(&C[(i + 0) * stride + j + 4]);
+                float64x2_t c06 = vld1q_f64(&C[(i + 0) * stride + j + 6]);
+                float64x2_t c08 = vld1q_f64(&C[(i + 0) * stride + j + 8]);
+                float64x2_t c010 = vld1q_f64(&C[(i + 0) * stride + j + 10]);
+                float64x2_t c012 = vld1q_f64(&C[(i + 0) * stride + j + 12]);
+                float64x2_t c014 = vld1q_f64(&C[(i + 0) * stride + j + 14]);
                 float64x2_t c10 = vld1q_f64(&C[(i + 1) * stride + j + 0]);
-                float64x2_t c11 = vld1q_f64(&C[(i + 1) * stride + j + 2]);
-                float64x2_t c12 = vld1q_f64(&C[(i + 1) * stride + j + 4]);
-                float64x2_t c13 = vld1q_f64(&C[(i + 1) * stride + j + 6]);
-
-                float64x2_t c20 = vld1q_f64(&C[(i + 2) * stride + j + 0]);
-                float64x2_t c21 = vld1q_f64(&C[(i + 2) * stride + j + 2]);
-                float64x2_t c22 = vld1q_f64(&C[(i + 2) * stride + j + 4]);
-                float64x2_t c23 = vld1q_f64(&C[(i + 2) * stride + j + 6]);
-
-                float64x2_t c30 = vld1q_f64(&C[(i + 3) * stride + j + 0]);
-                float64x2_t c31 = vld1q_f64(&C[(i + 3) * stride + j + 2]);
-                float64x2_t c32 = vld1q_f64(&C[(i + 3) * stride + j + 4]);
-                float64x2_t c33 = vld1q_f64(&C[(i + 3) * stride + j + 6]);
+                float64x2_t c12 = vld1q_f64(&C[(i + 1) * stride + j + 2]);
+                float64x2_t c14 = vld1q_f64(&C[(i + 1) * stride + j + 4]);
+                float64x2_t c16 = vld1q_f64(&C[(i + 1) * stride + j + 6]);
+                float64x2_t c18 = vld1q_f64(&C[(i + 1) * stride + j + 8]);
+                float64x2_t c110 = vld1q_f64(&C[(i + 1) * stride + j + 10]);
+                float64x2_t c112 = vld1q_f64(&C[(i + 1) * stride + j + 12]);
+                float64x2_t c114 = vld1q_f64(&C[(i + 1) * stride + j + 14]);
 
                 float64x2_t a0 = vdupq_n_f64(A[(i + 0) * stride + k]);
                 float64x2_t a1 = vdupq_n_f64(A[(i + 1) * stride + k]);
-                float64x2_t a2 = vdupq_n_f64(A[(i + 2) * stride + k]);
-                float64x2_t a3 = vdupq_n_f64(A[(i + 3) * stride + k]);
 
                 float64x2_t b0 = vld1q_f64(&B[k * stride + j + 0]);
-                float64x2_t b1 = vld1q_f64(&B[k * stride + j + 2]);
-                float64x2_t b2 = vld1q_f64(&B[k * stride + j + 4]);
-                float64x2_t b3 = vld1q_f64(&B[k * stride + j + 6]);
-
                 c00 = OUTER_V(c00, INNER_V(a0, b0));
-                c01 = OUTER_V(c01, INNER_V(a0, b1));
-                c02 = OUTER_V(c02, INNER_V(a0, b2));
-                c03 = OUTER_V(c03, INNER_V(a0, b3));
-
                 c10 = OUTER_V(c10, INNER_V(a1, b0));
-                c11 = OUTER_V(c11, INNER_V(a1, b1));
+                float64x2_t b2 = vld1q_f64(&B[k * stride + j + 2]);
+                c02 = OUTER_V(c02, INNER_V(a0, b2));
                 c12 = OUTER_V(c12, INNER_V(a1, b2));
-                c13 = OUTER_V(c13, INNER_V(a1, b3));
-
-                c20 = OUTER_V(c20, INNER_V(a2, b0));
-                c21 = OUTER_V(c21, INNER_V(a2, b1));
-                c22 = OUTER_V(c22, INNER_V(a2, b2));
-                c23 = OUTER_V(c23, INNER_V(a2, b3));
-
-                c30 = OUTER_V(c30, INNER_V(a3, b0));
-                c31 = OUTER_V(c31, INNER_V(a3, b1));
-                c32 = OUTER_V(c32, INNER_V(a3, b2));
-                c33 = OUTER_V(c33, INNER_V(a3, b3));
+                float64x2_t b4 = vld1q_f64(&B[k * stride + j + 4]);
+                c04 = OUTER_V(c04, INNER_V(a0, b4));
+                c14 = OUTER_V(c14, INNER_V(a1, b4));
+                float64x2_t b6 = vld1q_f64(&B[k * stride + j + 6]);
+                c06 = OUTER_V(c06, INNER_V(a0, b6));
+                c16 = OUTER_V(c16, INNER_V(a1, b6));
+                float64x2_t b8 = vld1q_f64(&B[k * stride + j + 8]);
+                c08 = OUTER_V(c08, INNER_V(a0, b8));
+                c18 = OUTER_V(c18, INNER_V(a1, b8));
+                float64x2_t b10 = vld1q_f64(&B[k * stride + j + 10]);
+                c010 = OUTER_V(c010, INNER_V(a0, b10));
+                c110 = OUTER_V(c110, INNER_V(a1, b10));
+                float64x2_t b12 = vld1q_f64(&B[k * stride + j + 12]);
+                c012 = OUTER_V(c012, INNER_V(a0, b12));
+                c112 = OUTER_V(c112, INNER_V(a1, b12));
+                float64x2_t b14 = vld1q_f64(&B[k * stride + j + 14]);
+                c014 = OUTER_V(c014, INNER_V(a0, b14));
+                c114 = OUTER_V(c114, INNER_V(a1, b14));
 
                 vst1q_f64(&C[(i + 0) * stride + j + 0], c00);
-                vst1q_f64(&C[(i + 0) * stride + j + 2], c01);
-                vst1q_f64(&C[(i + 0) * stride + j + 4], c02);
-                vst1q_f64(&C[(i + 0) * stride + j + 6], c03);
-
+                vst1q_f64(&C[(i + 0) * stride + j + 2], c02);
+                vst1q_f64(&C[(i + 0) * stride + j + 4], c04);
+                vst1q_f64(&C[(i + 0) * stride + j + 6], c06);
+                vst1q_f64(&C[(i + 0) * stride + j + 8], c08);
+                vst1q_f64(&C[(i + 0) * stride + j + 10], c010);
+                vst1q_f64(&C[(i + 0) * stride + j + 12], c012);
+                vst1q_f64(&C[(i + 0) * stride + j + 14], c014);
                 vst1q_f64(&C[(i + 1) * stride + j + 0], c10);
-                vst1q_f64(&C[(i + 1) * stride + j + 2], c11);
-                vst1q_f64(&C[(i + 1) * stride + j + 4], c12);
-                vst1q_f64(&C[(i + 1) * stride + j + 6], c13);
+                vst1q_f64(&C[(i + 1) * stride + j + 2], c12);
+                vst1q_f64(&C[(i + 1) * stride + j + 4], c14);
+                vst1q_f64(&C[(i + 1) * stride + j + 6], c16);
+                vst1q_f64(&C[(i + 1) * stride + j + 8], c18);
+                vst1q_f64(&C[(i + 1) * stride + j + 10], c110);
+                vst1q_f64(&C[(i + 1) * stride + j + 12], c112);
+                vst1q_f64(&C[(i + 1) * stride + j + 14], c114);
 
-                vst1q_f64(&C[(i + 2) * stride + j + 0], c20);
-                vst1q_f64(&C[(i + 2) * stride + j + 2], c21);
-                vst1q_f64(&C[(i + 2) * stride + j + 4], c22);
-                vst1q_f64(&C[(i + 2) * stride + j + 6], c23);
-
-                vst1q_f64(&C[(i + 3) * stride + j + 0], c30);
-                vst1q_f64(&C[(i + 3) * stride + j + 2], c31);
-                vst1q_f64(&C[(i + 3) * stride + j + 4], c32);
-                vst1q_f64(&C[(i + 3) * stride + j + 6], c33);
             }
         }
     }
@@ -173,79 +166,72 @@ static inline void FWIabc_NEON(double* A, double* B, double* C,
 static inline void FWIabc_NEON_unrolled(double* A, double* B, double* C,
                                         const std::size_t n,
                                         const std::size_t stride) {
-    for (std::size_t i = 0; i < n; i += 4) {
-        for (std::size_t j = 0; j < n; j += 8) {
+    for (std::size_t i = 0; i < n; i += 2) {
+        for (std::size_t j = 0; j < n; j += 16) {
             float64x2_t c00 = vld1q_f64(&C[(i + 0) * stride + j + 0]);
-            float64x2_t c01 = vld1q_f64(&C[(i + 0) * stride + j + 2]);
-            float64x2_t c02 = vld1q_f64(&C[(i + 0) * stride + j + 4]);
-            float64x2_t c03 = vld1q_f64(&C[(i + 0) * stride + j + 6]);
-
+            float64x2_t c02 = vld1q_f64(&C[(i + 0) * stride + j + 2]);
+            float64x2_t c04 = vld1q_f64(&C[(i + 0) * stride + j + 4]);
+            float64x2_t c06 = vld1q_f64(&C[(i + 0) * stride + j + 6]);
+            float64x2_t c08 = vld1q_f64(&C[(i + 0) * stride + j + 8]);
+            float64x2_t c010 = vld1q_f64(&C[(i + 0) * stride + j + 10]);
+            float64x2_t c012 = vld1q_f64(&C[(i + 0) * stride + j + 12]);
+            float64x2_t c014 = vld1q_f64(&C[(i + 0) * stride + j + 14]);
             float64x2_t c10 = vld1q_f64(&C[(i + 1) * stride + j + 0]);
-            float64x2_t c11 = vld1q_f64(&C[(i + 1) * stride + j + 2]);
-            float64x2_t c12 = vld1q_f64(&C[(i + 1) * stride + j + 4]);
-            float64x2_t c13 = vld1q_f64(&C[(i + 1) * stride + j + 6]);
-
-            float64x2_t c20 = vld1q_f64(&C[(i + 2) * stride + j + 0]);
-            float64x2_t c21 = vld1q_f64(&C[(i + 2) * stride + j + 2]);
-            float64x2_t c22 = vld1q_f64(&C[(i + 2) * stride + j + 4]);
-            float64x2_t c23 = vld1q_f64(&C[(i + 2) * stride + j + 6]);
-
-            float64x2_t c30 = vld1q_f64(&C[(i + 3) * stride + j + 0]);
-            float64x2_t c31 = vld1q_f64(&C[(i + 3) * stride + j + 2]);
-            float64x2_t c32 = vld1q_f64(&C[(i + 3) * stride + j + 4]);
-            float64x2_t c33 = vld1q_f64(&C[(i + 3) * stride + j + 6]);
+            float64x2_t c12 = vld1q_f64(&C[(i + 1) * stride + j + 2]);
+            float64x2_t c14 = vld1q_f64(&C[(i + 1) * stride + j + 4]);
+            float64x2_t c16 = vld1q_f64(&C[(i + 1) * stride + j + 6]);
+            float64x2_t c18 = vld1q_f64(&C[(i + 1) * stride + j + 8]);
+            float64x2_t c110 = vld1q_f64(&C[(i + 1) * stride + j + 10]);
+            float64x2_t c112 = vld1q_f64(&C[(i + 1) * stride + j + 12]);
+            float64x2_t c114 = vld1q_f64(&C[(i + 1) * stride + j + 14]);
 
             for (std::size_t k = 0; k < n; ++k) {
                 float64x2_t a0 = vdupq_n_f64(A[(i + 0) * stride + k]);
                 float64x2_t a1 = vdupq_n_f64(A[(i + 1) * stride + k]);
-                float64x2_t a2 = vdupq_n_f64(A[(i + 2) * stride + k]);
-                float64x2_t a3 = vdupq_n_f64(A[(i + 3) * stride + k]);
 
                 float64x2_t b0 = vld1q_f64(&B[k * stride + j + 0]);
-                float64x2_t b1 = vld1q_f64(&B[k * stride + j + 2]);
-                float64x2_t b2 = vld1q_f64(&B[k * stride + j + 4]);
-                float64x2_t b3 = vld1q_f64(&B[k * stride + j + 6]);
-
                 c00 = OUTER_V(c00, INNER_V(a0, b0));
-                c01 = OUTER_V(c01, INNER_V(a0, b1));
-                c02 = OUTER_V(c02, INNER_V(a0, b2));
-                c03 = OUTER_V(c03, INNER_V(a0, b3));
-
                 c10 = OUTER_V(c10, INNER_V(a1, b0));
-                c11 = OUTER_V(c11, INNER_V(a1, b1));
+                float64x2_t b2 = vld1q_f64(&B[k * stride + j + 2]);
+                c02 = OUTER_V(c02, INNER_V(a0, b2));
                 c12 = OUTER_V(c12, INNER_V(a1, b2));
-                c13 = OUTER_V(c13, INNER_V(a1, b3));
-
-                c20 = OUTER_V(c20, INNER_V(a2, b0));
-                c21 = OUTER_V(c21, INNER_V(a2, b1));
-                c22 = OUTER_V(c22, INNER_V(a2, b2));
-                c23 = OUTER_V(c23, INNER_V(a2, b3));
-
-                c30 = OUTER_V(c30, INNER_V(a3, b0));
-                c31 = OUTER_V(c31, INNER_V(a3, b1));
-                c32 = OUTER_V(c32, INNER_V(a3, b2));
-                c33 = OUTER_V(c33, INNER_V(a3, b3));
+                float64x2_t b4 = vld1q_f64(&B[k * stride + j + 4]);
+                c04 = OUTER_V(c04, INNER_V(a0, b4));
+                c14 = OUTER_V(c14, INNER_V(a1, b4));
+                float64x2_t b6 = vld1q_f64(&B[k * stride + j + 6]);
+                c06 = OUTER_V(c06, INNER_V(a0, b6));
+                c16 = OUTER_V(c16, INNER_V(a1, b6));
+                float64x2_t b8 = vld1q_f64(&B[k * stride + j + 8]);
+                c08 = OUTER_V(c08, INNER_V(a0, b8));
+                c18 = OUTER_V(c18, INNER_V(a1, b8));
+                float64x2_t b10 = vld1q_f64(&B[k * stride + j + 10]);
+                c010 = OUTER_V(c010, INNER_V(a0, b10));
+                c110 = OUTER_V(c110, INNER_V(a1, b10));
+                float64x2_t b12 = vld1q_f64(&B[k * stride + j + 12]);
+                c012 = OUTER_V(c012, INNER_V(a0, b12));
+                c112 = OUTER_V(c112, INNER_V(a1, b12));
+                float64x2_t b14 = vld1q_f64(&B[k * stride + j + 14]);
+                c014 = OUTER_V(c014, INNER_V(a0, b14));
+                c114 = OUTER_V(c114, INNER_V(a1, b14));
             }
 
             vst1q_f64(&C[(i + 0) * stride + j + 0], c00);
-            vst1q_f64(&C[(i + 0) * stride + j + 2], c01);
-            vst1q_f64(&C[(i + 0) * stride + j + 4], c02);
-            vst1q_f64(&C[(i + 0) * stride + j + 6], c03);
-
+            vst1q_f64(&C[(i + 0) * stride + j + 2], c02);
+            vst1q_f64(&C[(i + 0) * stride + j + 4], c04);
+            vst1q_f64(&C[(i + 0) * stride + j + 6], c06);
+            vst1q_f64(&C[(i + 0) * stride + j + 8], c08);
+            vst1q_f64(&C[(i + 0) * stride + j + 10], c010);
+            vst1q_f64(&C[(i + 0) * stride + j + 12], c012);
+            vst1q_f64(&C[(i + 0) * stride + j + 14], c014);
             vst1q_f64(&C[(i + 1) * stride + j + 0], c10);
-            vst1q_f64(&C[(i + 1) * stride + j + 2], c11);
-            vst1q_f64(&C[(i + 1) * stride + j + 4], c12);
-            vst1q_f64(&C[(i + 1) * stride + j + 6], c13);
+            vst1q_f64(&C[(i + 1) * stride + j + 2], c12);
+            vst1q_f64(&C[(i + 1) * stride + j + 4], c14);
+            vst1q_f64(&C[(i + 1) * stride + j + 6], c16);
+            vst1q_f64(&C[(i + 1) * stride + j + 8], c18);
+            vst1q_f64(&C[(i + 1) * stride + j + 10], c110);
+            vst1q_f64(&C[(i + 1) * stride + j + 12], c112);
+            vst1q_f64(&C[(i + 1) * stride + j + 14], c114);
 
-            vst1q_f64(&C[(i + 2) * stride + j + 0], c20);
-            vst1q_f64(&C[(i + 2) * stride + j + 2], c21);
-            vst1q_f64(&C[(i + 2) * stride + j + 4], c22);
-            vst1q_f64(&C[(i + 2) * stride + j + 6], c23);
-
-            vst1q_f64(&C[(i + 3) * stride + j + 0], c30);
-            vst1q_f64(&C[(i + 3) * stride + j + 2], c31);
-            vst1q_f64(&C[(i + 3) * stride + j + 4], c32);
-            vst1q_f64(&C[(i + 3) * stride + j + 6], c33);
         }
     }
 }
