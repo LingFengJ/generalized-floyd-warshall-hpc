@@ -102,7 +102,7 @@ def patch_cpp_file(file_path, new_function_code):
     match = pattern.search(content)
 
     if not match:
-        raise ValueError(f"Function {target_name} not found int {file_path}")
+        raise ValueError(f"Function {target_name} not found in {file_path}")
 
     start_idx = match.start()
 
