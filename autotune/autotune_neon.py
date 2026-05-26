@@ -13,64 +13,35 @@ BUILD_DIR = os.path.join(BASE_DIR, "build_autotune")
 TARGET_FILENAME = "fw_tiled_neon.hpp"
 
 
-def generate_neon_unrolled_body(Ui, Uj):
-    assert Uj % 2 == 0, "Uj must be a multiple of 4 for NEON 128-bit registers"
-
-    code = ""
-
-    for i in range(Ui):
-        for j in range(0, Uj, 2):
-            code += f"                float64x2_t c{i}{j} = vld1q_f64(&C[(i + {i}) * stride + j + {j}]);\n"
-    code += "\n"
-
-    for i in range(Ui):
-        code += f"                float64x2_t a{i} = vdupq_n_f64(A[(i + {i}) * stride + k]);\n"
-    code += "\n"
-
-    for j in range(0, Uj, 2):
-        code += f"                float64x2_t b{j} = vld1q_f64(&B[k * stride + j + {j}]);\n"
-        for i in range(Ui):
-            code += f"                c{i}{j} = OUTER_V(c{i}{j}, INNER_V(a{i}, b{j}));\n"
-    code += "\n"
-
-    for i in range(Ui):
-        for j in range(0, Uj, 2):
-            code += f"                vst1q_f64(&C[(i + {i}) * stride + j + {j}], c{i}{j});\n"
-
-    return code
-
-
-def write_neon_header(Ui, Uj, L1, L2, dest_path):
-    body = generate_neon_unrolled_body(Ui, Uj)
-
-    template = f"""#pragma once
+NEON_TEMPLATE = """#pragma once
 
 #ifndef Ui
-#define Ui {Ui}
+#define Ui __UI__
 #endif
 
 #ifndef Uj
-#define Uj {Uj}
+#define Uj __UJ__
 #endif
 
 #ifndef Ui_abc
-#define Ui_abc 8
+#define Ui_abc __UI__
 #endif
 
 #ifndef Uj_abc
-#define Uj_abc 8
+#define Uj_abc __UJ__
 #endif
 
 #ifndef Uk_abc
 #define Uk_abc 8
 #endif
 
+// Tuning for M1 Pro
 #ifndef L1
-#define L1 {L1}
+#define L1 __L1__
 #endif
 
 #ifndef L2
-#define L2 {L2}
+#define L2 __L2__
 #endif
 
 #ifndef INNER_V
@@ -85,15 +56,15 @@ def write_neon_header(Ui, Uj, L1, L2, dest_path):
 #include <cstddef>
 
 static inline void FWI_NEON(double* A, double* B, double* C,
-                            const std::size_t n, const std::size_t stride) {{
-    for (std::size_t k = 0; k < n; k++) {{
-        for (std::size_t i = 0; i < n; i += Ui) {{
-            for (std::size_t j = 0; j < n; j += Uj) {{
-                for (std::size_t i1 = i; i1 < i + Ui; i1++) {{
+                            const std::size_t n, const std::size_t stride) {
+    for (std::size_t k = 0; k < n; k++) {
+        for (std::size_t i = 0; i < n; i += Ui) {
+            for (std::size_t j = 0; j < n; j += Uj) {
+                for (std::size_t i1 = i; i1 < i + Ui; i1++) {
                     const double A_i1_k = A[i1 * stride + k];
                     float64x2_t A_i1_k_v = vdupq_n_f64(A_i1_k);
 
-                    for (std::size_t j1 = j; j1 < j + Uj; j1 += 2) {{
+                    for (std::size_t j1 = j; j1 < j + Uj; j1 += 2) {
                         float64x2_t B_k_j1_v = vld1q_f64(&B[k * stride + j1]);
                         float64x2_t C_i1_j1_v = vld1q_f64(&C[i1 * stride + j1]);
 
@@ -101,36 +72,36 @@ static inline void FWI_NEON(double* A, double* B, double* C,
                         float64x2_t res_1 = OUTER_V(C_i1_j1_v, res_0);
 
                         vst1q_f64(&C[i1 * stride + j1], res_1);
-                    }}
-                }}
-            }}
-        }}
-    }}
-}}
+                    }
+                }
+            }
+        }
+    }
+}
 
 static inline void FWI_NEON_unrolled(double* A, double* B, double* C,
-                                         const std::size_t n, const std::size_t stride) {{
-    for (std::size_t k = 0; k < n; k++) {{
-        for (std::size_t i = 0; i < n; i += {Ui}) {{
-            for (std::size_t j = 0; j < n; j += {Uj}) {{
-{body}
-            }}
-        }}
-    }}
-}}
+                                     const std::size_t n, const std::size_t stride) {
+    for (std::size_t k = 0; k < n; k++) {
+        for (std::size_t i = 0; i < n; i += __UI__) {
+            for (std::size_t j = 0; j < n; j += __UJ__) {
+__FWI_BODY__
+            }
+        }
+    }
+}
 
 static inline void FWIabc_NEON(double* A, double* B, double* C,
                                const std::size_t n,
-                               const std::size_t stride) {{
-    for (std::size_t i = 0; i < n; i += Ui_abc) {{
-        for (std::size_t j = 0; j < n; j += Uj_abc) {{
-            for (std::size_t k = 0; k < n; k += Uk_abc) {{
-                for (std::size_t k1 = k; k1 < k + Uk_abc; k1++) {{
-                    for (std::size_t i1 = i; i1 < i + Ui_abc; i1++) {{
+                               const std::size_t stride) {
+    for (std::size_t i = 0; i < n; i += Ui_abc) {
+        for (std::size_t j = 0; j < n; j += Uj_abc) {
+            for (std::size_t k = 0; k < n; k += Uk_abc) {
+                for (std::size_t k1 = k; k1 < k + Uk_abc; k1++) {
+                    for (std::size_t i1 = i; i1 < i + Ui_abc; i1++) {
                         const double A_i1_k1 = A[i1 * stride + k1];
                         float64x2_t A_i1_k1_v = vdupq_n_f64(A_i1_k1);
 
-                        for (std::size_t j1 = j; j1 < j + Uj_abc; j1 += 2) {{
+                        for (std::size_t j1 = j; j1 < j + Uj_abc; j1 += 2) {
                             float64x2_t B_k1_j1_v = vld1q_f64(&B[k1 * stride + j1]);
                             float64x2_t C_i1_j1_v = vld1q_f64(&C[i1 * stride + j1]);
 
@@ -138,124 +109,349 @@ static inline void FWIabc_NEON(double* A, double* B, double* C,
                             float64x2_t res_1 = OUTER_V(C_i1_j1_v, res_0);
 
                             vst1q_f64(&C[i1 * stride + j1], res_1);
-                        }}
-                    }}
-                }}
-            }}
-        }}
-    }}
-}}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+static inline void FWIabc_NEON_unrolled(double* A, double* B, double* C,
+                                        const std::size_t n,
+                                        const std::size_t stride) {
+    for (std::size_t i = 0; i < n; i += __UI__) {
+        for (std::size_t j = 0; j < n; j += __UJ__) {
+__FWIABC_BODY__
+        }
+    }
+}
 
 static inline void FWT_NEON(double* A, double* B, double* C,
-                            const std::size_t n, const std::size_t stride) {{
+                            const std::size_t n, const std::size_t stride) {
     const std::size_t M = n / L1;
-    for (std::size_t k = 0; k < M; k++) {{
+    for (std::size_t k = 0; k < M; k++) {
         double* A_k_k = A + k * L1 * stride + k * L1;
         double* B_k_k = B + k * L1 * stride + k * L1;
         double* C_k_k = C + k * L1 * stride + k * L1;
 
         FWI_NEON(A_k_k, B_k_k, C_k_k, L1, stride);
 
-        for (std::size_t j = 0; j < M; j++) {{
+        for (std::size_t j = 0; j < M; j++) {
             if (j == k) continue;
             FWI_NEON(A_k_k, B + k * L1 * stride + j * L1,
                      C + k * L1 * stride + j * L1, L1, stride);
-        }}
+        }
 
-        for (std::size_t i = 0; i < M; i++) {{
+        for (std::size_t i = 0; i < M; i++) {
             if (i == k) continue;
             FWI_NEON(A + i * L1 * stride + k * L1, B_k_k,
                      C + i * L1 * stride + k * L1, L1, stride);
-        }}
+        }
 
-        for (std::size_t i = 0; i < M; i++) {{
+        for (std::size_t i = 0; i < M; i++) {
             if (i == k) continue;
             double* A_i_k = A + i * L1 * stride + k * L1;
-            for (std::size_t j = 0; j < M; j++) {{
+            for (std::size_t j = 0; j < M; j++) {
                 if (j == k) continue;
                 FWIabc_NEON(A_i_k, B + k * L1 * stride + j * L1,
                             C + i * L1 * stride + j * L1, L1, stride);
-            }}
-        }}
-    }}
-}}
+            }
+        }
+    }
+}
+
+static inline void FWT_NEON_unrolled(double* A, double* B, double* C,
+                            const std::size_t n, const std::size_t stride) {
+    const std::size_t M = n / L1;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L1 * stride + k * L1;
+        double* B_k_k = B + k * L1 * stride + k * L1;
+        double* C_k_k = C + k * L1 * stride + k * L1;
+
+        FWI_NEON_unrolled(A_k_k, B_k_k, C_k_k, L1, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWI_NEON_unrolled(A_k_k, B + k * L1 * stride + j * L1,
+                     C + k * L1 * stride + j * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWI_NEON_unrolled(A + i * L1 * stride + k * L1, B_k_k,
+                     C + i * L1 * stride + k * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L1 * stride + k * L1;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWIabc_NEON_unrolled(A_i_k, B + k * L1 * stride + j * L1,
+                            C + i * L1 * stride + j * L1, L1, stride);
+            }
+        }
+    }
+}
 
 static inline void FWTabc_NEON(double* A, double* B, double* C,
                                const std::size_t n,
-                               const std::size_t stride) {{
+                               const std::size_t stride) {
     const std::size_t M = n / L1;
-    for (std::size_t k = 0; k < M; k++) {{
+    for (std::size_t k = 0; k < M; k++) {
         double* A_k_k = A + k * L1 * stride + k * L1;
         double* B_k_k = B + k * L1 * stride + k * L1;
         double* C_k_k = C + k * L1 * stride + k * L1;
 
         FWIabc_NEON(A_k_k, B_k_k, C_k_k, L1, stride);
 
-        for (std::size_t j = 0; j < M; j++) {{
+        for (std::size_t j = 0; j < M; j++) {
             if (j == k) continue;
             FWIabc_NEON(A_k_k, B + k * L1 * stride + j * L1,
                         C + k * L1 * stride + j * L1, L1, stride);
-        }}
+        }
 
-        for (std::size_t i = 0; i < M; i++) {{
+        for (std::size_t i = 0; i < M; i++) {
             if (i == k) continue;
             FWIabc_NEON(A + i * L1 * stride + k * L1, B_k_k,
                         C + i * L1 * stride + k * L1, L1, stride);
-        }}
+        }
 
-        for (std::size_t i = 0; i < M; i++) {{
+        for (std::size_t i = 0; i < M; i++) {
             if (i == k) continue;
             double* A_i_k = A + i * L1 * stride + k * L1;
-            for (std::size_t j = 0; j < M; j++) {{
+            for (std::size_t j = 0; j < M; j++) {
                 if (j == k) continue;
                 FWIabc_NEON(A_i_k, B + k * L1 * stride + j * L1,
                             C + i * L1 * stride + j * L1, L1, stride);
-            }}
-        }}
-    }}
-}}
+            }
+        }
+    }
+}
+
+static inline void FWTabc_NEON_unrolled(double* A, double* B, double* C,
+                                        const std::size_t n,
+                                        const std::size_t stride) {
+    const std::size_t M = n / L1;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L1 * stride + k * L1;
+        double* B_k_k = B + k * L1 * stride + k * L1;
+        double* C_k_k = C + k * L1 * stride + k * L1;
+
+        FWIabc_NEON_unrolled(A_k_k, B_k_k, C_k_k, L1, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWIabc_NEON_unrolled(A_k_k, B + k * L1 * stride + j * L1,
+                                 C + k * L1 * stride + j * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWIabc_NEON_unrolled(A + i * L1 * stride + k * L1, B_k_k,
+                                 C + i * L1 * stride + k * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L1 * stride + k * L1;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWIabc_NEON_unrolled(A_i_k, B + k * L1 * stride + j * L1,
+                                     C + i * L1 * stride + j * L1, L1, stride);
+            }
+        }
+    }
+}
 
 static inline void FWD_NEON(double* A, double* B, double* C,
-                            const std::size_t n, const std::size_t stride) {{
+                            const std::size_t n, const std::size_t stride) {
     const std::size_t M = n / L2;
-    for (std::size_t k = 0; k < M; k++) {{
+    for (std::size_t k = 0; k < M; k++) {
         double* A_k_k = A + k * L2 * stride + k * L2;
         double* B_k_k = B + k * L2 * stride + k * L2;
         double* C_k_k = C + k * L2 * stride + k * L2;
 
         FWT_NEON(A_k_k, B_k_k, C_k_k, L2, stride);
 
-        for (std::size_t j = 0; j < M; j++) {{
+        for (std::size_t j = 0; j < M; j++) {
             if (j == k) continue;
             FWT_NEON(A_k_k, B + k * L2 * stride + j * L2,
                      C + k * L2 * stride + j * L2, L2, stride);
-        }}
+        }
 
-        for (std::size_t i = 0; i < M; i++) {{
+        for (std::size_t i = 0; i < M; i++) {
             if (i == k) continue;
             FWT_NEON(A + i * L2 * stride + k * L2, B_k_k,
                      C + i * L2 * stride + k * L2, L2, stride);
-        }}
+        }
 
-        for (std::size_t i = 0; i < M; i++) {{
+        for (std::size_t i = 0; i < M; i++) {
             if (i == k) continue;
             double* A_i_k = A + i * L2 * stride + k * L2;
-            for (std::size_t j = 0; j < M; j++) {{
+            for (std::size_t j = 0; j < M; j++) {
                 if (j == k) continue;
                 FWTabc_NEON(A_i_k, B + k * L2 * stride + j * L2,
                             C + i * L2 * stride + j * L2, L2, stride);
-            }}
-        }}
-    }}
-}}
+            }
+        }
+    }
+}
+
+static inline void FWD_NEON_unrolled(double* A, double* B, double* C,
+                            const std::size_t n, const std::size_t stride) {
+    const std::size_t M = n / L2;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L2 * stride + k * L2;
+        double* B_k_k = B + k * L2 * stride + k * L2;
+        double* C_k_k = C + k * L2 * stride + k * L2;
+
+        FWT_NEON_unrolled(A_k_k, B_k_k, C_k_k, L2, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWT_NEON_unrolled(A_k_k, B + k * L2 * stride + j * L2,
+                     C + k * L2 * stride + j * L2, L2, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWT_NEON_unrolled(A + i * L2 * stride + k * L2, B_k_k,
+                     C + i * L2 * stride + k * L2, L2, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L2 * stride + k * L2;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWTabc_NEON_unrolled(A_i_k, B + k * L2 * stride + j * L2,
+                            C + i * L2 * stride + j * L2, L2, stride);
+            }
+        }
+    }
+}
+
+static inline void FWR_NEON(double* A, double* B, double* C, std::size_t n) {
+    if (n <= L1) {
+        if (A == B && B == C) {
+            FWI_NEON_unrolled(A, B, C, n, n);
+        } else {
+            FWIabc_NEON_unrolled(A, B, C, n, n);
+        }
+        return;
+    }
+
+    std::size_t half = n / 2;
+    std::size_t q_size = half * half;
+
+    double* A11 = A; double* A12 = A + q_size; double* A21 = A + 2 * q_size; double* A22 = A + 3 * q_size;
+    double* B11 = B; double* B12 = B + q_size; double* B21 = B + 2 * q_size; double* B22 = B + 3 * q_size;
+    double* C11 = C; double* C12 = C + q_size; double* C21 = C + 2 * q_size; double* C22 = C + 3 * q_size;
+
+    FWR_NEON(A11, B11, C11, half);
+    FWR_NEON(A11, B12, C12, half);
+    FWR_NEON(A21, B11, C21, half);
+    FWR_NEON(A21, B12, C22, half);
+
+    FWR_NEON(A22, B22, C22, half);
+    FWR_NEON(A22, B21, C21, half);
+    FWR_NEON(A12, B22, C12, half);
+    FWR_NEON(A12, B21, C11, half);
+}
+
+static inline void FWD_BDL_NEON(double* M_bdl, const std::size_t n) {
+    const std::size_t B = L2;
+    const std::size_t blocks = n / B;
+    const std::size_t elements_per_block = B * B;
+
+    auto get_block = [&](std::size_t r, std::size_t c) {
+        return M_bdl + (r * blocks + c) * elements_per_block;
+    };
+
+    for (std::size_t k = 0; k < blocks; k++) {
+        double* M_k_k = get_block(k, k);
+        FWT_NEON_unrolled(M_k_k, M_k_k, M_k_k, B, B);
+
+        for (std::size_t j = 0; j < blocks; j++) {
+            if (j == k) continue;
+            FWT_NEON_unrolled(M_k_k, get_block(k, j), get_block(k, j), B, B);
+        }
+
+        for (std::size_t i = 0; i < blocks; i++) {
+            if (i == k) continue;
+            FWT_NEON_unrolled(get_block(i, k), M_k_k, get_block(i, k), B, B);
+        }
+
+        for (std::size_t i = 0; i < blocks; i++) {
+            if (i == k) continue;
+            double* M_i_k = get_block(i, k);
+            for (std::size_t j = 0; j < blocks; j++) {
+                if (j == k) continue;
+                FWTabc_NEON_unrolled(M_i_k, get_block(k, j), get_block(i, j), B, B);
+            }
+        }
+    }
+}
 """
 
-    if not os.path.exists(GEN_COMMON_DIR):
-        os.makedirs(GEN_COMMON_DIR)
+def generate_neon_fwi_unrolled_body(Ui, Uj):
+    assert Uj % 2 == 0, "Uj must be a multiple of 2 for NEON 128-bit registers"
+    code = ""
+    for i in range(Ui):
+        for j in range(0, Uj, 2):
+            code += f"                float64x2_t c{i}{j} = vld1q_f64(&C[(i + {i}) * stride + j + {j}]);\n"
+    code += "\n"
+    for i in range(Ui):
+        code += f"                float64x2_t a{i} = vdupq_n_f64(A[(i + {i}) * stride + k]);\n"
+    code += "\n"
+    for j in range(0, Uj, 2):
+        code += f"                float64x2_t b{j} = vld1q_f64(&B[k * stride + j + {j}]);\n"
+        for i in range(Ui):
+            code += f"                c{i}{j} = OUTER_V(c{i}{j}, INNER_V(a{i}, b{j}));\n"
+    code += "\n"
+    for i in range(Ui):
+        for j in range(0, Uj, 2):
+            code += f"                vst1q_f64(&C[(i + {i}) * stride + j + {j}], c{i}{j});\n"
+    return code
 
+def generate_neon_fwiabc_unrolled_body(Ui, Uj):
+    assert Uj % 2 == 0, "Uj must be a multiple of 2 for NEON 128-bit registers"
+    code = ""
+    for i in range(Ui):
+        for j in range(0, Uj, 2):
+            code += f"            float64x2_t c{i}{j} = vld1q_f64(&C[(i + {i}) * stride + j + {j}]);\n"
+    code += "\n"
+    code += "            for (std::size_t k = 0; k < n; ++k) {\n"
+    for i in range(Ui):
+        code += f"                float64x2_t a{i} = vdupq_n_f64(A[(i + {i}) * stride + k]);\n"
+    code += "\n"
+    for j in range(0, Uj, 2):
+        code += f"                float64x2_t b{j} = vld1q_f64(&B[k * stride + j + {j}]);\n"
+        for i in range(Ui):
+            code += f"                c{i}{j} = OUTER_V(c{i}{j}, INNER_V(a{i}, b{j}));\n"
+    code += "            }\n\n"
+    for i in range(Ui):
+        for j in range(0, Uj, 2):
+            code += f"            vst1q_f64(&C[(i + {i}) * stride + j + {j}], c{i}{j});\n"
+    return code
+
+def write_neon_header(Ui, Uj, L1, L2, dest_path):
+    fwi_body = generate_neon_fwi_unrolled_body(Ui, Uj)
+    fwiabc_body = generate_neon_fwiabc_unrolled_body(Ui, Uj)
+
+    content = NEON_TEMPLATE
+    content = content.replace("__UI__", str(Ui))
+    content = content.replace("__UJ__", str(Uj))
+    content = content.replace("__L1__", str(L1))
+    content = content.replace("__L2__", str(L2))
+    content = content.replace("__FWI_BODY__", fwi_body)
+    content = content.replace("__FWIABC_BODY__", fwiabc_body)
+
+    os.makedirs(os.path.dirname(dest_path), exist_ok=True)
     with open(dest_path, "w") as f:
-        f.write(template)
-
+        f.write(content)
 
 def configure_cmake():
     print("Configuring CMake for NEON Autotuning...")
@@ -269,7 +465,7 @@ def configure_cmake():
 
 def build_project():
     res = subprocess.run(
-        ["cmake", "--build", BUILD_DIR, "-j"],
+        ["cmake", "--build", BUILD_DIR, "--clean-first", "-j"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
     return res.returncode == 0
@@ -286,14 +482,14 @@ def run_benchmark(n, filter_str):
         pass
     return float('inf')
 
-
 def main():
     parser = argparse.ArgumentParser(description="Auto-tuner for Floyd-Warshall NEON")
     parser.add_argument("-n", "--size", type=int, required=True, help="Size of the matrix")
+    parser.add_argument("-f", "--filter", type=str, default="fw_sp_morton_neon", help="Benchmark filter (defaults to Morton layout)")
     args = parser.parse_args()
 
     target_N = args.size
-    filter_regex = "fw_bp_tiled_fwi_unrolled_neon"
+    filter_regex = args.filter
 
     # Research space
     space_Ui = [2, 4, 8]
@@ -317,7 +513,7 @@ def main():
 
         print(f"Test config: Ui={ui:2}, Uj={uj:2}, L1={l1:3}, L2={l2:3} ... ", end="", flush=True)
 
-        temp_file = os.path.join(GEN_COMMON_DIR, TARGET_FILENAME)
+        temp_file = os.path.join(BASE_DIR, "src", "common", TARGET_FILENAME)
         write_neon_header(ui, uj, l1, l2, temp_file)
 
         if not build_project():
@@ -342,7 +538,7 @@ def main():
         print(f"L1 = {best_params[2]}, L2 = {best_params[3]}")
         print(f"Cycles registered: {best_cycles}")
 
-        final_dest = os.path.join(RESULTS_DIR, TARGET_FILENAME)
+        final_dest = os.path.join(BASE_DIR, "src", "common", TARGET_FILENAME)
         write_neon_header(*best_params, final_dest)
         print(f"Header saved in:\n{final_dest}")
     else:

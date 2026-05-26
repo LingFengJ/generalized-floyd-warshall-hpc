@@ -9,8 +9,6 @@
 
 namespace {
 
-constexpr std::size_t kEarlyStopCheckPeriod = 1;
-
 bool all_packed_rows_full(const std::uint64_t* C,
                           const std::size_t n,
                           const std::size_t words_per_row) {
@@ -662,6 +660,7 @@ void fw_tc_avx512_packed_row_block8_early_stop(std::uint64_t* C,
     constexpr std::size_t bits_per_word = 64;
     constexpr std::size_t vec_width = 8; // 8 * 64-bit = 512 bits
     constexpr std::size_t row_block = 8;
+    constexpr std::size_t kEarlyStopCheckPeriod = 1;
 
     const std::size_t words_per_row = n / bits_per_word;
 
