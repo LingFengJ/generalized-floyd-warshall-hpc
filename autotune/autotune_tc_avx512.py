@@ -2,6 +2,7 @@ import argparse
 import itertools
 import os
 import re
+import shutil
 import subprocess
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -135,17 +136,22 @@ def configure_cmake():
         "-DCMAKE_BUILD_TYPE=Release",
         "-DCMAKE_CXX_FLAGS=-march=native -mavx512f"
     ]
+    local_gtest = os.path.join(BASE_DIR, "build", "_deps", "googletest-src")
+    if os.path.isdir(local_gtest):
+        cmd.append(f"-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST={local_gtest}")
     subprocess.run(cmd, stdout=subprocess.DEVNULL, check=True)
 
 def build_project():
     res = subprocess.run(
-        ["cmake", "--build", BUILD_DIR, "--clean-first", "-j"],
+        ["cmake", "--build", BUILD_DIR, "-j"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
     return res.returncode == 0
 
 def run_benchmark(n, filter_str):
     cmd = [os.path.join(BUILD_DIR, "fw"), "-n", str(n), "-f", filter_str]
+    if shutil.which("taskset"):
+        cmd = ["taskset", "-c", "0"] + cmd
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, check=True)
         match = re.search(r"\(median\):\s+([\deE+\.-]+)\s+cycles", result.stdout)
