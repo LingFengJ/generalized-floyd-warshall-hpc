@@ -19,6 +19,7 @@ plots/tc_packed/sparse_layouts/     Packed sparse-layout comparison plots
 plots/tc_packed/unroll/             Packed scalar/AVX512 unroll plots
 plots/tc_packed/store_skip/         Packed AVX512 conditional-store experiments
 plots/tc_packed/row_blocking/       Packed row-blocking experiments
+plots/tc_packed/bdl_word/           Packed word-level BDL layout experiment
 plots/tc_packed/loop_order/         Packed loop-order experiments
 plots/tc_packed/final/              Final packed TC variant comparisons
 plots/tc_packed/early_stop/         Packed TC early-stop experiments
@@ -70,9 +71,28 @@ Output files are written to:
 
 ```text
 plots/alternative_benchmarks/plot0a_sp_comparison.png
+plots/alternative_benchmarks/plot0a_sp_cycles.png
 plots/alternative_benchmarks/plot0b_tc_comparison.png
+plots/alternative_benchmarks/plot0b_tc_cycles.png
 plots/alternative_benchmarks/plot0c_bp_comparison.png
+plots/alternative_benchmarks/plot0c_bp_cycles.png
 ```
+
+For larger TC-only final-report plots, avoid also running the SP/BP comparison:
+
+```bash
+/tmp/fw_benchmark_alternatives --group tc --no-verify --reps 1 \
+  --sizes 512,1024,2048,4096 \
+  > benchmarks/results/tc_bgl_transitive_closure_compare_high_sizes.txt
+python3 benchmarks/plot_alternative_benchmarks.py \
+  -p benchmarks/results/tc_bgl_transitive_closure_compare_high_sizes.txt
+```
+
+The TC performance plot reports integer operations/cycle only for the
+Floyd-Warshall-style variants that use the same `2n^3` work model. The BGL and
+igraph graph `transitive_closure` routines are shown in the cycles plot only,
+because assigning them `2n^3` integer operations/cycle would be an equivalent
+work metric, not a hardware throughput metric.
 
 ### TC sparse-layout plots
 
@@ -359,7 +379,7 @@ python3 plots/plot_tc_sparse_layouts.py \
   --include-avx \
   --only 'fw_tc_(baseline_packed_row_block4|baseline_packed_row_block4_early_stop|avx512_packed_row_block8_basic|avx512_packed_row_block8_early_stop)$' \
   --no-peak \
-  --output-prefix tc_packed_early_stop_once_512_6144_no_peak \
+  --output-prefix tc_packed_early_stop_once_512_6144 \
   --title 'Packed TC Early Stop Comparison'
 ```
 
@@ -383,7 +403,7 @@ g++ -std=c++17 -O3 -march=native -Iinclude -Isrc \
   -o build-release/tc_early_stop_density
 
 taskset -c 0 ./build-release/tc_early_stop_density \
-  --size 4096 --densities 0.10,0.50,0.90 --reps 3 \
+  --size 4096 --densities 0.01,0.05,0.10,0.20,0.50,0.70,0.90 --reps 3 \
   > benchmarks/results/tc_early_stop_density_n4096_release.txt
 
 python3 plots/plot_tc_early_stop_density.py \

@@ -1,5 +1,6 @@
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/floyd_warshall_shortest.hpp>
+#include <boost/graph/transitive_closure.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -38,6 +39,7 @@ struct Config {
   std::vector<std::size_t> sizes{64, 128, 192, 256, 320};
   int reps = 5;
   bool verify = true;
+  std::string group = "all";
 };
 
 struct Plus {
@@ -103,35 +105,64 @@ std::vector<std::uint8_t> make_tc_matrix(const std::size_t n) {
   return matrix;
 }
 
-std::vector<std::uint8_t> pack_tc_matrix(
+std::vector<std::uint64_t> pack_tc_matrix(
     const std::vector<std::uint8_t>& matrix, const std::size_t n) {
-  const std::size_t bytes_per_row = (n + 7) / 8;
-  std::vector<std::uint8_t> packed(n * bytes_per_row, 0);
+  constexpr std::size_t bits_per_word = 64;
+  const std::size_t words_per_row = (n + bits_per_word - 1) / bits_per_word;
+  std::vector<std::uint64_t> packed(n * words_per_row, 0);
   for (std::size_t i = 0; i < n; ++i) {
     for (std::size_t j = 0; j < n; ++j) {
       if (matrix[i * n + j] == 0) {
         continue;
       }
-      packed[i * bytes_per_row + j / 8] |=
-          static_cast<std::uint8_t>(1u << (j % 8));
+      packed[i * words_per_row + j / bits_per_word] |=
+          std::uint64_t{1} << (j % bits_per_word);
     }
   }
   return packed;
 }
 
 std::vector<std::uint8_t> unpack_tc_matrix(
-    const std::vector<std::uint8_t>& packed, const std::size_t n) {
-  const std::size_t bytes_per_row = (n + 7) / 8;
+    const std::vector<std::uint64_t>& packed, const std::size_t n) {
+  constexpr std::size_t bits_per_word = 64;
+  const std::size_t words_per_row = (n + bits_per_word - 1) / bits_per_word;
   std::vector<std::uint8_t> matrix(n * n, 0);
   for (std::size_t i = 0; i < n; ++i) {
     for (std::size_t j = 0; j < n; ++j) {
-      const std::uint8_t mask = static_cast<std::uint8_t>(1u << (j % 8));
+      const std::uint64_t mask = std::uint64_t{1} << (j % bits_per_word);
       matrix[i * n + j] =
-          static_cast<std::uint8_t>((packed[i * bytes_per_row + j / 8] & mask) !=
-                                    0);
+          static_cast<std::uint8_t>(
+              (packed[i * words_per_row + j / bits_per_word] & mask) != 0);
     }
   }
   return matrix;
+}
+
+void fill_tc_graph(const std::vector<std::uint8_t>& matrix, const std::size_t n,
+                   Graph& graph) {
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      if (matrix[i * n + j] != 0) {
+        boost::add_edge(i, j, graph);
+      }
+    }
+  }
+}
+
+std::vector<std::uint8_t> flatten_bgl_tc_graph(const Graph& graph,
+                                               const std::size_t n) {
+  std::vector<std::uint8_t> flat(n * n, 0);
+  for (std::size_t i = 0; i < n; ++i) {
+    flat[i * n + i] = 1;
+  }
+
+  auto edges = boost::edges(graph);
+  for (auto it = edges.first; it != edges.second; ++it) {
+    const auto source = static_cast<std::size_t>(boost::source(*it, graph));
+    const auto target = static_cast<std::size_t>(boost::target(*it, graph));
+    flat[source * n + target] = 1;
+  }
+  return flat;
 }
 
 template <typename T>
@@ -172,6 +203,10 @@ void bgl_tc_reference(const Graph& graph,
       static_cast<std::uint8_t>(0), static_cast<std::uint8_t>(1));
 }
 
+void bgl_tc_graph_reference(const Graph& graph, Graph& closure) {
+  boost::transitive_closure(graph, closure);
+}
+
 void bgl_bp_reference(const Graph& graph,
                       std::vector<std::vector<double>>& matrix) {
   boost::floyd_warshall_initialized_all_pairs_shortest_paths(
@@ -188,6 +223,15 @@ double checksum(const std::vector<double>& values) {
 }
 
 std::uint64_t checksum(const std::vector<std::uint8_t>& values) {
+  std::uint64_t sum = 0;
+  const std::size_t step = std::max<std::size_t>(1, values.size() / 257);
+  for (std::size_t i = 0; i < values.size(); i += step) {
+    sum += values[i];
+  }
+  return sum;
+}
+
+std::uint64_t checksum(const std::vector<std::uint64_t>& values) {
   std::uint64_t sum = 0;
   const std::size_t step = std::max<std::size_t>(1, values.size() / 257);
   for (std::size_t i = 0; i < values.size(); i += step) {
@@ -451,12 +495,20 @@ void verify_size(const std::size_t n) {
   bgl_tc_reference(graph, tc_expected);
 
   auto tc_baseline = tc_base;
-  fw_tc_baseline(tc_baseline.data(), n);
+  fw_tc_baseline_unpacked(tc_baseline.data(), n);
   auto tc_packed = tc_packed_base;
-  fw_tc_bitpacked_baseline(tc_packed.data(), n);
-  require_equal(tc_baseline, flatten(tc_expected), "fw_tc_baseline vs BGL");
+  fw_tc_baseline_packed(tc_packed.data(), n);
+  require_equal(tc_baseline, flatten(tc_expected),
+                "fw_tc_baseline_unpacked vs BGL");
   require_equal(unpack_tc_matrix(tc_packed, n), flatten(tc_expected),
-                "fw_tc_bitpacked_baseline vs BGL");
+                "fw_tc_baseline_packed vs BGL");
+
+  Graph tc_graph(n);
+  fill_tc_graph(tc_base, n, tc_graph);
+  Graph tc_graph_closure;
+  bgl_tc_graph_reference(tc_graph, tc_graph_closure);
+  require_equal(flatten_bgl_tc_graph(tc_graph_closure, n), flatten(tc_expected),
+                "bgl_transitive_closure vs BGL FW TC");
 
   auto bp_expected = to_nested(bp_base, n);
   bgl_bp_reference(graph, bp_expected);
@@ -505,132 +557,166 @@ void benchmark_size(const std::size_t n, const Config& config) {
   const auto tc_base = make_tc_matrix(n);
   const auto tc_packed_base = pack_tc_matrix(tc_base, n);
 
-  print_result("fw_sp_baseline", n,
-               median_cycles(
-                   [&] {
-                     auto work = sp_base;
-                     const double cycles =
-                         run_cycles([&] { fw_sp_baseline(work.data(), n); });
-                     sink_double += checksum(work);
-                     return cycles;
-                   },
-                   config.reps));
+  if (config.group == "all" || config.group == "sp") {
+    print_result("fw_sp_baseline", n,
+                 median_cycles(
+                     [&] {
+                       auto work = sp_base;
+                       const double cycles =
+                           run_cycles([&] { fw_sp_baseline(work.data(), n); });
+                       sink_double += checksum(work);
+                       return cycles;
+                     },
+                     config.reps));
 
-  print_result("bgl_sp_initialized", n,
-               median_cycles(
-                   [&] {
-                     auto work = to_nested(sp_base, n);
-                     const double cycles =
-                         run_cycles([&] { bgl_sp_reference(graph, work); });
-                     sink_double += checksum_nested(work);
-                     return cycles;
-                   },
-                   config.reps));
-
-#ifdef FW36_HAVE_IGRAPH
-  setup_igraph_once();
-  const IgraphWeightedGraph igraph_sp_graph(sp_base, n);
-  print_result("igraph_sp_floyd_warshall_original", n,
-               median_cycles(
-                   [&] {
-                     IgraphMatrix result(n);
-                     const double cycles = run_cycles(
-                         [&] { igraph_sp_reference(igraph_sp_graph, result); });
-                     sink_double +=
-                         checksum(flatten_igraph_matrix(result.get(), n, false));
-                     return cycles;
-                   },
-                   config.reps));
-#endif
-
-  print_result("fw_tc_baseline", n,
-               median_cycles(
-                   [&] {
-                     auto work = tc_base;
-                     const double cycles =
-                         run_cycles([&] { fw_tc_baseline(work.data(), n); });
-                     sink_uint += checksum(work);
-                     return cycles;
-                   },
-                   config.reps));
-
-  print_result("fw_tc_bitpacked_baseline", n,
-               median_cycles(
-                   [&] {
-                     auto work = tc_packed_base;
-                     const double cycles = run_cycles(
-                         [&] { fw_tc_bitpacked_baseline(work.data(), n); });
-                     sink_uint += checksum(work);
-                     return cycles;
-                   },
-                   config.reps));
-
-  print_result("bgl_tc_initialized", n,
-               median_cycles(
-                   [&] {
-                     auto work = to_nested(tc_base, n);
-                     const double cycles =
-                         run_cycles([&] { bgl_tc_reference(graph, work); });
-                     sink_double += checksum_nested(work);
-                     return cycles;
-                   },
-                   config.reps));
+    print_result("bgl_sp_initialized", n,
+                 median_cycles(
+                     [&] {
+                       auto work = to_nested(sp_base, n);
+                       const double cycles =
+                           run_cycles([&] { bgl_sp_reference(graph, work); });
+                       sink_double += checksum_nested(work);
+                       return cycles;
+                     },
+                     config.reps));
 
 #ifdef FW36_HAVE_IGRAPH
-  const IgraphUnweightedGraph igraph_tc_graph(tc_base, n);
-  print_result("igraph_tc_transitive_closure", n,
-               median_cycles(
-                   [&] {
-                     igraph_t closure;
-                     const double cycles =
-                         run_cycles([&] {
-                           check_igraph(igraph_transitive_closure(
-                                            igraph_tc_graph.graph(), &closure),
-                                        "igraph_transitive_closure");
-                         });
-                     sink_uint += checksum(flatten_igraph_closure(&closure, n));
-                     igraph_destroy(&closure);
-                     return cycles;
-                   },
-                   config.reps));
+    setup_igraph_once();
+    const IgraphWeightedGraph igraph_sp_graph(sp_base, n);
+    print_result("igraph_sp_floyd_warshall_original", n,
+                 median_cycles(
+                     [&] {
+                       IgraphMatrix result(n);
+                       const double cycles = run_cycles([&] {
+                         igraph_sp_reference(igraph_sp_graph, result);
+                       });
+                       sink_double += checksum(
+                           flatten_igraph_matrix(result.get(), n, false));
+                       return cycles;
+                     },
+                     config.reps));
 #endif
+  }
 
-  print_result("fw_bp_baseline", n,
-               median_cycles(
-                   [&] {
-                     auto work = bp_base;
-                     const double cycles =
-                         run_cycles([&] { fw_bp_baseline(work.data(), n); });
-                     sink_double += checksum(work);
-                     return cycles;
-                   },
-                   config.reps));
+  if (config.group == "all" || config.group == "tc") {
+    Graph tc_graph(n);
+    fill_tc_graph(tc_base, n, tc_graph);
 
-  print_result("bgl_bp_initialized", n,
-               median_cycles(
-                   [&] {
-                     auto work = to_nested(bp_base, n);
-                     const double cycles =
-                         run_cycles([&] { bgl_bp_reference(graph, work); });
-                     sink_double += checksum_nested(work);
-                     return cycles;
-                   },
-                   config.reps));
+    print_result("fw_tc_baseline_unpacked", n,
+                 median_cycles(
+                     [&] {
+                       auto work = tc_base;
+                       const double cycles = run_cycles(
+                           [&] { fw_tc_baseline_unpacked(work.data(), n); });
+                       sink_uint += checksum(work);
+                       return cycles;
+                     },
+                     config.reps));
+
+    print_result("fw_tc_baseline_packed", n,
+                 median_cycles(
+                     [&] {
+                       auto work = tc_packed_base;
+                       const double cycles = run_cycles(
+                           [&] { fw_tc_baseline_packed(work.data(), n); });
+                       sink_uint += checksum(work);
+                       return cycles;
+                     },
+                     config.reps));
+
+    print_result("fw_tc_baseline_packed_row_block4", n,
+                 median_cycles(
+                     [&] {
+                       auto work = tc_packed_base;
+                       const double cycles = run_cycles([&] {
+                         fw_tc_baseline_packed_row_block4(work.data(), n);
+                       });
+                       sink_uint += checksum(work);
+                       return cycles;
+                     },
+                     config.reps));
+
+    print_result("bgl_tc_initialized", n,
+                 median_cycles(
+                     [&] {
+                       auto work = to_nested(tc_base, n);
+                       const double cycles =
+                           run_cycles([&] { bgl_tc_reference(graph, work); });
+                       sink_double += checksum_nested(work);
+                       return cycles;
+                     },
+                     config.reps));
+
+    print_result("bgl_tc_transitive_closure", n,
+                 median_cycles(
+                     [&] {
+                       Graph closure;
+                       const double cycles = run_cycles(
+                           [&] { bgl_tc_graph_reference(tc_graph, closure); });
+                       sink_uint += boost::num_vertices(closure);
+                       sink_uint += boost::num_edges(closure);
+                       return cycles;
+                     },
+                     config.reps));
 
 #ifdef FW36_HAVE_IGRAPH
-  const IgraphWeightedGraph igraph_bp_graph(bp_base, n);
-  print_result("igraph_bp_widest_floyd_warshall", n,
-               median_cycles(
-                   [&] {
-                     IgraphMatrix result(n);
-                     const double cycles = run_cycles(
-                         [&] { igraph_bp_reference(igraph_bp_graph, result); });
-                     sink_double +=
-                         checksum(flatten_igraph_matrix(result.get(), n, true));
-                     return cycles;
-                   },
-                   config.reps));
+    const IgraphUnweightedGraph igraph_tc_graph(tc_base, n);
+    print_result("igraph_tc_transitive_closure", n,
+                 median_cycles(
+                     [&] {
+                       igraph_t closure;
+                       const double cycles = run_cycles([&] {
+                         check_igraph(igraph_transitive_closure(
+                                          igraph_tc_graph.graph(), &closure),
+                                      "igraph_transitive_closure");
+                       });
+                       sink_uint += checksum(flatten_igraph_closure(&closure, n));
+                       igraph_destroy(&closure);
+                       return cycles;
+                     },
+                     config.reps));
 #endif
+  }
+
+  if (config.group == "all" || config.group == "bp") {
+    print_result("fw_bp_baseline", n,
+                 median_cycles(
+                     [&] {
+                       auto work = bp_base;
+                       const double cycles =
+                           run_cycles([&] { fw_bp_baseline(work.data(), n); });
+                       sink_double += checksum(work);
+                       return cycles;
+                     },
+                     config.reps));
+
+    print_result("bgl_bp_initialized", n,
+                 median_cycles(
+                     [&] {
+                       auto work = to_nested(bp_base, n);
+                       const double cycles =
+                           run_cycles([&] { bgl_bp_reference(graph, work); });
+                       sink_double += checksum_nested(work);
+                       return cycles;
+                     },
+                     config.reps));
+
+#ifdef FW36_HAVE_IGRAPH
+    const IgraphWeightedGraph igraph_bp_graph(bp_base, n);
+    print_result("igraph_bp_widest_floyd_warshall", n,
+                 median_cycles(
+                     [&] {
+                       IgraphMatrix result(n);
+                       const double cycles = run_cycles([&] {
+                         igraph_bp_reference(igraph_bp_graph, result);
+                       });
+                       sink_double +=
+                           checksum(flatten_igraph_matrix(result.get(), n, true));
+                       return cycles;
+                     },
+                     config.reps));
+#endif
+  }
 }
 
 std::vector<std::size_t> parse_sizes(const std::string& input) {
@@ -655,7 +741,7 @@ std::vector<std::size_t> parse_sizes(const std::string& input) {
 
 void print_usage(const char* program) {
   std::cout << "Usage: " << program << " [--sizes 64,128,192] [--reps 5]"
-            << " [--no-verify]\n";
+            << " [--group all|sp|tc|bp] [--no-verify]\n";
 }
 
 Config parse_args(const int argc, char** argv) {
@@ -684,6 +770,17 @@ Config parse_args(const int argc, char** argv) {
       config.reps = std::stoi(argv[++i]);
       if (config.reps <= 0) {
         throw std::runtime_error("--reps must be positive");
+      }
+      continue;
+    }
+    if (arg == "--group") {
+      if (i + 1 >= argc) {
+        throw std::runtime_error("--group requires one of all, sp, tc, bp");
+      }
+      config.group = argv[++i];
+      if (config.group != "all" && config.group != "sp" &&
+          config.group != "tc" && config.group != "bp") {
+        throw std::runtime_error("--group must be one of all, sp, tc, bp");
       }
       continue;
     }

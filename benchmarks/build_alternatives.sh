@@ -56,13 +56,13 @@ else
   echo "         Install libigraph-dev to include igraph SP/TC/BP series." >&2
 fi
 
-g++ -std=c++17 -O3 -flto=auto -ffast-math -march=native \
+g++ -std=c++17 -O3 -flto=auto -ffast-math -fno-tree-vectorize -march=native \
   -Wall -Wextra -Wpedantic -Iinclude -Isrc "${boost_include_flags[@]}" \
   "${extra_cxxflags[@]}" \
   benchmarks/benchmark_alternatives.cpp \
-  src/shortest_paths/shortest_paths_baseline.cpp \
-  src/transitive_closures/transitive_closures_baseline.cpp \
-  src/transitive_closures/transitive_closures_bitpacked_baseline.cpp \
-  src/bottleneck_paths/bottleneck_paths_baseline.cpp \
+  src/shortest_paths/sp_baseline.cpp \
+  src/transitive_closures/tc_baseline_unpacked.cpp \
+  src/transitive_closures/tc_baseline_packed.cpp \
+  src/bottleneck_paths/bp_baseline.cpp \
   -o "${output}" \
   "${extra_ldflags[@]}"

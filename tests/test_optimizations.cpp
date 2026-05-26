@@ -156,6 +156,10 @@ void register_functions() {
     add_function(InputKind::TransitiveClosureUnpacked,
                  &fw_tc_unpacked_tiled_fwd, "fw_tc_unpacked_tiled_fwd");
     add_function(InputKind::TransitiveClosureUnpacked,
+                 &fw_tc_unpacked_morton, "fw_tc_unpacked_morton");
+    add_function(InputKind::TransitiveClosureUnpacked,
+                 &fw_tc_unpacked_bdl_layout, "fw_tc_unpacked_bdl_layout");
+    add_function(InputKind::TransitiveClosureUnpacked,
                  &fw_tc_unpacked_csr, "fw_tc_unpacked_csr", 64);
     add_function(InputKind::TransitiveClosureUnpacked,
                  &fw_tc_unpacked_bcsr, "fw_tc_unpacked_bcsr", 64);
@@ -191,6 +195,8 @@ void register_functions() {
                  "fw_tc_packed_bcsr", 64);
     add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_tiled,
                  "fw_tc_packed_tiled", 64);
+    add_function(InputKind::TransitiveClosurePacked, &fw_tc_packed_bdl_word,
+                 "fw_tc_packed_bdl_word", 512);
 
     if (cpu_supports_avx512()) {
         add_function(InputKind::TransitiveClosurePacked, &fw_tc_avx512_packed,
@@ -213,6 +219,9 @@ void register_functions() {
         add_function(InputKind::TransitiveClosurePacked,
                      &fw_tc_avx512_packed_row_block8_early_stop,
                      "fw_tc_avx512_packed_row_block8_early_stop", 512);
+        add_function(InputKind::TransitiveClosurePacked,
+                     &fw_tc_avx512_packed_bdl_word,
+                     "fw_tc_avx512_packed_bdl_word", 512);
     }
 }
 

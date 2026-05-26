@@ -1,6 +1,8 @@
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include "transitive_closures.hpp"
+#include "tc_packed_bdl_layout.hpp"
 
 #if defined(__x86_64__) || defined(_M_X64)
 #include <immintrin.h>
@@ -844,6 +846,71 @@ void fw_tc_avx512_packed_row_block8_early_stop(std::uint64_t* C,
     }
 }
 
+void fw_tc_avx512_packed_bdl_word(std::uint64_t* C, const std::size_t n) {
+    constexpr std::size_t vec_width = tc_packed_bdl::kWordBlock;
+
+    const std::size_t words = tc_packed_bdl::words_per_row(n);
+    const std::size_t row_blocks = n / tc_packed_bdl::kRowBlock;
+    const std::size_t word_blocks = words / tc_packed_bdl::kWordBlock;
+    const std::size_t bytes = n * words * sizeof(std::uint64_t);
+    auto* bdl_matrix = static_cast<std::uint64_t*>(
+        std::aligned_alloc(64, bytes));
+
+    tc_packed_bdl::convert_to_bdl(C, bdl_matrix, n);
+
+    for (std::size_t k = 0; k < n; ++k) {
+        const std::size_t k_word = k / tc_packed_bdl::kBitsPerWord;
+        const std::uint64_t k_mask =
+            std::uint64_t{1} << (k % tc_packed_bdl::kBitsPerWord);
+        const std::size_t k_row_block = k / tc_packed_bdl::kRowBlock;
+        const std::size_t k_row = k % tc_packed_bdl::kRowBlock;
+        const std::size_t k_word_block = k_word / tc_packed_bdl::kWordBlock;
+        const std::size_t k_word_offset = k_word % tc_packed_bdl::kWordBlock;
+
+        for (std::size_t br = 0; br < row_blocks; ++br) {
+            const std::uint64_t* active_block = tc_packed_bdl::block(
+                bdl_matrix, br, k_word_block, word_blocks);
+
+            bool active[tc_packed_bdl::kRowBlock] = {};
+            unsigned active_mask = 0;
+            for (std::size_t r = 0; r < tc_packed_bdl::kRowBlock; ++r) {
+                active[r] =
+                    (active_block[r * tc_packed_bdl::kWordBlock +
+                                  k_word_offset] &
+                     k_mask) != 0;
+                active_mask |= static_cast<unsigned>(active[r]) << r;
+            }
+            if (active_mask == 0) {
+                continue;
+            }
+
+            for (std::size_t bw = 0; bw < word_blocks; ++bw) {
+                const std::uint64_t* row_k_block = tc_packed_bdl::block(
+                    bdl_matrix, k_row_block, bw, word_blocks);
+                const auto* row_k =
+                    reinterpret_cast<const __m512i*>(
+                        row_k_block + k_row * vec_width);
+                const __m512i vk = _mm512_load_si512(row_k);
+                std::uint64_t* dest_block =
+                    tc_packed_bdl::block(bdl_matrix, br, bw, word_blocks);
+
+                for (std::size_t r = 0; r < tc_packed_bdl::kRowBlock; ++r) {
+                    if (!active[r]) {
+                        continue;
+                    }
+                    auto* row_i = reinterpret_cast<__m512i*>(
+                        dest_block + r * vec_width);
+                    const __m512i vi = _mm512_load_si512(row_i);
+                    _mm512_store_si512(row_i, _mm512_or_si512(vi, vk));
+                }
+            }
+        }
+    }
+
+    tc_packed_bdl::convert_from_bdl(bdl_matrix, C, n);
+    std::free(bdl_matrix);
+}
+
 #else
 void fw_tc_avx512_packed(std::uint64_t* C, const std::size_t n) {
     fw_tc_baseline_packed(C, n);
@@ -873,6 +940,10 @@ void fw_tc_avx512_packed_row_block8_basic(std::uint64_t* C,
 
 void fw_tc_avx512_packed_row_block8_early_stop(std::uint64_t* C,
                                                const std::size_t n) {
+    fw_tc_baseline_packed(C, n);
+}
+
+void fw_tc_avx512_packed_bdl_word(std::uint64_t* C, const std::size_t n) {
     fw_tc_baseline_packed(C, n);
 }
 

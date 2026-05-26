@@ -84,25 +84,42 @@ def save_plot(output_dir, filename):
 
 def plot_speedups(data, n, output_dir):
     densities = sorted(data[n])
-    x = range(len(densities))
-    width = 0.36
 
     fig, ax = plt.subplots(figsize=(12, 7))
     fig.patch.set_facecolor("#ffffff")
 
+    colors = ["#4c78a8", "#59a14f"]
     for pair_index, (label, baseline, early_stop) in enumerate(PAIRS):
         speedups = []
         for density in densities:
             rows = data[n][density]
             speedups.append(rows[baseline] / rows[early_stop])
 
-        offsets = [value + (pair_index - 0.5) * width for value in x]
-        ax.bar(offsets, speedups, width=width, label=label)
+        ax.plot(
+            densities,
+            speedups,
+            marker="o",
+            linewidth=2.5,
+            markersize=7,
+            color=colors[pair_index % len(colors)],
+            label=label,
+        )
+        for density, speedup in zip(densities, speedups):
+            ax.annotate(
+                f"{speedup:.1f}x",
+                (density, speedup),
+                textcoords="offset points",
+                xytext=(0, 8),
+                ha="center",
+                fontsize=10,
+                color=colors[pair_index % len(colors)],
+            )
 
-    ax.set_xticks(list(x))
+    ax.set_xticks(densities)
     ax.set_xticklabels([f"{density:.0%}" for density in densities], fontsize=13)
     configure_axis(ax, "Runtime speedup vs non-early-stop variant",
                    f"Packed TC Early Stop Speedup vs Density, n = {n}")
+    ax.margins(x=0.04, y=0.16)
     ax.legend(fontsize=12)
     save_plot(output_dir, f"tc_packed_early_stop_density_n{n}_speedup.png")
 
