@@ -57,6 +57,13 @@ void fw_bp_tiled_fwt_avx2_unrolled(double* C, const std::size_t n) { FWT_AVX2_un
 void fw_bp_tiled_fwd_avx2(double* C, const std::size_t n) { FWD_AVX2(C, C, C, n, n); }
 void fw_bp_tiled_fwd_avx2_unrolled(double* C, const std::size_t n) { FWD_AVX2_unrolled(C, C, C, n, n); }
 
+void fw_bp_tiled_fwi_avx2_skipstore(double* C, const std::size_t n) { FWI_AVX2_skipstore(C, C, C, n, n); }
+void fw_bp_tiled_fwi_avx2_unrolled_skipstore(double* C, const std::size_t n) { FWI_AVX2_unrolled_skipstore(C, C, C, n, n); }
+void fw_bp_tiled_fwt_avx2_skipstore(double* C, const std::size_t n) { FWT_AVX2_skipstore(C, C, C, n, n); }
+void fw_bp_tiled_fwt_avx2_unrolled_skipstore(double* C, const std::size_t n) { FWT_AVX2_unrolled_skipstore(C, C, C, n, n); }
+void fw_bp_tiled_fwd_avx2_skipstore(double* C, const std::size_t n) { FWD_AVX2_skipstore(C, C, C, n, n); }
+void fw_bp_tiled_fwd_avx2_unrolled_skipstore(double* C, const std::size_t n) { FWD_AVX2_unrolled_skipstore(C, C, C, n, n); }
+
 void fw_bp_morton_avx2(double* C, std::size_t n) {
     std::size_t bytes = n * n * sizeof(double);
     double* morton_matrix = static_cast<double*>(std::aligned_alloc(64, bytes));
@@ -68,12 +75,34 @@ void fw_bp_morton_avx2(double* C, std::size_t n) {
     std::free(morton_matrix);
 }
 
+void fw_bp_morton_avx2_skipstore(double* C, std::size_t n) {
+    std::size_t bytes = n * n * sizeof(double);
+    double* morton_matrix = static_cast<double*>(std::aligned_alloc(64, bytes));
+
+    convertToBlockMorton(C, morton_matrix, n, L1);
+    FWR_AVX2_skipstore(morton_matrix, morton_matrix, morton_matrix, n);
+    convertFromBlockMorton(morton_matrix, C, n, L1);
+
+    std::free(morton_matrix);
+}
+
 void fw_bp_tiled_bdl_avx2(double* C, const std::size_t n) {
     std::size_t bytes = n * n * sizeof(double);
     double* bdl_matrix = static_cast<double*>(std::aligned_alloc(64, bytes));
 
     convertToBDL(C, bdl_matrix, n, L2);
     FWD_BDL_AVX2(bdl_matrix, n);
+    convertFromBDL(bdl_matrix, C, n, L2);
+
+    std::free(bdl_matrix);
+}
+
+void fw_bp_tiled_bdl_avx2_skipstore(double* C, const std::size_t n) {
+    std::size_t bytes = n * n * sizeof(double);
+    double* bdl_matrix = static_cast<double*>(std::aligned_alloc(64, bytes));
+
+    convertToBDL(C, bdl_matrix, n, L2);
+    FWD_BDL_AVX2_skipstore(bdl_matrix, n);
     convertFromBDL(bdl_matrix, C, n, L2);
 
     std::free(bdl_matrix);
@@ -137,6 +166,15 @@ void fw_bp_tiled_fwd_unrolled_avx2(double* C, const std::size_t n) { fw_bp_tiled
 void fw_bp_morton_avx2(double* C, std::size_t n) { fw_bp_morton(C, n); }
 void fw_bp_tiled_bdl_avx2(double* C, const std::size_t n) { fw_bp_tiled_bdl(C, n); }
 
+void fw_bp_tiled_fwi_avx2_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
+void fw_bp_tiled_fwi_avx2_unrolled_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwi_unrolled(C, n); }
+void fw_bp_tiled_fwt_avx2_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwt(C, n); }
+void fw_bp_tiled_fwt_avx2_unrolled_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwt_unrolled(C, n); }
+void fw_bp_tiled_fwd_avx2_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n); }
+void fw_bp_tiled_fwd_avx2_unrolled_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwd_unrolled(C, n); }
+void fw_bp_morton_avx2_skipstore(double* C, std::size_t n) { fw_bp_morton(C, n); }
+void fw_bp_tiled_bdl_avx2_skipstore(double* C, const std::size_t n) { fw_bp_tiled_bdl(C, n); }
+
 #else
 void fw_bp_tiled_fwi_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
 void fw_bp_tiled_fwi_unrolled_avx2(double* C, const std::size_t n) { fw_bp_tiled_fwi_unrolled(C, n); }
@@ -147,6 +185,15 @@ void fw_bp_tiled_fwd_unrolled_avx2(double* C, const std::size_t n) { fw_bp_tiled
 
 void fw_bp_morton_avx2(double* C, std::size_t n) { fw_bp_morton(C, n); }
 void fw_bp_tiled_bdl_avx2(double* C, const std::size_t n) { fw_bp_tiled_bdl(C, n); }
+
+void fw_bp_tiled_fwi_avx2_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
+void fw_bp_tiled_fwi_avx2_unrolled_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwi_unrolled(C, n); }
+void fw_bp_tiled_fwt_avx2_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwt(C, n); }
+void fw_bp_tiled_fwt_avx2_unrolled_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwt_unrolled(C, n); }
+void fw_bp_tiled_fwd_avx2_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n); }
+void fw_bp_tiled_fwd_avx2_unrolled_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwd_unrolled(C, n); }
+void fw_bp_morton_avx2_skipstore(double* C, std::size_t n) { fw_bp_morton(C, n); }
+void fw_bp_tiled_bdl_avx2_skipstore(double* C, const std::size_t n) { fw_bp_tiled_bdl(C, n); }
 
 void fw_bp_tiled_fwi_neon(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
 void fw_bp_tiled_fwi_unrolled_neon(double* C, const std::size_t n) { fw_bp_tiled_fwi_unrolled(C, n); }
