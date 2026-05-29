@@ -14,20 +14,19 @@ void fw_bp_morton(double* C, std::size_t n);
 void fw_bp_tiled_bdl(double* C, std::size_t n);
 
 void fw_bp_tiled_fwi_avx2(double* C, std::size_t n);
-void fw_bp_tiled_fwi_unrolled_avx2(double* C, std::size_t n);
+void fw_bp_tiled_fwi_avx2_unrolled(double* C, std::size_t n);
 void fw_bp_tiled_fwt_avx2(double* C, std::size_t n);
-void fw_bp_tiled_fwt_unrolled_avx2(double* C, std::size_t n);
+void fw_bp_tiled_fwt_avx2_unrolled(double* C, std::size_t n);
 void fw_bp_tiled_fwd_avx2(double* C, std::size_t n);
-void fw_bp_tiled_fwd_unrolled_avx2(double* C, std::size_t n);
+void fw_bp_tiled_fwd_avx2_unrolled(double* C, std::size_t n);
 void fw_bp_morton_avx2(double* C, std::size_t n);
 void fw_bp_tiled_bdl_avx2(double* C, std::size_t n);
 
 void fw_bp_tiled_fwi_neon(double* C, std::size_t n);
-void fw_bp_tiled_fwi_unrolled_neon(double* C, std::size_t n);
+void fw_bp_tiled_fwi_neon_unrolled(double* C, std::size_t n);
 void fw_bp_tiled_fwt_neon(double* C, std::size_t n);
-void fw_bp_tiled_fwt_unrolled_neon(double* C, std::size_t n);
+void fw_bp_tiled_fwt_neon_unrolled(double* C, std::size_t n);
 void fw_bp_tiled_fwd_neon(double* C, std::size_t n);
-void fw_bp_tiled_fwd_unrolled_neon(double* C, std::size_t n);
+void fw_bp_tiled_fwd_neon_unrolled(double* C, std::size_t n);
 void fw_bp_morton_neon(double* C, std::size_t n);
 void fw_bp_tiled_bdl_neon(double* C, std::size_t n);
-

@@ -51,11 +51,11 @@ void fw_bp_tiled_bdl(double* C, const std::size_t n) {
 #include "common/fw_tiled_avx2.hpp"
 
 void fw_bp_tiled_fwi_avx2(double* C, const std::size_t n) { FWI_AVX2(C, C, C, n, n); }
-void fw_bp_tiled_fwi_unrolled_avx2(double* C, const std::size_t n) { FWI_AVX2_unrolled(C, C, C, n, n); }
+void fw_bp_tiled_fwi_avx2_unrolled(double* C, const std::size_t n) { FWI_AVX2_unrolled(C, C, C, n, n); }
 void fw_bp_tiled_fwt_avx2(double* C, const std::size_t n) { FWT_AVX2(C, C, C, n, n); }
-void fw_bp_tiled_fwt_unrolled_avx2(double* C, const std::size_t n) { FWT_AVX2_unrolled(C, C, C, n, n); }
+void fw_bp_tiled_fwt_avx2_unrolled(double* C, const std::size_t n) { FWT_AVX2_unrolled(C, C, C, n, n); }
 void fw_bp_tiled_fwd_avx2(double* C, const std::size_t n) { FWD_AVX2(C, C, C, n, n); }
-void fw_bp_tiled_fwd_unrolled_avx2(double* C, const std::size_t n) { FWD_AVX2_unrolled(C, C, C, n, n); }
+void fw_bp_tiled_fwd_avx2_unrolled(double* C, const std::size_t n) { FWD_AVX2_unrolled(C, C, C, n, n); }
 
 void fw_bp_morton_avx2(double* C, std::size_t n) {
     std::size_t bytes = n * n * sizeof(double);
@@ -81,11 +81,11 @@ void fw_bp_tiled_bdl_avx2(double* C, const std::size_t n) {
 
 // Fallback for NEON if compiled on x86
 void fw_bp_tiled_fwi_neon(double* C, const std::size_t n) { fw_bp_tiled_fwi(C, n); }
-void fw_bp_tiled_fwi_unrolled_neon(double* C, const std::size_t n) { fw_bp_tiled_fwi_unrolled(C, n); }
+void fw_bp_tiled_fwi_neon_unrolled(double* C, const std::size_t n) { fw_bp_tiled_fwi_unrolled(C, n); }
 void fw_bp_tiled_fwt_neon(double* C, const std::size_t n) { fw_bp_tiled_fwt(C, n); }
-void fw_bp_tiled_fwt_unrolled_neon(double* C, const std::size_t n) { fw_bp_tiled_fwt_unrolled(C, n); }
+void fw_bp_tiled_fwt_neon_unrolled(double* C, const std::size_t n) { fw_bp_tiled_fwt_unrolled(C, n); }
 void fw_bp_tiled_fwd_neon(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n); }
-void fw_bp_tiled_fwd_unrolled_neon(double* C, const std::size_t n) { fw_bp_tiled_fwd_unrolled(C, n); }
+void fw_bp_tiled_fwd_neon_unrolled(double* C, const std::size_t n) { fw_bp_tiled_fwd_unrolled(C, n); }
 
 void fw_bp_morton_neon(double* C, std::size_t n) { fw_bp_morton(C, n); }
 void fw_bp_tiled_bdl_neon(double* C, const std::size_t n) { fw_bp_tiled_bdl(C, n); }
