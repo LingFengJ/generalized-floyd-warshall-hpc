@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 
 void fw_sp_baseline(double* C, std::size_t n);
 
@@ -57,6 +58,8 @@ void fw_sp_tiled_fwd_neon(double* C, std::size_t n);
 void fw_sp_tiled_fwd_neon_unrolled(double* C, std::size_t n);
 void fw_sp_morton_neon(double* C, std::size_t n);
 void fw_sp_tiled_bdl_neon(double* C, std::size_t n);
+
+void fw_sp_external_comparison(std::int64_t* C, std::size_t n);
 
 // basic optimizations
 void fw_sp_blocked(double* C, const std::size_t n);

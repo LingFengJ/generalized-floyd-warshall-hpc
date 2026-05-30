@@ -37,6 +37,7 @@ endif ()
 
 set(CORE_SOURCES
         src/shortest_paths/sp_baseline.cpp
+        src/shortest_paths/sp_quick_floyd_warshall.cpp
         src/shortest_paths/sp_tiled.cpp
         src/shortest_paths/sp_blocked.cpp
         src/shortest_paths/sp_avx512.cpp
@@ -61,6 +62,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     if (CMAKE_SYSTEM_PROCESSOR MATCHES "(x86_64|AMD64|amd64)")
         set_source_files_properties(
                 src/shortest_paths/sp_tiled.cpp
+                src/shortest_paths/sp_quick_floyd_warshall.cpp
                 src/bottleneck_paths/bp_tiled.cpp
                 src/transitive_closures/tc_avx2.cpp
                 PROPERTIES COMPILE_OPTIONS "-mavx2"
@@ -68,6 +70,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         set_source_files_properties(
                 src/shortest_paths/sp_avx512.cpp
                 src/shortest_paths/sp_blocked_avx512.cpp
+                src/shortest_paths/sp_quick_floyd_warshall.cpp
                 src/transitive_closures/tc_avx512.cpp
                 src/transitive_closures/tc_avx512_opt.cpp
                 PROPERTIES COMPILE_OPTIONS "-mavx512f"
@@ -79,7 +82,11 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     endif()
 endif ()
 
-target_include_directories(fw_core PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/src)
+target_include_directories(fw_core PUBLIC
+        ${PROJECT_SOURCE_DIR}/include
+        ${PROJECT_SOURCE_DIR}/src
+        ${PROJECT_SOURCE_DIR}/external/quick_floyd_warshall
+)
 target_compile_options(fw_core PUBLIC
         -Wall
         -Wextra

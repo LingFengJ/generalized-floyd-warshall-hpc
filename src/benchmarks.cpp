@@ -3,6 +3,8 @@
 #include <timing/timing.h>
 
 #include <cstdint>
+#include <cmath>
+#include <cstring>
 #include <functional>
 #include <iostream>
 #include <regex>
@@ -119,8 +121,54 @@ void add_function(InputKind input_kind, TcPackedFunction fn, std::string name,
          }});
 }
 
+void add_quick_floyd_warshall_benchmark() {
+    benchmarks.push_back({"fw_sp_external_comparison", 1,
+        [](const std::size_t n) {
+            double* C = generate_matrix_sp(n, 1.0, 64, 1024.0);
+            const std::size_t bytes = n * n * sizeof(std::int64_t);
+            const std::size_t alignment = 64;
+            const std::size_t bytes_alloc =
+                ((bytes + alignment - 1) / alignment) * alignment;
+
+            auto* source = static_cast<std::int64_t*>(
+                std::aligned_alloc(alignment, bytes_alloc));
+            if (source == nullptr) {
+                destroy_matrix(C);
+                throw std::bad_alloc();
+            }
+
+            auto* matrix = static_cast<std::int64_t*>(
+                std::aligned_alloc(alignment, bytes_alloc));
+            if (matrix == nullptr) {
+                std::free(source);
+                destroy_matrix(C);
+                throw std::bad_alloc();
+            }
+
+            for (std::size_t idx = 0; idx < n * n; ++idx) {
+                source[idx] = static_cast<std::int64_t>(std::llround(C[idx]));
+            }
+
+            std::memcpy(matrix, source, bytes);
+
+            run_benchmark(
+                "fw_sp_quick_floyd_warshall", n,
+                [=] {
+                    // std::memcpy(matrix, source, bytes);
+                    fw_sp_external_comparison(matrix, n);
+                },
+                [=] {
+                    std::free(matrix);
+                    std::free(source);
+                    destroy_matrix(C);
+                }
+            );
+        }});
+}
+
 void register_functions() {
     add_function(InputKind::ShortestPath, &fw_sp_baseline, "fw_sp_baseline");
+    add_quick_floyd_warshall_benchmark();
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi, "fw_sp_tiled_fwi");
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_unrolled, "fw_sp_tiled_fwi_unrolled", 4);
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx2,
@@ -129,6 +177,7 @@ void register_functions() {
                  "fw_sp_tiled_fwi_avx2_skipstore");
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx2_unrolled,
                  "fw_sp_tiled_fwi_avx2_unrolled", 8);
+                 /*
     add_function(InputKind::ShortestPath,
                  &fw_sp_tiled_fwi_avx2_unrolled_skipstore,
                  "fw_sp_tiled_fwi_avx2_unrolled_skipstore", 8);
@@ -203,6 +252,7 @@ void register_functions() {
         add_function(InputKind::ShortestPath, &fw_sp_tiled_bdl_avx512, "fw_sp_tiled_bdl_avx512");
         add_function(InputKind::ShortestPath, &fw_sp_tiled_bdl_avx512_skipstore, "fw_sp_tiled_bdl_avx512_skipstore");
     }
+*/
 
     add_function(InputKind::TransitiveClosureUnpacked,
                  &fw_tc_baseline_unpacked, "fw_tc_baseline_unpacked");
