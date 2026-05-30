@@ -184,7 +184,7 @@ void fw_bp_tiled_fwi_avx512_skipstore(double* C, const std::size_t n) { fw_bp_ti
 void fw_bp_tiled_fwi_avx512_unrolled_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwi_unrolled(C, n); }
 void fw_bp_tiled_fwt_avx512_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwt(C, n); }
 void fw_bp_tiled_fwt_avx512_unrolled_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwt_unrolled(C, n); }
-void fw_bp_tiled_fwd_avx512_skipstore(double* C, const std::size_t n) { fw_sp_tiled_fwd(C, n); }
+void fw_bp_tiled_fwd_avx512_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwd(C, n); }
 void fw_bp_tiled_fwd_avx512_unrolled_skipstore(double* C, const std::size_t n) { fw_bp_tiled_fwd_unrolled(C, n); }
 void fw_bp_morton_avx512(double* C, std::size_t n) { fw_bp_morton(C, n); }
 void fw_bp_morton_avx512_skipstore(double* C, std::size_t n) { fw_bp_morton(C, n); }
