@@ -186,6 +186,20 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
   }
 #endif
 
+  long long overhead_cyc = 0;
+  for (i = 0; i < num_runs; ++i) {
+    retval = PAPI_start(EventSet);
+    if (retval != PAPI_OK) {
+      return fallback_to_tsc("start", retval);
+    }
+    retval = PAPI_stop(EventSet, values);
+    if (retval != PAPI_OK) {
+      return fallback_to_tsc("stop", retval);
+    }
+    overhead_cyc += values[0];
+  }
+  const double overhead_cyc_per_call = (double)overhead_cyc / num_runs;
+
   // Measurement phase
   std::vector<double> cycle_results;
   std::vector<long long> l1_results, l2_results, l3_results;
@@ -206,7 +220,8 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
       for (int k = 0; k < 4; ++k) acc[k] += values[k];
     }
 
-    cycle_results.push_back((double)acc[0] / num_runs);
+    const double cyc = (double)acc[0] / num_runs - overhead_cyc_per_call;
+    cycle_results.push_back(cyc < 0.0 ? 0.0 : cyc);
     l1_results.push_back(acc[1] / num_runs);
     l2_results.push_back(acc[2] / num_runs);
     l3_results.push_back(acc[3] / num_runs);
@@ -261,6 +276,13 @@ BenchmarkResults rdtsc(const std::function<void()>& fn,
   }
 #endif
 
+  myInt64 overhead = 0;
+  for (i = 0; i < num_runs; ++i) {
+    start = start_tsc();
+    overhead += stop_tsc(start);
+  }
+  const double overhead_per_call = (double)overhead / num_runs;
+
   // Measurement phase
   for (int rep = 0; rep < NUM_REPS; rep++) {
     cycles = 0;
@@ -270,7 +292,8 @@ BenchmarkResults rdtsc(const std::function<void()>& fn,
       fn();
       cycles += stop_tsc(start);
     }
-    results.push_back((double)cycles / num_runs);
+    const double avg = (double)cycles / num_runs - overhead_per_call;
+    results.push_back(avg < 0.0 ? 0.0 : avg);
   }
 
   std::sort(results.begin(), results.end());
@@ -302,6 +325,13 @@ BenchmarkResults rdvct(const std::function<void()>& fn,
   }
 #endif
 
+  TIMESTAMP overhead = 0;
+  for (i = 0; i < num_runs; ++i) {
+    start = start_vct();
+    overhead += stop_vct(start);
+  }
+  const double overhead_per_call = (double)overhead / num_runs;
+
   // Measurement phase
   for (int rep = 0; rep < NUM_REPS; rep++) {
     cycles = 0;
@@ -311,7 +341,8 @@ BenchmarkResults rdvct(const std::function<void()>& fn,
       fn();
       cycles += stop_vct(start);
     }
-    results.push_back((double)cycles / num_runs);
+    const double avg = (double)cycles / num_runs - overhead_per_call;
+    results.push_back(avg < 0.0 ? 0.0 : avg);
   }
 
   std::sort(results.begin(), results.end());
@@ -344,6 +375,14 @@ BenchmarkResults rdpmu(const std::function<void()>& fn,
   }
 #endif
 
+  double overhead = 0;
+  for (i = 0; i < num_runs; ++i) {
+    startperf = kperf_get_counters();
+    endperf = kperf_get_counters();
+    overhead += endperf.cycles - startperf.cycles;
+  }
+  const double overhead_per_call = overhead / num_runs;
+
   // Measurement phase
   for (int rep = 0; rep < NUM_REPS; rep++) {
     double cycles = 0;
@@ -355,7 +394,8 @@ BenchmarkResults rdpmu(const std::function<void()>& fn,
       cycles += endperf.cycles - startperf.cycles;
     }
 
-    results.push_back(cycles / num_runs);
+    const double avg = cycles / num_runs - overhead_per_call;
+    results.push_back(avg < 0.0 ? 0.0 : avg);
   }
 
   std::sort(results.begin(), results.end());

@@ -193,7 +193,6 @@ void register_functions() {
                  "fw_sp_tiled_fwi_avx2_skipstore");
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx2_unrolled,
                  "fw_sp_tiled_fwi_avx2_unrolled", 8);
-                 /*
     add_function(InputKind::ShortestPath,
                  &fw_sp_tiled_fwi_avx2_unrolled_skipstore,
                  "fw_sp_tiled_fwi_avx2_unrolled_skipstore", 8);
@@ -268,7 +267,6 @@ void register_functions() {
         add_function(InputKind::ShortestPath, &fw_sp_tiled_bdl_avx512, "fw_sp_tiled_bdl_avx512");
         add_function(InputKind::ShortestPath, &fw_sp_tiled_bdl_avx512_skipstore, "fw_sp_tiled_bdl_avx512_skipstore");
     }
-*/
 
     add_function(InputKind::TransitiveClosureUnpacked,
                  &fw_tc_baseline_unpacked, "fw_tc_baseline_unpacked");
