@@ -778,7 +778,7 @@ static inline void FWD_BDL_AVX512_skipstore(double* M_bdl, const std::size_t n) 
 
 def generate_avx512_fwi_unrolled_body(Ui, Uj):
     assert Uj % 8 == 0, "Uj must be a multiple of 8 for AVX-512 512-bit registers"
-    code = ""
+    code = "                __asm__ volatile(\"# LLVM-MCA-BEGIN FWI_inner_j_block\");\n\n"
     for i in range(Ui):
         for j in range(0, Uj, 8):
             code += f"                __m512d c{i}_{j} = _mm512_load_pd(&C[(i + {i}) * stride + j + {j}]);\n"
@@ -794,6 +794,7 @@ def generate_avx512_fwi_unrolled_body(Ui, Uj):
     for i in range(Ui):
         for j in range(0, Uj, 8):
             code += f"                _mm512_store_pd(&C[(i + {i}) * stride + j + {j}], c{i}_{j});\n"
+    code += "\n                __asm__ volatile(\"# LLVM-MCA-END\");\n"
     return code
 
 def generate_avx512_fwi_unrolled_skipstore_body(Ui, Uj):
@@ -823,7 +824,8 @@ def generate_avx512_fwiabc_unrolled_body(Ui, Uj):
     for i in range(Ui):
         for j in range(0, Uj, 8):
             code += f"            __m512d c{i}_{j} = _mm512_load_pd(&C[(i + {i}) * stride + j + {j}]);\n"
-    code += "\n            for (std::size_t k = 0; k < n; ++k) {\n"
+    code += "\n            __asm__ volatile(\"# LLVM-MCA-BEGIN FWIabc_inner_k_loop\");\n"
+    code += "            for (std::size_t k = 0; k < n; ++k) {\n"
     for i in range(Ui):
         code += f"                __m512d a{i} = _mm512_set1_pd(A[(i + {i}) * stride + k]);\n"
     code += "\n"
@@ -831,7 +833,8 @@ def generate_avx512_fwiabc_unrolled_body(Ui, Uj):
         code += f"                __m512d b{j} = _mm512_load_pd(&B[k * stride + j + {j}]);\n"
         for i in range(Ui):
             code += f"                c{i}_{j} = OUTER_V(c{i}_{j}, INNER_V(a{i}, b{j}));\n"
-    code += "            }\n\n"
+    code += "            }\n"
+    code += "            __asm__ volatile(\"# LLVM-MCA-END\");\n\n"
     for i in range(Ui):
         for j in range(0, Uj, 8):
             code += f"            _mm512_store_pd(&C[(i + {i}) * stride + j + {j}], c{i}_{j});\n"

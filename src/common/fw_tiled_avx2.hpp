@@ -98,6 +98,8 @@ static inline void FWI_AVX2_unrolled(double* A, double* B, double* C,
     for (std::size_t k = 0; k < n; k++) {
         for (std::size_t i = 0; i < n; i += 4) {
             for (std::size_t j = 0; j < n; j += 8) {
+                __asm__ volatile("# LLVM-MCA-BEGIN FWI_inner_j_block");
+
                 __m256d c00 = _mm256_load_pd(&C[(i + 0) * stride + j + 0]);
                 __m256d c01 = _mm256_load_pd(&C[(i + 0) * stride + j + 4]);
 
@@ -141,6 +143,8 @@ static inline void FWI_AVX2_unrolled(double* A, double* B, double* C,
 
                 _mm256_store_pd(&C[(i + 3) * stride + j + 0], c30);
                 _mm256_store_pd(&C[(i + 3) * stride + j + 4], c31);
+
+                __asm__ volatile("# LLVM-MCA-END");
             }
         }
     }
@@ -283,6 +287,8 @@ static inline void FWIabc_AVX2_unrolled(double* A, double* B, double* C,
             __m256d c30 = _mm256_load_pd(&C[(i + 3) * stride + j + 0]);
             __m256d c31 = _mm256_load_pd(&C[(i + 3) * stride + j + 4]);
 
+            __asm__ volatile("# LLVM-MCA-BEGIN FWIabc_inner_k_loop");
+
             for (std::size_t k = 0; k < n; ++k) {
                 __m256d a0 = _mm256_set1_pd(A[(i + 0) * stride + k]);
                 __m256d a1 = _mm256_set1_pd(A[(i + 1) * stride + k]);
@@ -304,6 +310,8 @@ static inline void FWIabc_AVX2_unrolled(double* A, double* B, double* C,
                 c30 = OUTER_V(c30, INNER_V(a3, b0));
                 c31 = OUTER_V(c31, INNER_V(a3, b1));
             }
+
+            __asm__ volatile("# LLVM-MCA-END");
 
             _mm256_store_pd(&C[(i + 0) * stride + j + 0], c00);
             _mm256_store_pd(&C[(i + 0) * stride + j + 4], c01);

@@ -755,7 +755,7 @@ static inline void FWD_BDL_AVX2_skipstore(double* M_bdl, const std::size_t n) {
 
 def generate_avx2_fwi_unrolled_body(Ui, Uj):
     assert Uj % 4 == 0, "Uj must be a multiple of 4 for AVX2 256-bit registers"
-    code = ""
+    code = "                __asm__ volatile(\"# LLVM-MCA-BEGIN FWI_inner_j_block\");\n\n"
     for i in range(Ui):
         for j in range(0, Uj, 4):
             code += f"                __m256d c{i}{j} = _mm256_load_pd(&C[(i + {i}) * stride + j + {j}]);\n"
@@ -771,6 +771,7 @@ def generate_avx2_fwi_unrolled_body(Ui, Uj):
     for i in range(Ui):
         for j in range(0, Uj, 4):
             code += f"                _mm256_store_pd(&C[(i + {i}) * stride + j + {j}], c{i}{j});\n"
+    code += "\n                __asm__ volatile(\"# LLVM-MCA-END\");\n"
     return code
 
 def generate_avx2_fwi_unrolled_skipstore_body(Ui, Uj):
@@ -800,7 +801,7 @@ def generate_avx2_fwiabc_unrolled_body(Ui, Uj):
     for i in range(Ui):
         for j in range(0, Uj, 4):
             code += f"            __m256d c{i}{j} = _mm256_load_pd(&C[(i + {i}) * stride + j + {j}]);\n"
-    code += "\n"
+    code += "\n            __asm__ volatile(\"# LLVM-MCA-BEGIN FWIabc_inner_k_loop\");\n"
     code += "            for (std::size_t k = 0; k < n; ++k) {\n"
     for i in range(Ui):
         code += f"                __m256d a{i} = _mm256_set1_pd(A[(i + {i}) * stride + k]);\n"
@@ -809,7 +810,8 @@ def generate_avx2_fwiabc_unrolled_body(Ui, Uj):
         code += f"                __m256d b{j} = _mm256_load_pd(&B[k * stride + j + {j}]);\n"
         for i in range(Ui):
             code += f"                c{i}{j} = OUTER_V(c{i}{j}, INNER_V(a{i}, b{j}));\n"
-    code += "            }\n\n"
+    code += "            }\n"
+    code += "            __asm__ volatile(\"# LLVM-MCA-END\");\n\n"
     for i in range(Ui):
         for j in range(0, Uj, 4):
             code += f"            _mm256_store_pd(&C[(i + {i}) * stride + j + {j}], c{i}{j});\n"
