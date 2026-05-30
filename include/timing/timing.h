@@ -85,7 +85,8 @@ struct BenchmarkResults {
 #ifdef __x86_64__
 
 #ifdef USE_PAPI
-BenchmarkResults rdtsc(const std::function<void()>& fn);
+BenchmarkResults rdtsc(const std::function<void()>& fn,
+                       const std::function<void()>& reset);
 
 inline void cleanup_papi_eventset(int& EventSet) {
   if (EventSet != PAPI_NULL) {
@@ -115,7 +116,8 @@ inline bool add_papi_event_with_fallbacks(
   return false;
 }
 
-BenchmarkResults rdpapi(const std::function<void()>& fn) {
+BenchmarkResults rdpapi(const std::function<void()>& fn,
+                        const std::function<void()>& reset) {
   int i, num_runs = NUM_RUNS;
   BenchmarkResults res;
   int EventSet = PAPI_NULL;
@@ -131,7 +133,7 @@ BenchmarkResults rdpapi(const std::function<void()>& fn) {
                 << ". Falling back to TSC timing." << std::endl;
     }
     cleanup_papi_eventset(EventSet);
-    return rdtsc(fn);
+    return rdtsc(fn, reset);
   };
 
   int retval = PAPI_create_eventset(&EventSet);
@@ -164,19 +166,22 @@ BenchmarkResults rdpapi(const std::function<void()>& fn) {
 
 #ifdef CALIBRATE
   while (num_runs < (1 << 14)) {
-    retval = PAPI_start(EventSet);
-    if (retval != PAPI_OK) {
-      return fallback_to_tsc("start", retval);
-    }
+    long long total_cycles = 0;
     for (i = 0; i < num_runs; ++i) {
+      if (reset) reset();
+      retval = PAPI_start(EventSet);
+      if (retval != PAPI_OK) {
+        return fallback_to_tsc("start", retval);
+      }
       fn();
-    }
-    retval = PAPI_stop(EventSet, values);
-    if (retval != PAPI_OK) {
-      return fallback_to_tsc("stop", retval);
+      retval = PAPI_stop(EventSet, values);
+      if (retval != PAPI_OK) {
+        return fallback_to_tsc("stop", retval);
+      }
+      total_cycles += values[0];
     }
 
-    if (values[0] >= CYCLES_REQUIRED) break;
+    if (total_cycles >= CYCLES_REQUIRED) break;
     num_runs *= 2;
   }
 #endif
@@ -186,22 +191,25 @@ BenchmarkResults rdpapi(const std::function<void()>& fn) {
   std::vector<long long> l1_results, l2_results, l3_results;
 
   for (int rep = 0; rep < NUM_REPS; rep++) {
-    retval = PAPI_start(EventSet);
-    if (retval != PAPI_OK) {
-      return fallback_to_tsc("start", retval);
-    }
+    long long acc[4] = {0, 0, 0, 0};
     for (i = 0; i < num_runs; ++i) {
+      if (reset) reset();
+      retval = PAPI_start(EventSet);
+      if (retval != PAPI_OK) {
+        return fallback_to_tsc("start", retval);
+      }
       fn();
-    }
-    retval = PAPI_stop(EventSet, values);
-    if (retval != PAPI_OK) {
-      return fallback_to_tsc("stop", retval);
+      retval = PAPI_stop(EventSet, values);
+      if (retval != PAPI_OK) {
+        return fallback_to_tsc("stop", retval);
+      }
+      for (int k = 0; k < 4; ++k) acc[k] += values[k];
     }
 
-    cycle_results.push_back((double)values[0] / num_runs);
-    l1_results.push_back(values[1] / num_runs);
-    l2_results.push_back(values[2] / num_runs);
-    l3_results.push_back(values[3] / num_runs);
+    cycle_results.push_back((double)acc[0] / num_runs);
+    l1_results.push_back(acc[1] / num_runs);
+    l2_results.push_back(acc[2] / num_runs);
+    l3_results.push_back(acc[3] / num_runs);
   }
 
   cleanup_papi_eventset(EventSet);
@@ -222,7 +230,8 @@ BenchmarkResults rdpapi(const std::function<void()>& fn) {
 #endif
 
 // Fallback to rdtsc (past implementation without PAPI)
-BenchmarkResults rdtsc(const std::function<void()>& fn) {
+BenchmarkResults rdtsc(const std::function<void()>& fn,
+                       const std::function<void()>& reset) {
   int i, num_runs;
   myInt64 cycles;
   myInt64 start;
@@ -238,11 +247,13 @@ BenchmarkResults rdtsc(const std::function<void()>& fn) {
    */
 #ifdef CALIBRATE
   while (num_runs < (1 << 14)) {
-    start = start_tsc();
+    cycles = 0;
     for (i = 0; i < num_runs; ++i) {
+      if (reset) reset();
+      start = start_tsc();
       fn();
+      cycles += stop_tsc(start);
     }
-    cycles = stop_tsc(start);
 
     if (cycles >= CYCLES_REQUIRED) break;
 
@@ -252,12 +263,14 @@ BenchmarkResults rdtsc(const std::function<void()>& fn) {
 
   // Measurement phase
   for (int rep = 0; rep < NUM_REPS; rep++) {
-    start = start_tsc();
+    cycles = 0;
     for (i = 0; i < num_runs; ++i) {
+      if (reset) reset();
+      start = start_tsc();
       fn();
+      cycles += stop_tsc(start);
     }
-    cycles = stop_tsc(start) / num_runs;
-    results.push_back(cycles);
+    results.push_back((double)cycles / num_runs);
   }
 
   std::sort(results.begin(), results.end());
@@ -267,7 +280,8 @@ BenchmarkResults rdtsc(const std::function<void()>& fn) {
 #endif
 
 #ifdef __aarch64__
-BenchmarkResults rdvct(const std::function<void()>& fn) {
+BenchmarkResults rdvct(const std::function<void()>& fn,
+                       const std::function<void()>& reset) {
   int i, num_runs = NUM_RUNS;
   TIMESTAMP cycles, start;
   std::vector<double> results;
@@ -275,11 +289,13 @@ BenchmarkResults rdvct(const std::function<void()>& fn) {
 
 #ifdef CALIBRATE
   while (num_runs < (1 << 14)) {
-    start = start_vct();
+    cycles = 0;
     for (i = 0; i < num_runs; ++i) {
+      if (reset) reset();
+      start = start_vct();
       fn();
+      cycles += stop_vct(start);
     }
-    cycles = stop_vct(start);
 
     if (cycles >= CYCLES_REQUIRED) break;
     num_runs *= 2;
@@ -288,12 +304,14 @@ BenchmarkResults rdvct(const std::function<void()>& fn) {
 
   // Measurement phase
   for (int rep = 0; rep < NUM_REPS; rep++) {
-    start = start_vct();
+    cycles = 0;
     for (i = 0; i < num_runs; ++i) {
+      if (reset) reset();
+      start = start_vct();
       fn();
+      cycles += stop_vct(start);
     }
-    cycles = stop_vct(start) / num_runs;
-    results.push_back((double)cycles);
+    results.push_back((double)cycles / num_runs);
   }
 
   std::sort(results.begin(), results.end());
@@ -302,7 +320,8 @@ BenchmarkResults rdvct(const std::function<void()>& fn) {
 }
 
 #ifdef PMU
-BenchmarkResults rdpmu(const std::function<void()>& fn) {
+BenchmarkResults rdpmu(const std::function<void()>& fn,
+                       const std::function<void()>& reset) {
   kperf_init();
   int i, num_runs = NUM_RUNS;
   struct performance_counters startperf, endperf;
@@ -311,13 +330,15 @@ BenchmarkResults rdpmu(const std::function<void()>& fn) {
 
 #ifdef CALIBRATE
   while (num_runs < (1 << 14)) {
-    startperf = kperf_get_counters();
+    double cycles = 0;
     for (i = 0; i < num_runs; ++i) {
+      if (reset) reset();
+      startperf = kperf_get_counters();
       fn();
+      endperf = kperf_get_counters();
+      cycles += endperf.cycles - startperf.cycles;
     }
-    endperf = kperf_get_counters();
 
-    double cycles = endperf.cycles - startperf.cycles;
     if (cycles >= CYCLES_REQUIRED) break;
     num_runs *= 2;
   }
@@ -325,14 +346,16 @@ BenchmarkResults rdpmu(const std::function<void()>& fn) {
 
   // Measurement phase
   for (int rep = 0; rep < NUM_REPS; rep++) {
-    startperf = kperf_get_counters();
+    double cycles = 0;
     for (i = 0; i < num_runs; ++i) {
+      if (reset) reset();
+      startperf = kperf_get_counters();
       fn();
+      endperf = kperf_get_counters();
+      cycles += endperf.cycles - startperf.cycles;
     }
-    endperf = kperf_get_counters();
 
-    double cycles = (endperf.cycles - startperf.cycles) / num_runs;
-    results.push_back(cycles);
+    results.push_back(cycles / num_runs);
   }
 
   std::sort(results.begin(), results.end());

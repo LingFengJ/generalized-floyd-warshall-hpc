@@ -3,6 +3,7 @@
 #include <timing/timing.h>
 
 #include <cstdint>
+#include <cstdlib>
 #include <cmath>
 #include <cstring>
 #include <functional>
@@ -29,6 +30,7 @@ struct AdHocBenchmark {
     std::size_t n;
     std::function<void()> fn;
     std::function<void()> cleanup_fn;
+    std::function<void()> reset_fn;
 };
 
 static std::vector<Benchmark> benchmarks;
@@ -88,8 +90,13 @@ void add_function(InputKind input_kind, DoubleMatrixFunction fn,
              double* C = (input_kind == InputKind::ShortestPath)
                              ? generate_matrix_sp(n)
                              : generate_matrix_bp(n);
+             const std::size_t bytes = n * n * sizeof(double);
+             auto* copy = static_cast<double*>(std::malloc(bytes));
+             std::memcpy(copy, C, bytes);
              run_benchmark(
-                 name, n, [=] { fn(C, n); }, [=] { destroy_matrix(C); });
+                 name, n, [=] { fn(C, n); },
+                 [=] { destroy_matrix(C); std::free(copy); },
+                 [=] { std::memcpy(C, copy, bytes); });
          }});
 }
 
@@ -102,8 +109,13 @@ void add_function(InputKind input_kind, TcUnpackedFunction fn,
              }
 
              std::uint8_t* C = generate_binary_matrix_unpacked(n);
+             const std::size_t bytes = n * n * sizeof(std::uint8_t);
+             auto* copy = static_cast<std::uint8_t*>(std::malloc(bytes));
+             std::memcpy(copy, C, bytes);
              run_benchmark(
-                 name, n, [=] { fn(C, n); }, [=] { destroy_matrix(C); });
+                 name, n, [=] { fn(C, n); },
+                 [=] { destroy_matrix(C); std::free(copy); },
+                 [=] { std::memcpy(C, copy, bytes); });
          }});
 }
 
@@ -116,8 +128,15 @@ void add_function(InputKind input_kind, TcPackedFunction fn, std::string name,
              }
 
              std::uint64_t* C = generate_binary_matrix_packed(n);
+             const std::size_t words_per_row = (n + 63) / 64;
+             const std::size_t bytes =
+                 words_per_row * n * sizeof(std::uint64_t);
+             auto* copy = static_cast<std::uint64_t*>(std::malloc(bytes));
+             std::memcpy(copy, C, bytes);
              run_benchmark(
-                 name, n, [=] { fn(C, n); }, [=] { destroy_matrix(C); });
+                 name, n, [=] { fn(C, n); },
+                 [=] { destroy_matrix(C); std::free(copy); },
+                 [=] { std::memcpy(C, copy, bytes); });
          }});
 }
 
@@ -153,16 +172,13 @@ void add_quick_floyd_warshall_benchmark() {
 
             run_benchmark(
                 "fw_sp_quick_floyd_warshall", n,
-                [=] {
-                    // std::memcpy(matrix, source, bytes);
-                    fw_sp_external_comparison(matrix, n);
-                },
+                [=] { fw_sp_external_comparison(matrix, n); },
                 [=] {
                     std::free(matrix);
                     std::free(source);
                     destroy_matrix(C);
-                }
-            );
+                },
+                [=] { std::memcpy(matrix, source, bytes); });
         }});
 }
 
@@ -451,13 +467,14 @@ void run_benchmarks_for_size(std::size_t n, const std::string& filter) {
 
 void run_benchmark(const std::string& name, const std::size_t n,
                    const std::function<void()>& fn,
-                   const std::function<void()>& cleanup_fn) {
+                   const std::function<void()>& cleanup_fn,
+                   const std::function<void()>& reset_fn) {
     BenchmarkResults res;
     std::string label = "[" + name + "]";
 
 #if defined(__x86_64__)
 #ifdef USE_PAPI
-    res = rdpapi(fn);
+    res = rdpapi(fn, reset_fn);
 
     if (res.used_papi) {
         std::cout << std::left << std::setw(34) << label
@@ -472,14 +489,14 @@ void run_benchmark(const std::string& name, const std::size_t n,
                   << ", x86_64 TSC  (median): " << std::setw(11) << res.cycles << " cycles\n";
     }
 #else
-    res = rdtsc(fn);
+    res = rdtsc(fn, reset_fn);
     std::cout << std::left << std::setw(34) << label
               << " n = " << std::right << std::setw(4) << n
               << ", x86_64 TSC  (median): " << std::setw(11) << res.cycles << " cycles\n";
 #endif
 
 #elif defined(__aarch64__) && defined(PMU)
-    res = rdpmu(fn);
+    res = rdpmu(fn, reset_fn);
     std::cout << std::left << std::setw(34) << label
               << " n = " << std::right << std::setw(4) << n
               << ", aarch64 PMU (median): " << std::setw(11) << static_cast<uint64_t>(res.cycles)
@@ -490,16 +507,17 @@ void run_benchmark(const std::string& name, const std::size_t n,
 }
 
 void run_benchmarks() {
-    for (const auto& [name, n, fn, cleanup_fn] : ad_hoc_benchmarks) {
-        run_benchmark(name, n, fn, cleanup_fn);
+    for (const auto& [name, n, fn, cleanup_fn, reset_fn] : ad_hoc_benchmarks) {
+        run_benchmark(name, n, fn, cleanup_fn, reset_fn);
     }
 }
 
 void register_benchmark(std::string name, std::size_t n,
                         std::function<void()> fn,
-                        std::function<void()> cleanup_fn) {
-    ad_hoc_benchmarks.push_back(
-        {std::move(name), n, std::move(fn), std::move(cleanup_fn)});
+                        std::function<void()> cleanup_fn,
+                        std::function<void()> reset_fn) {
+    ad_hoc_benchmarks.push_back({std::move(name), n, std::move(fn),
+                                 std::move(cleanup_fn), std::move(reset_fn)});
 }
 
 void clear_benchmarks() { ad_hoc_benchmarks.clear(); }
