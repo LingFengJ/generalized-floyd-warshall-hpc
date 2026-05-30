@@ -177,11 +177,31 @@ void register_functions() {
                  "fw_sp_tiled_bdl_avx2_skipstore");
     add_function(InputKind::ShortestPath, &fw_sp_tiled_bdl_neon, "fw_sp_tiled_bdl_neon");
 
-    // sp - basic optimizations
+    // sp - basic optimizations & AVX512
     add_function(InputKind::ShortestPath, &fw_sp_blocked, "fw_sp_blocked");
     if (cpu_supports_avx512()) {
         add_function(InputKind::ShortestPath, &fw_sp_avx512, "fw_sp_avx512");
         add_function(InputKind::ShortestPath, &fw_sp_blocked_avx512, "fw_sp_blocked_avx512");
+
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx512, "fw_sp_tiled_fwi_avx512");
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx512_skipstore, "fw_sp_tiled_fwi_avx512_skipstore");
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx512_unrolled, "fw_sp_tiled_fwi_avx512_unrolled", 16);
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi_avx512_unrolled_skipstore, "fw_sp_tiled_fwi_avx512_unrolled_skipstore", 16);
+
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwt_avx512, "fw_sp_tiled_fwt_avx512");
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwt_avx512_skipstore, "fw_sp_tiled_fwt_avx512_skipstore");
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwt_avx512_unrolled, "fw_sp_tiled_fwt_avx512_unrolled");
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwt_avx512_unrolled_skipstore, "fw_sp_tiled_fwt_avx512_unrolled_skipstore");
+
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd_avx512, "fw_sp_tiled_fwd_avx512");
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd_avx512_skipstore, "fw_sp_tiled_fwd_avx512_skipstore");
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd_avx512_unrolled, "fw_sp_tiled_fwd_avx512_unrolled");
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_fwd_avx512_unrolled_skipstore, "fw_sp_tiled_fwd_avx512_unrolled_skipstore");
+
+        add_function(InputKind::ShortestPath, &fw_sp_morton_avx512, "fw_sp_morton_avx512");
+        add_function(InputKind::ShortestPath, &fw_sp_morton_avx512_skipstore, "fw_sp_morton_avx512_skipstore");
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_bdl_avx512, "fw_sp_tiled_bdl_avx512");
+        add_function(InputKind::ShortestPath, &fw_sp_tiled_bdl_avx512_skipstore, "fw_sp_tiled_bdl_avx512_skipstore");
     }
 
     add_function(InputKind::TransitiveClosureUnpacked,
@@ -318,6 +338,29 @@ void register_functions() {
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_bdl_avx2_skipstore,
                  "fw_bp_tiled_bdl_avx2_skipstore");
     add_function(InputKind::BottleneckPath, &fw_bp_tiled_bdl_neon, "fw_bp_tiled_bdl_neon");
+
+    // bp - AVX512 Optimizations
+    if (cpu_supports_avx512()) {
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_avx512, "fw_bp_tiled_fwi_avx512");
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_avx512_skipstore, "fw_bp_tiled_fwi_avx512_skipstore");
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_avx512_unrolled, "fw_bp_tiled_fwi_avx512_unrolled", 16);
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwi_avx512_unrolled_skipstore, "fw_bp_tiled_fwi_avx512_unrolled_skipstore", 16);
+
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwt_avx512, "fw_bp_tiled_fwt_avx512");
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwt_avx512_skipstore, "fw_bp_tiled_fwt_avx512_skipstore");
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwt_avx512_unrolled, "fw_bp_tiled_fwt_avx512_unrolled");
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwt_avx512_unrolled_skipstore, "fw_bp_tiled_fwt_avx512_unrolled_skipstore");
+
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_avx512, "fw_bp_tiled_fwd_avx512");
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_avx512_skipstore, "fw_bp_tiled_fwd_avx512_skipstore");
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_avx512_unrolled, "fw_bp_tiled_fwd_avx512_unrolled");
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_fwd_avx512_unrolled_skipstore, "fw_bp_tiled_fwd_avx512_unrolled_skipstore");
+
+        add_function(InputKind::BottleneckPath, &fw_bp_morton_avx512, "fw_bp_morton_avx512");
+        add_function(InputKind::BottleneckPath, &fw_bp_morton_avx512_skipstore, "fw_bp_morton_avx512_skipstore");
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_bdl_avx512, "fw_bp_tiled_bdl_avx512");
+        add_function(InputKind::BottleneckPath, &fw_bp_tiled_bdl_avx512_skipstore, "fw_bp_tiled_bdl_avx512_skipstore");
+    }
 }
 
 void ensure_benchmarks_registered() {

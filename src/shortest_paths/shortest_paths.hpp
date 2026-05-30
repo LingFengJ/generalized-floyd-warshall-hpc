@@ -31,6 +31,24 @@ void fw_sp_tiled_fwd_avx2_unrolled_skipstore(double* C, std::size_t n);
 void fw_sp_morton_avx2_skipstore(double* C, std::size_t n);
 void fw_sp_tiled_bdl_avx2_skipstore(double* C, std::size_t n);
 
+void fw_sp_tiled_fwi_avx512(double* C, std::size_t n);
+void fw_sp_tiled_fwi_avx512_unrolled(double* C, std::size_t n);
+void fw_sp_tiled_fwt_avx512(double* C, std::size_t n);
+void fw_sp_tiled_fwt_avx512_unrolled(double* C, std::size_t n);
+void fw_sp_tiled_fwd_avx512(double* C, std::size_t n);
+void fw_sp_tiled_fwd_avx512_unrolled(double* C, std::size_t n);
+void fw_sp_morton_avx512(double* C, std::size_t n);
+void fw_sp_tiled_bdl_avx512(double* C, std::size_t n);
+
+void fw_sp_tiled_fwi_avx512_skipstore(double* C, std::size_t n);
+void fw_sp_tiled_fwi_avx512_unrolled_skipstore(double* C, std::size_t n);
+void fw_sp_tiled_fwt_avx512_skipstore(double* C, std::size_t n);
+void fw_sp_tiled_fwt_avx512_unrolled_skipstore(double* C, std::size_t n);
+void fw_sp_tiled_fwd_avx512_skipstore(double* C, std::size_t n);
+void fw_sp_tiled_fwd_avx512_unrolled_skipstore(double* C, std::size_t n);
+void fw_sp_morton_avx512_skipstore(double* C, std::size_t n);
+void fw_sp_tiled_bdl_avx512_skipstore(double* C, std::size_t n);
+
 void fw_sp_tiled_fwi_neon(double* C, std::size_t n);
 void fw_sp_tiled_fwi_neon_unrolled(double* C, std::size_t n);
 void fw_sp_tiled_fwt_neon(double* C, std::size_t n);
