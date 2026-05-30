@@ -69,6 +69,9 @@ static inline void FWI_NEON_unrolled(double* A, double* B, double* C,
     for (std::size_t k = 0; k < n; k++) {
         for (std::size_t i = 0; i < n; i += 2) {
             for (std::size_t j = 0; j < n; j += 16) {
+
+                __asm__ volatile("# LLVM-MCA-BEGIN FWI_inner_j_block");
+
                 float64x2_t c00 = vld1q_f64(&C[(i + 0) * stride + j + 0]);
                 float64x2_t c02 = vld1q_f64(&C[(i + 0) * stride + j + 2]);
                 float64x2_t c04 = vld1q_f64(&C[(i + 0) * stride + j + 4]);
@@ -131,6 +134,8 @@ static inline void FWI_NEON_unrolled(double* A, double* B, double* C,
                 vst1q_f64(&C[(i + 1) * stride + j + 12], c112);
                 vst1q_f64(&C[(i + 1) * stride + j + 14], c114);
 
+                __asm__ volatile("# LLVM-MCA-END");
+
             }
         }
     }
@@ -185,6 +190,8 @@ static inline void FWIabc_NEON_unrolled(double* A, double* B, double* C,
             float64x2_t c112 = vld1q_f64(&C[(i + 1) * stride + j + 12]);
             float64x2_t c114 = vld1q_f64(&C[(i + 1) * stride + j + 14]);
 
+            __asm__ volatile("# LLVM-MCA-BEGIN FWIabc_inner_k_loop");
+
             for (std::size_t k = 0; k < n; ++k) {
                 float64x2_t a0 = vdupq_n_f64(A[(i + 0) * stride + k]);
                 float64x2_t a1 = vdupq_n_f64(A[(i + 1) * stride + k]);
@@ -214,6 +221,8 @@ static inline void FWIabc_NEON_unrolled(double* A, double* B, double* C,
                 c014 = OUTER_V(c014, INNER_V(a0, b14));
                 c114 = OUTER_V(c114, INNER_V(a1, b14));
             }
+
+            __asm__ volatile("# LLVM-MCA-END");
 
             vst1q_f64(&C[(i + 0) * stride + j + 0], c00);
             vst1q_f64(&C[(i + 0) * stride + j + 2], c02);

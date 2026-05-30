@@ -12,7 +12,7 @@ RESULTS_DIR = os.path.join(SCRIPT_DIR, "results")
 BUILD_DIR = os.path.join(BASE_DIR, "build_autotune")
 TARGET_FILENAME = "fw_tiled_avx2.hpp"
 
-AVX_TEMPLATE = """#pragma once
+AVX2_TEMPLATE = """#pragma once
 
 #ifndef Ui
 #define Ui __UI__
@@ -63,13 +63,38 @@ static inline void FWI_AVX2(double* A, double* B, double* C,
                     __m256d A_i1_k_v = _mm256_set1_pd(A_i1_k);
                     for (std::size_t j1 = j; j1 < j + Uj; j1 += 4) {
                         __m256d B_k_j1_v = _mm256_load_pd(&B[k * stride + j1]);
-                        __m256d C_i1_j1_v =
-                            _mm256_load_pd(&C[i1 * stride + j1]);
+                        __m256d C_i1_j1_v = _mm256_load_pd(&C[i1 * stride + j1]);
 
                         __m256d res_0 = INNER_V(A_i1_k_v, B_k_j1_v);
                         __m256d res_1 = OUTER_V(C_i1_j1_v, res_0);
 
                         _mm256_store_pd(&C[i1 * stride + j1], res_1);
+                    }
+                }
+            }
+        }
+    }
+}
+
+static inline void FWI_AVX2_skipstore(double* A, double* B, double* C,
+                                      const std::size_t n,
+                                      const std::size_t stride) {
+    for (std::size_t k = 0; k < n; k++) {
+        for (std::size_t i = 0; i < n; i += Ui) {
+            for (std::size_t j = 0; j < n; j += Uj) {
+                for (std::size_t i1 = i; i1 < i + Ui; i1++) {
+                    const double A_i1_k = A[i1 * stride + k];
+                    __m256d A_i1_k_v = _mm256_set1_pd(A_i1_k);
+                    for (std::size_t j1 = j; j1 < j + Uj; j1 += 4) {
+                        __m256d B_k_j1_v = _mm256_load_pd(&B[k * stride + j1]);
+                        __m256d C_i1_j1_v = _mm256_load_pd(&C[i1 * stride + j1]);
+
+                        __m256d res_0 = INNER_V(A_i1_k_v, B_k_j1_v);
+                        __m256d res_1 = OUTER_V(C_i1_j1_v, res_0);
+
+                        if (_mm256_movemask_pd(_mm256_cmp_pd(res_1, C_i1_j1_v, _CMP_NEQ_UQ))) {
+                            _mm256_store_pd(&C[i1 * stride + j1], res_1);
+                        }
                     }
                 }
             }
@@ -88,6 +113,18 @@ __FWI_BODY__
     }
 }
 
+static inline void FWI_AVX2_unrolled_skipstore(double* A, double* B, double* C,
+                                               const std::size_t n,
+                                               const std::size_t stride) {
+    for (std::size_t k = 0; k < n; k++) {
+        for (std::size_t i = 0; i < n; i += __UI__) {
+            for (std::size_t j = 0; j < n; j += __UJ__) {
+__FWI_SKIP_BODY__
+            }
+        }
+    }
+}
+
 static inline void FWIabc_AVX2(double* A, double* B, double* C,
                                const std::size_t n,
                                const std::size_t stride) {
@@ -99,15 +136,41 @@ static inline void FWIabc_AVX2(double* A, double* B, double* C,
                         const double A_i1_k1 = A[i1 * stride + k1];
                         __m256d A_i1_k1_v = _mm256_set1_pd(A_i1_k1);
                         for (std::size_t j1 = j; j1 < j + Uj_abc; j1 += 4) {
-                            __m256d B_k1_j1_v =
-                                _mm256_load_pd(&B[k1 * stride + j1]);
-                            __m256d C_i1_j1_v =
-                                _mm256_load_pd(&C[i1 * stride + j1]);
+                            __m256d B_k1_j1_v = _mm256_load_pd(&B[k1 * stride + j1]);
+                            __m256d C_i1_j1_v = _mm256_load_pd(&C[i1 * stride + j1]);
 
                             __m256d res_0 = INNER_V(A_i1_k1_v, B_k1_j1_v);
                             __m256d res_1 = OUTER_V(C_i1_j1_v, res_0);
 
                             _mm256_store_pd(&C[i1 * stride + j1], res_1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+static inline void FWIabc_AVX2_skipstore(double* A, double* B, double* C,
+                                         const std::size_t n,
+                                         const std::size_t stride) {
+    for (std::size_t i = 0; i < n; i += Ui_abc) {
+        for (std::size_t j = 0; j < n; j += Uj_abc) {
+            for (std::size_t k = 0; k < n; k += Uk_abc) {
+                for (std::size_t k1 = k; k1 < k + Uk_abc; k1++) {
+                    for (std::size_t i1 = i; i1 < i + Ui_abc; i1++) {
+                        const double A_i1_k1 = A[i1 * stride + k1];
+                        __m256d A_i1_k1_v = _mm256_set1_pd(A_i1_k1);
+                        for (std::size_t j1 = j; j1 < j + Uj_abc; j1 += 4) {
+                            __m256d B_k1_j1_v = _mm256_load_pd(&B[k1 * stride + j1]);
+                            __m256d C_i1_j1_v = _mm256_load_pd(&C[i1 * stride + j1]);
+
+                            __m256d res_0 = INNER_V(A_i1_k1_v, B_k1_j1_v);
+                            __m256d res_1 = OUTER_V(C_i1_j1_v, res_0);
+
+                            if (_mm256_movemask_pd(_mm256_cmp_pd(res_1, C_i1_j1_v, _CMP_NEQ_UQ))) {
+                                _mm256_store_pd(&C[i1 * stride + j1], res_1);
+                            }
                         }
                     }
                 }
@@ -122,6 +185,17 @@ static inline void FWIabc_AVX2_unrolled(double* A, double* B, double* C,
     for (std::size_t i = 0; i < n; i += __UI__) {
         for (std::size_t j = 0; j < n; j += __UJ__) {
 __FWIABC_BODY__
+        }
+    }
+}
+
+static inline void FWIabc_AVX2_unrolled_skipstore(double* A, double* B,
+                                                  double* C,
+                                                  const std::size_t n,
+                                                  const std::size_t stride) {
+    for (std::size_t i = 0; i < n; i += __UI__) {
+        for (std::size_t j = 0; j < n; j += __UJ__) {
+__FWIABC_SKIP_BODY__
         }
     }
 }
@@ -160,8 +234,43 @@ static inline void FWT_AVX2(double* A, double* B, double* C,
     }
 }
 
+static inline void FWT_AVX2_skipstore(double* A, double* B, double* C,
+                                      const std::size_t n,
+                                      const std::size_t stride) {
+    const std::size_t M = n / L1;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L1 * stride + k * L1;
+        double* B_k_k = B + k * L1 * stride + k * L1;
+        double* C_k_k = C + k * L1 * stride + k * L1;
+
+        FWI_AVX2_skipstore(A_k_k, B_k_k, C_k_k, L1, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWI_AVX2_skipstore(A_k_k, B + k * L1 * stride + j * L1,
+                               C + k * L1 * stride + j * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWI_AVX2_skipstore(A + i * L1 * stride + k * L1, B_k_k,
+                               C + i * L1 * stride + k * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L1 * stride + k * L1;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWIabc_AVX2_skipstore(A_i_k, B + k * L1 * stride + j * L1,
+                                      C + i * L1 * stride + j * L1, L1, stride);
+            }
+        }
+    }
+}
+
 static inline void FWT_AVX2_unrolled(double* A, double* B, double* C,
-                            const std::size_t n, const std::size_t stride) {
+                                     const std::size_t n, const std::size_t stride) {
     const std::size_t M = n / L1;
     for (std::size_t k = 0; k < M; k++) {
         double* A_k_k = A + k * L1 * stride + k * L1;
@@ -173,13 +282,13 @@ static inline void FWT_AVX2_unrolled(double* A, double* B, double* C,
         for (std::size_t j = 0; j < M; j++) {
             if (j == k) continue;
             FWI_AVX2_unrolled(A_k_k, B + k * L1 * stride + j * L1,
-                     C + k * L1 * stride + j * L1, L1, stride);
+                              C + k * L1 * stride + j * L1, L1, stride);
         }
 
         for (std::size_t i = 0; i < M; i++) {
             if (i == k) continue;
             FWI_AVX2_unrolled(A + i * L1 * stride + k * L1, B_k_k,
-                     C + i * L1 * stride + k * L1, L1, stride);
+                              C + i * L1 * stride + k * L1, L1, stride);
         }
 
         for (std::size_t i = 0; i < M; i++) {
@@ -188,7 +297,45 @@ static inline void FWT_AVX2_unrolled(double* A, double* B, double* C,
             for (std::size_t j = 0; j < M; j++) {
                 if (j == k) continue;
                 FWIabc_AVX2_unrolled(A_i_k, B + k * L1 * stride + j * L1,
-                            C + i * L1 * stride + j * L1, L1, stride);
+                                     C + i * L1 * stride + j * L1, L1, stride);
+            }
+        }
+    }
+}
+
+static inline void FWT_AVX2_unrolled_skipstore(double* A, double* B, double* C,
+                                               const std::size_t n,
+                                               const std::size_t stride) {
+    const std::size_t M = n / L1;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L1 * stride + k * L1;
+        double* B_k_k = B + k * L1 * stride + k * L1;
+        double* C_k_k = C + k * L1 * stride + k * L1;
+
+        FWI_AVX2_unrolled_skipstore(A_k_k, B_k_k, C_k_k, L1, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWI_AVX2_unrolled_skipstore(A_k_k, B + k * L1 * stride + j * L1,
+                                        C + k * L1 * stride + j * L1, L1,
+                                        stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWI_AVX2_unrolled_skipstore(A + i * L1 * stride + k * L1, B_k_k,
+                                        C + i * L1 * stride + k * L1, L1,
+                                        stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L1 * stride + k * L1;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWIabc_AVX2_unrolled_skipstore(
+                    A_i_k, B + k * L1 * stride + j * L1,
+                    C + i * L1 * stride + j * L1, L1, stride);
             }
         }
     }
@@ -229,6 +376,41 @@ static inline void FWTabc_AVX2(double* A, double* B, double* C,
     }
 }
 
+static inline void FWTabc_AVX2_skipstore(double* A, double* B, double* C,
+                                         const std::size_t n,
+                                         const std::size_t stride) {
+    const std::size_t M = n / L1;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L1 * stride + k * L1;
+        double* B_k_k = B + k * L1 * stride + k * L1;
+        double* C_k_k = C + k * L1 * stride + k * L1;
+
+        FWIabc_AVX2_skipstore(A_k_k, B_k_k, C_k_k, L1, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWIabc_AVX2_skipstore(A_k_k, B + k * L1 * stride + j * L1,
+                                  C + k * L1 * stride + j * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWIabc_AVX2_skipstore(A + i * L1 * stride + k * L1, B_k_k,
+                                  C + i * L1 * stride + k * L1, L1, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L1 * stride + k * L1;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWIabc_AVX2_skipstore(A_i_k, B + k * L1 * stride + j * L1,
+                                      C + i * L1 * stride + j * L1, L1, stride);
+            }
+        }
+    }
+}
+
 static inline void FWTabc_AVX2_unrolled(double* A, double* B, double* C,
                                         const std::size_t n,
                                         const std::size_t stride) {
@@ -259,6 +441,45 @@ static inline void FWTabc_AVX2_unrolled(double* A, double* B, double* C,
                 if (j == k) continue;
                 FWIabc_AVX2_unrolled(A_i_k, B + k * L1 * stride + j * L1,
                                      C + i * L1 * stride + j * L1, L1, stride);
+            }
+        }
+    }
+}
+
+static inline void FWTabc_AVX2_unrolled_skipstore(double* A, double* B,
+                                                  double* C,
+                                                  const std::size_t n,
+                                                  const std::size_t stride) {
+    const std::size_t M = n / L1;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L1 * stride + k * L1;
+        double* B_k_k = B + k * L1 * stride + k * L1;
+        double* C_k_k = C + k * L1 * stride + k * L1;
+
+        FWIabc_AVX2_unrolled_skipstore(A_k_k, B_k_k, C_k_k, L1, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWIabc_AVX2_unrolled_skipstore(A_k_k, B + k * L1 * stride + j * L1,
+                                           C + k * L1 * stride + j * L1, L1,
+                                           stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWIabc_AVX2_unrolled_skipstore(A + i * L1 * stride + k * L1, B_k_k,
+                                           C + i * L1 * stride + k * L1, L1,
+                                           stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L1 * stride + k * L1;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWIabc_AVX2_unrolled_skipstore(
+                    A_i_k, B + k * L1 * stride + j * L1,
+                    C + i * L1 * stride + j * L1, L1, stride);
             }
         }
     }
@@ -298,8 +519,43 @@ static inline void FWD_AVX2(double* A, double* B, double* C,
     }
 }
 
+static inline void FWD_AVX2_skipstore(double* A, double* B, double* C,
+                                      const std::size_t n,
+                                      const std::size_t stride) {
+    const std::size_t M = n / L2;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L2 * stride + k * L2;
+        double* B_k_k = B + k * L2 * stride + k * L2;
+        double* C_k_k = C + k * L2 * stride + k * L2;
+
+        FWT_AVX2_skipstore(A_k_k, B_k_k, C_k_k, L2, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWT_AVX2_skipstore(A_k_k, B + k * L2 * stride + j * L2,
+                               C + k * L2 * stride + j * L2, L2, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWT_AVX2_skipstore(A + i * L2 * stride + k * L2, B_k_k,
+                               C + i * L2 * stride + k * L2, L2, stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L2 * stride + k * L2;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWTabc_AVX2_skipstore(A_i_k, B + k * L2 * stride + j * L2,
+                                      C + i * L2 * stride + j * L2, L2, stride);
+            }
+        }
+    }
+}
+
 static inline void FWD_AVX2_unrolled(double* A, double* B, double* C,
-                            const std::size_t n, const std::size_t stride) {
+                                     const std::size_t n, const std::size_t stride) {
     const std::size_t M = n / L2;
     for (std::size_t k = 0; k < M; k++) {
         double* A_k_k = A + k * L2 * stride + k * L2;
@@ -311,13 +567,13 @@ static inline void FWD_AVX2_unrolled(double* A, double* B, double* C,
         for (std::size_t j = 0; j < M; j++) {
             if (j == k) continue;
             FWT_AVX2_unrolled(A_k_k, B + k * L2 * stride + j * L2,
-                     C + k * L2 * stride + j * L2, L2, stride);
+                              C + k * L2 * stride + j * L2, L2, stride);
         }
 
         for (std::size_t i = 0; i < M; i++) {
             if (i == k) continue;
             FWT_AVX2_unrolled(A + i * L2 * stride + k * L2, B_k_k,
-                     C + i * L2 * stride + k * L2, L2, stride);
+                              C + i * L2 * stride + k * L2, L2, stride);
         }
 
         for (std::size_t i = 0; i < M; i++) {
@@ -326,7 +582,45 @@ static inline void FWD_AVX2_unrolled(double* A, double* B, double* C,
             for (std::size_t j = 0; j < M; j++) {
                 if (j == k) continue;
                 FWTabc_AVX2_unrolled(A_i_k, B + k * L2 * stride + j * L2,
-                            C + i * L2 * stride + j * L2, L2, stride);
+                                     C + i * L2 * stride + j * L2, L2, stride);
+            }
+        }
+    }
+}
+
+static inline void FWD_AVX2_unrolled_skipstore(double* A, double* B, double* C,
+                                               const std::size_t n,
+                                               const std::size_t stride) {
+    const std::size_t M = n / L2;
+    for (std::size_t k = 0; k < M; k++) {
+        double* A_k_k = A + k * L2 * stride + k * L2;
+        double* B_k_k = B + k * L2 * stride + k * L2;
+        double* C_k_k = C + k * L2 * stride + k * L2;
+
+        FWT_AVX2_unrolled_skipstore(A_k_k, B_k_k, C_k_k, L2, stride);
+
+        for (std::size_t j = 0; j < M; j++) {
+            if (j == k) continue;
+            FWT_AVX2_unrolled_skipstore(A_k_k, B + k * L2 * stride + j * L2,
+                                        C + k * L2 * stride + j * L2, L2,
+                                        stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            FWT_AVX2_unrolled_skipstore(A + i * L2 * stride + k * L2, B_k_k,
+                                        C + i * L2 * stride + k * L2, L2,
+                                        stride);
+        }
+
+        for (std::size_t i = 0; i < M; i++) {
+            if (i == k) continue;
+            double* A_i_k = A + i * L2 * stride + k * L2;
+            for (std::size_t j = 0; j < M; j++) {
+                if (j == k) continue;
+                FWTabc_AVX2_unrolled_skipstore(
+                    A_i_k, B + k * L2 * stride + j * L2,
+                    C + i * L2 * stride + j * L2, L2, stride);
             }
         }
     }
@@ -358,6 +652,35 @@ static inline void FWR_AVX2(double* A, double* B, double* C, std::size_t n) {
     FWR_AVX2(A22, B21, C21, half);
     FWR_AVX2(A12, B22, C12, half);
     FWR_AVX2(A12, B21, C11, half);
+}
+
+static inline void FWR_AVX2_skipstore(double* A, double* B, double* C,
+                                      std::size_t n) {
+    if (n <= L1) {
+        if (A == B && B == C) {
+            FWI_AVX2_unrolled_skipstore(A, B, C, n, n);
+        } else {
+            FWIabc_AVX2_unrolled_skipstore(A, B, C, n, n);
+        }
+        return;
+    }
+
+    std::size_t half = n / 2;
+    std::size_t q_size = half * half;
+
+    double* A11 = A; double* A12 = A + q_size; double* A21 = A + 2 * q_size; double* A22 = A + 3 * q_size;
+    double* B11 = B; double* B12 = B + q_size; double* B21 = B + 2 * q_size; double* B22 = B + 3 * q_size;
+    double* C11 = C; double* C12 = C + q_size; double* C21 = C + 2 * q_size; double* C22 = C + 3 * q_size;
+
+    FWR_AVX2_skipstore(A11, B11, C11, half);
+    FWR_AVX2_skipstore(A11, B12, C12, half);
+    FWR_AVX2_skipstore(A21, B11, C21, half);
+    FWR_AVX2_skipstore(A21, B12, C22, half);
+
+    FWR_AVX2_skipstore(A22, B22, C22, half);
+    FWR_AVX2_skipstore(A22, B21, C21, half);
+    FWR_AVX2_skipstore(A12, B22, C12, half);
+    FWR_AVX2_skipstore(A12, B21, C11, half);
 }
 
 static inline void FWD_BDL_AVX2(double* M_bdl, const std::size_t n) {
@@ -393,6 +716,41 @@ static inline void FWD_BDL_AVX2(double* M_bdl, const std::size_t n) {
         }
     }
 }
+
+static inline void FWD_BDL_AVX2_skipstore(double* M_bdl, const std::size_t n) {
+    const std::size_t B = L2;
+    const std::size_t blocks = n / B;
+    const std::size_t elements_per_block = B * B;
+
+    auto get_block = [&](std::size_t r, std::size_t c) {
+        return M_bdl + (r * blocks + c) * elements_per_block;
+    };
+
+    for (std::size_t k = 0; k < blocks; k++) {
+        double* M_k_k = get_block(k, k);
+        FWT_AVX2_unrolled_skipstore(M_k_k, M_k_k, M_k_k, B, B);
+
+        for (std::size_t j = 0; j < blocks; j++) {
+            if (j == k) continue;
+            FWT_AVX2_unrolled_skipstore(M_k_k, get_block(k, j), get_block(k, j), B, B);
+        }
+
+        for (std::size_t i = 0; i < blocks; i++) {
+            if (i == k) continue;
+            FWT_AVX2_unrolled_skipstore(get_block(i, k), M_k_k, get_block(i, k), B, B);
+        }
+
+        for (std::size_t i = 0; i < blocks; i++) {
+            if (i == k) continue;
+            double* M_i_k = get_block(i, k);
+            for (std::size_t j = 0; j < blocks; j++) {
+                if (j == k) continue;
+                FWTabc_AVX2_unrolled_skipstore(M_i_k, get_block(k, j),
+                                               get_block(i, j), B, B);
+            }
+        }
+    }
+}
 """
 
 def generate_avx2_fwi_unrolled_body(Ui, Uj):
@@ -413,6 +771,27 @@ def generate_avx2_fwi_unrolled_body(Ui, Uj):
     for i in range(Ui):
         for j in range(0, Uj, 4):
             code += f"                _mm256_store_pd(&C[(i + {i}) * stride + j + {j}], c{i}{j});\n"
+    return code
+
+def generate_avx2_fwi_unrolled_skipstore_body(Ui, Uj):
+    assert Uj % 4 == 0, "Uj must be a multiple of 4 for AVX2 256-bit registers"
+    code = ""
+    for i in range(Ui):
+        for j in range(0, Uj, 4):
+            code += f"                __m256d c{i}{j} = _mm256_load_pd(&C[(i + {i}) * stride + j + {j}]);\n"
+    code += "\n"
+    for i in range(Ui):
+        code += f"                __m256d a{i} = _mm256_set1_pd(A[(i + {i}) * stride + k]);\n"
+    code += "\n"
+    for j in range(0, Uj, 4):
+        code += f"                __m256d b{j} = _mm256_load_pd(&B[k * stride + j + {j}]);\n"
+        for i in range(Ui):
+            code += f"                __m256d n{i}{j} = OUTER_V(c{i}{j}, INNER_V(a{i}, b{j}));\n"
+    code += "\n"
+    for i in range(Ui):
+        for j in range(0, Uj, 4):
+            code += f"                if (_mm256_movemask_pd(_mm256_cmp_pd(n{i}{j}, c{i}{j}, _CMP_NEQ_UQ)))\n"
+            code += f"                    _mm256_store_pd(&C[(i + {i}) * stride + j + {j}], n{i}{j});\n"
     return code
 
 def generate_avx2_fwiabc_unrolled_body(Ui, Uj):
@@ -436,17 +815,43 @@ def generate_avx2_fwiabc_unrolled_body(Ui, Uj):
             code += f"            _mm256_store_pd(&C[(i + {i}) * stride + j + {j}], c{i}{j});\n"
     return code
 
+def generate_avx2_fwiabc_unrolled_skipstore_body(Ui, Uj):
+    assert Uj % 4 == 0, "Uj must be a multiple of 4 for AVX2 256-bit registers"
+    code = ""
+    for i in range(Ui):
+        for j in range(0, Uj, 4):
+            code += f"            __m256d c{i}{j} = _mm256_load_pd(&C[(i + {i}) * stride + j + {j}]);\n"
+            code += f"            const __m256d orig{i}{j} = c{i}{j};\n"
+    code += "\n            for (std::size_t k = 0; k < n; ++k) {\n"
+    for i in range(Ui):
+        code += f"                __m256d a{i} = _mm256_set1_pd(A[(i + {i}) * stride + k]);\n"
+    code += "\n"
+    for j in range(0, Uj, 4):
+        code += f"                __m256d b{j} = _mm256_load_pd(&B[k * stride + j + {j}]);\n"
+        for i in range(Ui):
+            code += f"                c{i}{j} = OUTER_V(c{i}{j}, INNER_V(a{i}, b{j}));\n"
+    code += "            }\n\n"
+    for i in range(Ui):
+        for j in range(0, Uj, 4):
+            code += f"            if (_mm256_movemask_pd(_mm256_cmp_pd(c{i}{j}, orig{i}{j}, _CMP_NEQ_UQ)))\n"
+            code += f"                _mm256_store_pd(&C[(i + {i}) * stride + j + {j}], c{i}{j});\n"
+    return code
+
 def write_avx2_header(Ui, Uj, L1, L2, dest_path):
     fwi_body = generate_avx2_fwi_unrolled_body(Ui, Uj)
+    fwi_skip_body = generate_avx2_fwi_unrolled_skipstore_body(Ui, Uj)
     fwiabc_body = generate_avx2_fwiabc_unrolled_body(Ui, Uj)
+    fwiabc_skip_body = generate_avx2_fwiabc_unrolled_skipstore_body(Ui, Uj)
 
-    content = AVX_TEMPLATE
+    content = AVX2_TEMPLATE
     content = content.replace("__UI__", str(Ui))
     content = content.replace("__UJ__", str(Uj))
     content = content.replace("__L1__", str(L1))
     content = content.replace("__L2__", str(L2))
     content = content.replace("__FWI_BODY__", fwi_body)
+    content = content.replace("__FWI_SKIP_BODY__", fwi_skip_body)
     content = content.replace("__FWIABC_BODY__", fwiabc_body)
+    content = content.replace("__FWIABC_SKIP_BODY__", fwiabc_skip_body)
 
     os.makedirs(os.path.dirname(dest_path), exist_ok=True)
     with open(dest_path, "w") as f:
@@ -457,7 +862,7 @@ def configure_cmake():
     cmd = [
         "cmake", "-S", BASE_DIR, "-B", BUILD_DIR,
         "-DCMAKE_BUILD_TYPE=Release",
-        f"-DCMAKE_CXX_FLAGS=-I{GEN_DIR}" # Forces the compiler to look in 'generated' first
+        f"-DCMAKE_CXX_FLAGS=-I{GEN_DIR} -march=native"
     ]
     subprocess.run(cmd, stdout=subprocess.DEVNULL, check=True)
 
