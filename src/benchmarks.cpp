@@ -166,12 +166,14 @@ void add_quick_floyd_warshall_benchmark() {
 
             for (std::size_t idx = 0; idx < n * n; ++idx) {
                 source[idx] = static_cast<std::int64_t>(std::llround(C[idx]));
+
+                if (!std::isfinite(C[idx]))
+                    std::abort();
             }
 
             std::memcpy(matrix, source, bytes);
-
             run_benchmark(
-                "fw_sp_quick_floyd_warshall", n,
+                "fw_sp_external_comparison", n,
                 [=] { fw_sp_external_comparison(matrix, n); },
                 [=] {
                     std::free(matrix);
