@@ -15,16 +15,33 @@ LINE_RE = re.compile(
 
 PAIRS = [
     (
-        "scalar row-block4",
+        "scalar row-block4 early stop",
         "fw_tc_baseline_packed_row_block4",
         "fw_tc_baseline_packed_row_block4_early_stop",
     ),
     (
-        "AVX512 row-block8",
+        "AVX512 row-block8 early stop",
         "fw_tc_avx512_packed_row_block8_basic",
         "fw_tc_avx512_packed_row_block8_early_stop",
     ),
 ]
+
+AUTOTUNED_REFERENCE_NAMES = [
+    "fw_tc_avx512_packed_row_block8_reference_early_stop",
+    "fw_tc_avx512_packed_row_block8_early_stop_previous",
+]
+
+AUTOTUNED_NAME = "fw_tc_avx512_packed_row_block16_tuned_early_stop"
+
+LABELS = {
+    "fw_tc_avx512_packed_row_block8_basic": "AVX512 row-block8",
+    "fw_tc_avx512_packed_row_block8_reference_early_stop":
+        "AVX512 early stop block8",
+    "fw_tc_avx512_packed_row_block8_early_stop_previous":
+        "AVX512 early stop block8",
+    "fw_tc_avx512_packed_row_block16_tuned_early_stop":
+        "AVX512 early stop block16 tuned",
+}
 
 
 def parse_results(path):
@@ -82,14 +99,37 @@ def save_plot(output_dir, filename):
     plt.close()
 
 
+def select_pairs(data, n):
+    available = set()
+    for rows in data[n].values():
+        available.update(rows)
+    for reference_name in AUTOTUNED_REFERENCE_NAMES:
+        if reference_name in available and AUTOTUNED_NAME in available:
+            return [
+                (
+                    "AVX512 early stop block8",
+                    "fw_tc_avx512_packed_row_block8_basic",
+                    reference_name,
+                ),
+                (
+                    "AVX512 early stop block16 tuned",
+                    "fw_tc_avx512_packed_row_block8_basic",
+                    AUTOTUNED_NAME,
+                ),
+            ]
+    return PAIRS
+
+
 def plot_speedups(data, n, output_dir):
     densities = sorted(data[n])
+    pairs = select_pairs(data, n)
 
     fig, ax = plt.subplots(figsize=(12, 7))
     fig.patch.set_facecolor("#ffffff")
 
     colors = ["#4c78a8", "#59a14f"]
-    for pair_index, (label, baseline, early_stop) in enumerate(PAIRS):
+    label_offsets = [(-8, -24), (8, 14)]
+    for pair_index, (label, baseline, early_stop) in enumerate(pairs):
         speedups = []
         for density in densities:
             rows = data[n][density]
@@ -109,10 +149,16 @@ def plot_speedups(data, n, output_dir):
                 f"{speedup:.1f}x",
                 (density, speedup),
                 textcoords="offset points",
-                xytext=(0, 8),
+                xytext=label_offsets[pair_index % len(label_offsets)],
                 ha="center",
                 fontsize=10,
                 color=colors[pair_index % len(colors)],
+                bbox={
+                    "boxstyle": "round,pad=0.12",
+                    "facecolor": "#ededed",
+                    "edgecolor": "none",
+                    "alpha": 0.82,
+                },
             )
 
     ax.set_xticks(densities)
@@ -126,14 +172,21 @@ def plot_speedups(data, n, output_dir):
 
 def plot_cycles(data, n, output_dir):
     densities = sorted(data[n])
+    pairs = select_pairs(data, n)
 
     fig, ax = plt.subplots(figsize=(13, 8))
     fig.patch.set_facecolor("#ffffff")
 
-    for _, baseline, early_stop in PAIRS:
+    funcs = []
+    for _, baseline, early_stop in pairs:
         for func in [baseline, early_stop]:
-            y_vals = [data[n][density][func] for density in densities]
-            ax.plot(densities, y_vals, marker="o", linewidth=2, label=func)
+            if func not in funcs:
+                funcs.append(func)
+
+    for func in funcs:
+        y_vals = [data[n][density][func] for density in densities]
+        ax.plot(densities, y_vals, marker="o", linewidth=2,
+                label=LABELS.get(func, func))
 
     configure_axis(ax, "Cycles",
                    f"Packed TC Early Stop Runtime vs Density, n = {n}")

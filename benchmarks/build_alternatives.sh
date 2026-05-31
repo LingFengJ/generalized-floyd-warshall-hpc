@@ -53,7 +53,7 @@ else
     exit 1
   fi
   echo "warning: igraph not found by pkg-config; building BGL-only comparison." >&2
-  echo "         Install libigraph-dev to include igraph SP/TC/BP series." >&2
+  echo "         Install libigraph-dev to include igraph SP/BP series." >&2
 fi
 
 g++ -std=c++17 -O3 -flto=auto -ffast-math -fno-tree-vectorize -march=native \
@@ -61,8 +61,10 @@ g++ -std=c++17 -O3 -flto=auto -ffast-math -fno-tree-vectorize -march=native \
   "${extra_cxxflags[@]}" \
   benchmarks/benchmark_alternatives.cpp \
   src/shortest_paths/sp_baseline.cpp \
+  src/shortest_paths/sp_tiled.cpp \
   src/transitive_closures/tc_baseline_unpacked.cpp \
   src/transitive_closures/tc_baseline_packed.cpp \
   src/bottleneck_paths/bp_baseline.cpp \
+  src/bottleneck_paths/bp_tiled.cpp \
   -o "${output}" \
   "${extra_ldflags[@]}"

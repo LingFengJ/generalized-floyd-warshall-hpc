@@ -173,6 +173,32 @@ The existing plotting scripts can consume the same `fw` output format. See
 `plots/README.md` for plot-specific workflows, including TC sparse-layout
 plots.
 
+## Optional BGL/igraph Comparisons
+
+The standalone comparison benchmark is isolated from the normal CMake build.
+It compares our baselines/current SP/BP AVX2 variants against BGL, and includes
+igraph SP/BP when `pkg-config` can find `igraph`.
+
+```bash
+bash benchmarks/build_alternatives.sh --require-igraph /tmp/fw_benchmark_alternatives
+taskset -c 0 /tmp/fw_benchmark_alternatives \
+  --sizes 64,128,256,512,1024 --reps 3 --group all --no-verify \
+  > benchmarks/results/alternative_benchmark_cycles.txt
+python3 benchmarks/plot_alternative_benchmarks.py \
+  -p benchmarks/results/alternative_benchmark_cycles.txt
+```
+
+The installed igraph C API provides SP Floyd-Warshall and BP widest-path
+Floyd-Warshall. It does not provide generic directed transitive closure, so TC
+uses BGL's graph `transitive_closure` as the efficient non-Floyd-Warshall
+alternative baseline.
+
+For BGL's graph `transitive_closure`, the benchmark prints a `work:` field with
+the graph-level model `3 * input_edges + closure_edges + n`. This is not the
+same unit as dense Floyd-Warshall integer operations; see `plots/README.md` for
+why that line uses graph work/cycle, while direct runtime comparison belongs in
+the cycles plot.
+
 ## TC Sparse Density Benchmark
 
 The normal `fw` benchmark uses the repository TC input generator, currently

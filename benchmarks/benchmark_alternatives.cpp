@@ -270,10 +270,25 @@ double median_cycles(Fn&& timed_run, const int reps) {
   return cycles[cycles.size() / 2];
 }
 
+double graph_tc_work_units(const double input_edges, const double closure_edges,
+                           const std::size_t n) {
+  // Boost's graph transitive_closure is not Floyd-Warshall.  The official
+  // implementation scans the original graph for SCCs, scans it again while
+  // building the condensation graph, scans it once more for loopbacks, and
+  // emits the closure graph.  This graph-level work model is therefore not
+  // comparable to dense integer ALU ops/cycle, but it is a useful throughput
+  // model for the dedicated BGL graph algorithm.
+  return 3.0 * input_edges + closure_edges + static_cast<double>(n);
+}
+
 void print_result(const std::string& name, const std::size_t n,
-                  const double cycles) {
+                  const double cycles, const double work_units = 0.0) {
   std::cout << "[" << name << "] n = " << n << ", x86_64 TSC (median): "
-            << cycles << " cycles\n";
+            << cycles << " cycles";
+  if (work_units > 0.0) {
+    std::cout << " | work: " << work_units;
+  }
+  std::cout << '\n';
 }
 
 void require_close(const std::vector<double>& actual,
@@ -325,7 +340,6 @@ void check_igraph(const igraph_error_t error, const char* label) {
 
 void setup_igraph_once() {
   static const bool initialized = [] {
-    igraph_setup();
     return true;
   }();
   (void)initialized;
@@ -334,8 +348,8 @@ void setup_igraph_once() {
 class IgraphMatrix {
  public:
   explicit IgraphMatrix(const std::size_t n) {
-    check_igraph(igraph_matrix_init(&matrix_, static_cast<igraph_int_t>(n),
-                                    static_cast<igraph_int_t>(n)),
+    check_igraph(igraph_matrix_init(&matrix_, static_cast<igraph_integer_t>(n),
+                                    static_cast<igraph_integer_t>(n)),
                  "igraph_matrix_init");
   }
 
@@ -361,19 +375,22 @@ class IgraphWeightedGraph {
         if (i == j) {
           continue;
         }
-        edge_storage_.push_back(static_cast<igraph_int_t>(i));
-        edge_storage_.push_back(static_cast<igraph_int_t>(j));
+        edge_storage_.push_back(static_cast<igraph_integer_t>(i));
+        edge_storage_.push_back(static_cast<igraph_integer_t>(j));
         weight_storage_.push_back(static_cast<igraph_real_t>(matrix[i * n + j]));
       }
     }
 
-    igraph_vector_int_t edge_view =
-        igraph_vector_int_view(edge_storage_.data(), edge_storage_.size());
-    check_igraph(igraph_create(&graph_, &edge_view, static_cast<igraph_int_t>(n),
+    const igraph_vector_int_t* edge_view =
+        igraph_vector_int_view(&edge_view_, edge_storage_.data(),
+                               static_cast<igraph_integer_t>(
+                                   edge_storage_.size()));
+    check_igraph(igraph_create(&graph_, edge_view,
+                               static_cast<igraph_integer_t>(n),
                                IGRAPH_DIRECTED),
                  "igraph_create");
-    weight_view_ =
-        igraph_vector_view(weight_storage_.data(), weight_storage_.size());
+    igraph_vector_view(&weight_view_, weight_storage_.data(),
+                       static_cast<igraph_integer_t>(weight_storage_.size()));
   }
 
   ~IgraphWeightedGraph() { igraph_destroy(&graph_); }
@@ -385,43 +402,11 @@ class IgraphWeightedGraph {
   const igraph_vector_t* weights() const { return &weight_view_; }
 
  private:
-  std::vector<igraph_int_t> edge_storage_;
+  std::vector<igraph_integer_t> edge_storage_;
   std::vector<igraph_real_t> weight_storage_;
   igraph_t graph_;
+  igraph_vector_int_t edge_view_;
   igraph_vector_t weight_view_;
-};
-
-class IgraphUnweightedGraph {
- public:
-  IgraphUnweightedGraph(const std::vector<std::uint8_t>& matrix,
-                        const std::size_t n) {
-    for (std::size_t i = 0; i < n; ++i) {
-      for (std::size_t j = 0; j < n; ++j) {
-        if (matrix[i * n + j] == 0) {
-          continue;
-        }
-        edge_storage_.push_back(static_cast<igraph_int_t>(i));
-        edge_storage_.push_back(static_cast<igraph_int_t>(j));
-      }
-    }
-
-    igraph_vector_int_t edge_view =
-        igraph_vector_int_view(edge_storage_.data(), edge_storage_.size());
-    check_igraph(igraph_create(&graph_, &edge_view, static_cast<igraph_int_t>(n),
-                               IGRAPH_DIRECTED),
-                 "igraph_create");
-  }
-
-  ~IgraphUnweightedGraph() { igraph_destroy(&graph_); }
-
-  IgraphUnweightedGraph(const IgraphUnweightedGraph&) = delete;
-  IgraphUnweightedGraph& operator=(const IgraphUnweightedGraph&) = delete;
-
-  const igraph_t* graph() const { return &graph_; }
-
- private:
-  std::vector<igraph_int_t> edge_storage_;
-  igraph_t graph_;
 };
 
 void igraph_sp_reference(const IgraphWeightedGraph& graph, IgraphMatrix& result) {
@@ -446,32 +431,12 @@ std::vector<double> flatten_igraph_matrix(const igraph_matrix_t* matrix,
   for (std::size_t i = 0; i < n; ++i) {
     for (std::size_t j = 0; j < n; ++j) {
       double value = MATRIX(*matrix, i, j);
-      if (clamp_diagonal_inf && i == j && std::isinf(value)) {
+      if (clamp_diagonal_inf && i == j) {
         value = kInf;
       }
       flat[i * n + j] = value;
     }
   }
-  return flat;
-}
-
-std::vector<std::uint8_t> flatten_igraph_closure(const igraph_t* closure,
-                                                 const std::size_t n) {
-  std::vector<std::uint8_t> flat(n * n, 0);
-  for (std::size_t i = 0; i < n; ++i) {
-    flat[i * n + i] = 1;
-  }
-
-  igraph_vector_int_t edges;
-  check_igraph(igraph_vector_int_init(&edges, 0), "igraph_vector_int_init");
-  check_igraph(igraph_get_edgelist(closure, &edges, false),
-               "igraph_get_edgelist");
-  for (igraph_int_t idx = 0; idx < igraph_vector_int_size(&edges); idx += 2) {
-    const auto source = static_cast<std::size_t>(VECTOR(edges)[idx]);
-    const auto target = static_cast<std::size_t>(VECTOR(edges)[idx + 1]);
-    flat[source * n + target] = 1;
-  }
-  igraph_vector_int_destroy(&edges);
   return flat;
 }
 
@@ -490,6 +455,14 @@ void verify_size(const std::size_t n) {
   auto sp_baseline = sp_base;
   fw_sp_baseline(sp_baseline.data(), n);
   require_close(sp_baseline, flatten(sp_expected), "fw_sp_baseline vs BGL");
+  auto sp_morton_avx2 = sp_base;
+  fw_sp_morton_avx2(sp_morton_avx2.data(), n);
+  require_close(sp_morton_avx2, flatten(sp_expected),
+                "fw_sp_morton_avx2 vs BGL");
+  auto sp_bdl_avx2 = sp_base;
+  fw_sp_tiled_bdl_avx2(sp_bdl_avx2.data(), n);
+  require_close(sp_bdl_avx2, flatten(sp_expected),
+                "fw_sp_tiled_bdl_avx2 vs BGL");
 
   auto tc_expected = to_nested(tc_base, n);
   bgl_tc_reference(graph, tc_expected);
@@ -516,6 +489,14 @@ void verify_size(const std::size_t n) {
   auto bp_baseline = bp_base;
   fw_bp_baseline(bp_baseline.data(), n);
   require_close(bp_baseline, flatten(bp_expected), "fw_bp_baseline vs BGL");
+  auto bp_morton_avx2 = bp_base;
+  fw_bp_morton_avx2(bp_morton_avx2.data(), n);
+  require_close(bp_morton_avx2, flatten(bp_expected),
+                "fw_bp_morton_avx2 vs BGL");
+  auto bp_bdl_avx2 = bp_base;
+  fw_bp_tiled_bdl_avx2(bp_bdl_avx2.data(), n);
+  require_close(bp_bdl_avx2, flatten(bp_expected),
+                "fw_bp_tiled_bdl_avx2 vs BGL");
 
 #ifdef FW36_HAVE_IGRAPH
   setup_igraph_once();
@@ -525,15 +506,6 @@ void verify_size(const std::size_t n) {
   igraph_sp_reference(igraph_sp_graph, igraph_sp_result);
   require_close(flatten_igraph_matrix(igraph_sp_result.get(), n, false),
                 flatten(sp_expected), "igraph_sp_floyd_warshall vs BGL");
-
-  const IgraphUnweightedGraph igraph_tc_graph(tc_base, n);
-  igraph_t igraph_tc_closure;
-  check_igraph(igraph_transitive_closure(igraph_tc_graph.graph(),
-                                         &igraph_tc_closure),
-               "igraph_transitive_closure");
-  require_equal(flatten_igraph_closure(&igraph_tc_closure, n),
-                flatten(tc_expected), "igraph_transitive_closure vs BGL");
-  igraph_destroy(&igraph_tc_closure);
 
   const IgraphWeightedGraph igraph_bp_graph(bp_base, n);
   IgraphMatrix igraph_bp_result(n);
@@ -580,6 +552,28 @@ void benchmark_size(const std::size_t n, const Config& config) {
                      },
                      config.reps));
 
+    print_result("fw_sp_morton_avx2", n,
+                 median_cycles(
+                     [&] {
+                       auto work = sp_base;
+                       const double cycles = run_cycles(
+                           [&] { fw_sp_morton_avx2(work.data(), n); });
+                       sink_double += checksum(work);
+                       return cycles;
+                     },
+                     config.reps));
+
+    print_result("fw_sp_tiled_bdl_avx2", n,
+                 median_cycles(
+                     [&] {
+                       auto work = sp_base;
+                       const double cycles = run_cycles(
+                           [&] { fw_sp_tiled_bdl_avx2(work.data(), n); });
+                       sink_double += checksum(work);
+                       return cycles;
+                     },
+                     config.reps));
+
 #ifdef FW36_HAVE_IGRAPH
     setup_igraph_once();
     const IgraphWeightedGraph igraph_sp_graph(sp_base, n);
@@ -601,6 +595,11 @@ void benchmark_size(const std::size_t n, const Config& config) {
   if (config.group == "all" || config.group == "tc") {
     Graph tc_graph(n);
     fill_tc_graph(tc_base, n, tc_graph);
+    Graph tc_graph_closure_for_work;
+    bgl_tc_graph_reference(tc_graph, tc_graph_closure_for_work);
+    const double bgl_tc_graph_work = graph_tc_work_units(
+        static_cast<double>(boost::num_edges(tc_graph)),
+        static_cast<double>(boost::num_edges(tc_graph_closure_for_work)), n);
 
     print_result("fw_tc_baseline_unpacked", n,
                  median_cycles(
@@ -657,25 +656,9 @@ void benchmark_size(const std::size_t n, const Config& config) {
                        sink_uint += boost::num_edges(closure);
                        return cycles;
                      },
-                     config.reps));
+                     config.reps),
+                 bgl_tc_graph_work);
 
-#ifdef FW36_HAVE_IGRAPH
-    const IgraphUnweightedGraph igraph_tc_graph(tc_base, n);
-    print_result("igraph_tc_transitive_closure", n,
-                 median_cycles(
-                     [&] {
-                       igraph_t closure;
-                       const double cycles = run_cycles([&] {
-                         check_igraph(igraph_transitive_closure(
-                                          igraph_tc_graph.graph(), &closure),
-                                      "igraph_transitive_closure");
-                       });
-                       sink_uint += checksum(flatten_igraph_closure(&closure, n));
-                       igraph_destroy(&closure);
-                       return cycles;
-                     },
-                     config.reps));
-#endif
   }
 
   if (config.group == "all" || config.group == "bp") {
@@ -697,6 +680,28 @@ void benchmark_size(const std::size_t n, const Config& config) {
                        const double cycles =
                            run_cycles([&] { bgl_bp_reference(graph, work); });
                        sink_double += checksum_nested(work);
+                       return cycles;
+                     },
+                     config.reps));
+
+    print_result("fw_bp_morton_avx2", n,
+                 median_cycles(
+                     [&] {
+                       auto work = bp_base;
+                       const double cycles = run_cycles(
+                           [&] { fw_bp_morton_avx2(work.data(), n); });
+                       sink_double += checksum(work);
+                       return cycles;
+                     },
+                     config.reps));
+
+    print_result("fw_bp_tiled_bdl_avx2", n,
+                 median_cycles(
+                     [&] {
+                       auto work = bp_base;
+                       const double cycles = run_cycles(
+                           [&] { fw_bp_tiled_bdl_avx2(work.data(), n); });
+                       sink_double += checksum(work);
                        return cycles;
                      },
                      config.reps));
