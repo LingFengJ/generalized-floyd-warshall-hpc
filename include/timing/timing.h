@@ -73,7 +73,8 @@ inline void init_papi() {
 struct BenchmarkResults {
   double cycles = 0.0;
   long long l1_dcm = 0;  // L1 Data Cache Misses
-  long long l2_dcm = 0;  // L2 Data Cache Misses
+  double ipc = 0.0;      // Instructions Per Cycle
+  //long long l2_dcm = 0;  // L2 Data Cache Misses
   long long l3_tcm = 0;  // L3 Total Cache Misses
   bool used_papi = false;
 };
@@ -141,6 +142,7 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
     return fallback_to_tsc("create_eventset", retval);
   }
 
+  /*
   const bool events_added =
       add_papi_event_with_fallbacks(
           EventSet, PAPI_TOT_CYC,
@@ -154,6 +156,27 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
       add_papi_event_with_fallbacks(
           EventSet, PAPI_L2_DCM, {"MEM_LOAD_RETIRED:L2_MISS"},
           "L2 data misses") &&
+      add_papi_event_with_fallbacks(
+          EventSet, PAPI_L3_TCM,
+          {"perf::LLC-LOAD-MISSES", "ix86arch::LLC_MISSES",
+           "perf::CACHE-MISSES", "MEM_LOAD_RETIRED:L3_MISS"},
+          "LLC misses", false);
+  */
+
+  const bool events_added =
+      add_papi_event_with_fallbacks(
+          EventSet, PAPI_TOT_CYC,
+          {"ix86arch::UNHALTED_CORE_CYCLES", "perf::CPU-CYCLES",
+           "perf::CYCLES"},
+          "cycles") &&
+      add_papi_event_with_fallbacks(
+          EventSet, PAPI_L1_DCM,
+          {"perf::L1-DCACHE-LOAD-MISSES", "MEM_LOAD_RETIRED:L1_MISS"},
+          "L1 data misses") &&
+      add_papi_event_with_fallbacks(
+          EventSet, PAPI_TOT_INS,
+          {"perf::INSTRUCTIONS", "instructions"},
+          "instructions") &&
       add_papi_event_with_fallbacks(
           EventSet, PAPI_L3_TCM,
           {"perf::LLC-LOAD-MISSES", "ix86arch::LLC_MISSES",
@@ -187,6 +210,7 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
 #endif
 
   long long overhead_cyc = 0;
+  long long overhead_ins = 0;
   for (i = 0; i < num_runs; ++i) {
     retval = PAPI_start(EventSet);
     if (retval != PAPI_OK) {
@@ -197,12 +221,16 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
       return fallback_to_tsc("stop", retval);
     }
     overhead_cyc += values[0];
+    overhead_ins += values[2];
   }
   const double overhead_cyc_per_call = (double)overhead_cyc / num_runs;
+  const double overhead_ins_per_call = (double)overhead_ins / num_runs;
 
   // Measurement phase
   std::vector<double> cycle_results;
-  std::vector<long long> l1_results, l2_results, l3_results;
+  //std::vector<long long> l1_results, l2_results, l3_results;
+  std::vector<long long> l1_results, l3_results;
+  std::vector<double> ipc_results;
 
   for (int rep = 0; rep < NUM_REPS; rep++) {
     long long acc[4] = {0, 0, 0, 0};
@@ -221,22 +249,30 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
     }
 
     const double cyc = (double)acc[0] / num_runs - overhead_cyc_per_call;
+    const double ins = (double)acc[2] / num_runs - overhead_ins_per_call;
+
     cycle_results.push_back(cyc < 0.0 ? 0.0 : cyc);
+
     l1_results.push_back(acc[1] / num_runs);
-    l2_results.push_back(acc[2] / num_runs);
+    //l2_results.push_back(acc[2] / num_runs);
     l3_results.push_back(acc[3] / num_runs);
+
+    double ipc = (cyc > 0.0 && ins > 0.0) ? (ins / cyc) : 0.0;
+    ipc_results.push_back(ipc);
   }
 
   cleanup_papi_eventset(EventSet);
 
   std::sort(cycle_results.begin(), cycle_results.end());
   std::sort(l1_results.begin(), l1_results.end());
-  std::sort(l2_results.begin(), l2_results.end());
+  //std::sort(l2_results.begin(), l2_results.end());
+  std::sort(ipc_results.begin(), ipc_results.end());
   std::sort(l3_results.begin(), l3_results.end());
 
   res.cycles = cycle_results[NUM_REPS / 2];
   res.l1_dcm = l1_results[NUM_REPS / 2];
-  res.l2_dcm = l2_results[NUM_REPS / 2];
+  //res.l2_dcm = l2_results[NUM_REPS / 2];
+  res.ipc = ipc_results[NUM_REPS / 2];
   res.l3_tcm = l3_results[NUM_REPS / 2];
   res.used_papi = true;
 

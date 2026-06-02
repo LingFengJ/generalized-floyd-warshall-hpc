@@ -484,11 +484,19 @@ void run_benchmark(const std::string& name, const std::size_t n,
     res = rdpapi(fn, reset_fn);
 
     if (res.used_papi) {
+        /*
         std::cout << std::left << std::setw(34) << label
                   << " n = " << std::right << std::setw(4) << n
                   << ", x86_64 PAPI (median): " << std::setw(11) << res.cycles << " cycles"
                   << " | L1_DCM: " << std::setw(10) << res.l1_dcm
                   << " | L2_DCM: " << std::setw(10) << res.l2_dcm
+                  << " | L3_TCM: " << std::setw(10) << res.l3_tcm << "\n";
+        */
+        std::cout << std::left << std::setw(34) << label
+                  << " n = " << std::right << std::setw(4) << n
+                  << ", x86_64 PAPI (median): " << std::setw(11) << res.cycles << " cycles"
+                  << " | L1_DCM: " << std::setw(10) << res.l1_dcm
+                  << " | IPC: " << std::setw(10) << std::fixed << std::setprecision(2) << res.ipc
                   << " | L3_TCM: " << std::setw(10) << res.l3_tcm << "\n";
     } else {
         std::cout << std::left << std::setw(34) << label
