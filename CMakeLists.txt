@@ -31,6 +31,8 @@ FetchContent_MakeAvailable(googletest)
 find_package(PkgConfig)
 pkg_check_modules(PAPI papi)
 
+find_package(Boost REQUIRED)
+
 if (PAPI_FOUND)
     add_compile_definitions(USE_PAPI)
 endif ()
@@ -110,7 +112,7 @@ if (PAPI_FOUND)
 endif ()
 
 add_executable(fw src/main.cpp src/benchmarks.cpp)
-target_link_libraries(fw PRIVATE fw_core)
+target_link_libraries(fw PRIVATE fw_core Boost::headers)
 
 add_executable(fw_profiling src/profiling_main.cpp)
 target_link_libraries(fw_profiling PRIVATE fw_core)
@@ -121,8 +123,6 @@ add_executable(fw_tc_sparse_density EXCLUDE_FROM_ALL
 target_link_libraries(fw_tc_sparse_density PRIVATE fw_core)
 
 enable_testing()
-
-find_package(Boost REQUIRED)
 
 add_executable(fw_tests
         tests/test_baselines.cpp

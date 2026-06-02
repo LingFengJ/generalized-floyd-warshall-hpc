@@ -2,18 +2,19 @@
 
 #include <timing/timing.h>
 
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
-#include <cmath>
 #include <cstring>
 #include <functional>
+#include <iomanip>
 #include <iostream>
 #include <regex>
 #include <string>
 #include <utility>
 #include <vector>
-#include <iomanip>
 
+#include "bgl_wrappers.h"
 #include "bottleneck_paths/bottleneck_paths.hpp"
 #include "shortest_paths/shortest_paths.hpp"
 #include "transitive_closures/transitive_closures.hpp"
@@ -184,7 +185,7 @@ void add_quick_floyd_warshall_benchmark() {
         }});
 }
 
-void register_functions() {
+void register_functions(bool include_bgl = false) {
     add_function(InputKind::ShortestPath, &fw_sp_baseline, "fw_sp_baseline");
     add_quick_floyd_warshall_benchmark();
     add_function(InputKind::ShortestPath, &fw_sp_tiled_fwi, "fw_sp_tiled_fwi");
@@ -427,19 +428,25 @@ void register_functions() {
         add_function(InputKind::BottleneckPath, &fw_bp_tiled_bdl_avx512, "fw_bp_tiled_bdl_avx512");
         add_function(InputKind::BottleneckPath, &fw_bp_tiled_bdl_avx512_skipstore, "fw_bp_tiled_bdl_avx512_skipstore");
     }
+
+    if (include_bgl) {
+        add_function(InputKind::ShortestPath, &fw_sp_bgl, "fw_sp_bgl");
+        add_function(InputKind::TransitiveClosureUnpacked, &fw_tc_bgl_unpacked, "fw_tc_bgl_unpacked");
+        add_function(InputKind::BottleneckPath, &fw_bp_bgl, "fw_bp_bgl");
+    }
 }
 
-void ensure_benchmarks_registered() {
+void ensure_benchmarks_registered(bool include_bgl = false) {
     if (benchmarks_registered) {
         return;
     }
 
-    register_functions();
+    register_functions(include_bgl);
     benchmarks_registered = true;
 }
 
-void run_benchmarks_for_size(std::size_t n, const std::string& filter) {
-    ensure_benchmarks_registered();
+void run_benchmarks_for_size(std::size_t n, const std::string& filter, bool include_bgl) {
+    ensure_benchmarks_registered(include_bgl);
 
     std::regex filter_regex;
     bool use_regex = false;

@@ -31,14 +31,17 @@ int main(int argc, char* argv[]) {
     std::string filter = "";
     app.add_option("-f,--filter", filter,
         "Filters benchmarks to execute, running only those containing the specified string");
+    bool include_bgl = false;
+    app.add_flag("--bgl", include_bgl,
+                 "Include Boost Graph Library (BGL) implementations in the benchmarks");
 
     CLI11_PARSE(app, argc, argv);
 
     if (*size_opt) {
-        run_benchmarks_for_size(size, filter);
+        run_benchmarks_for_size(size, filter, include_bgl);
     } else {
         for (std::size_t s = 64; s <= 20 * 64; s += 64) {
-            run_benchmarks_for_size(s, filter);
+            run_benchmarks_for_size(s, filter, include_bgl);
         }
     }
 }
