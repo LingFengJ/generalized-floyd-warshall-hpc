@@ -494,7 +494,7 @@ void run_benchmark(const std::string& name, const std::size_t n,
         */
         std::cout << std::left << std::setw(34) << label
                   << " n = " << std::right << std::setw(4) << n
-                  << ", x86_64 PAPI (median): " << std::setw(11) << res.cycles << " cycles"
+                  << ", x86_64 PAPI (median): " << std::setw(11) << static_cast<uint64_t>(res.cycles) << " cycles"
                   << " | L1_DCM: " << std::setw(10) << res.l1_dcm
                   << " | IPC: " << std::setw(10) << std::fixed << std::setprecision(2) << res.ipc
                   << " | L3_TCM: " << std::setw(10) << res.l3_tcm << "\n";
@@ -507,7 +507,7 @@ void run_benchmark(const std::string& name, const std::size_t n,
     res = rdtsc(fn, reset_fn);
     std::cout << std::left << std::setw(34) << label
               << " n = " << std::right << std::setw(4) << n
-              << ", x86_64 TSC  (median): " << std::setw(11) << res.cycles << " cycles\n";
+              << ", x86_64 TSC  (median): " << std::setw(11) << static_cast<uint64_t>(res.cycles) << " cycles\n";
 #endif
 
 #elif defined(__aarch64__) && defined(PMU)
