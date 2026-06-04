@@ -3130,3 +3130,17 @@
 [fw_bp_tiled_fwd_avx512_unrolled_skipstore] n = 2176, x86_64 PAPI (median): 4912311243.00 cycles | L1_DCM:  216051912 | IPC:       1.05 | L3_TCM:   38572895
 [fw_bp_tiled_bdl_avx512]           n = 2176, x86_64 PAPI (median): 2995005438.00 cycles | L1_DCM:  101850573 | IPC:       1.42 | L3_TCM:   11636763
 [fw_bp_tiled_bdl_avx512_skipstore] n = 2176, x86_64 PAPI (median): 4004734192.00 cycles | L1_DCM:  102732720 | IPC:       1.42 | L3_TCM:   16370815
+
+
+[fw_sp_morton_avx512_tuned]              n =   64, x86_64 PAPI (median):       74799 cycles | L1_DCM:       2497 | IPC:       1.92 | L3_TCM:          0
+[fw_sp_morton_avx512_skipstore_tuned]    n =   64, x86_64 PAPI (median):       77079 cycles | L1_DCM:       2500 | IPC:       2.05 | L3_TCM:          0
+[fw_sp_morton_avx512_tuned]              n =  128, x86_64 PAPI (median):      554559 cycles | L1_DCM:      22210 | IPC:       1.93 | L3_TCM:         16
+[fw_sp_morton_avx512_skipstore_tuned]    n =  128, x86_64 PAPI (median):      568810 cycles | L1_DCM:      22378 | IPC:       1.99 | L3_TCM:         18
+[fw_sp_morton_avx512_tuned]              n =  256, x86_64 PAPI (median):     4322407 cycles | L1_DCM:     179388 | IPC:       1.92 | L3_TCM:       6594
+[fw_sp_morton_avx512_skipstore_tuned]    n =  256, x86_64 PAPI (median):     6332450 cycles | L1_DCM:     182200 | IPC:       1.37 | L3_TCM:       6976
+[fw_sp_morton_avx512_tuned]              n =  512, x86_64 PAPI (median):    34340550 cycles | L1_DCM:    1468925 | IPC:       1.90 | L3_TCM:      51193
+[fw_sp_morton_avx512_skipstore_tuned]    n =  512, x86_64 PAPI (median):    52922230 cycles | L1_DCM:    1521528 | IPC:       1.29 | L3_TCM:     107190
+[fw_sp_morton_avx512_tuned]              n = 1024, x86_64 PAPI (median):   288398970 cycles | L1_DCM:   11802784 | IPC:       1.81 | L3_TCM:     703688
+[fw_sp_morton_avx512_skipstore_tuned]    n = 1024, x86_64 PAPI (median):   419352533 cycles | L1_DCM:   14057052 | IPC:       1.30 | L3_TCM:     692100
+[fw_sp_morton_avx512_tuned]              n = 2048, x86_64 PAPI (median):  2204699064 cycles | L1_DCM:   92744339 | IPC:       1.88 | L3_TCM:    3767564
+[fw_sp_morton_avx512_skipstore_tuned]    n = 2048, x86_64 PAPI (median):  3038834673 cycles | L1_DCM:   95254239 | IPC:       1.42 | L3_TCM:    4102947
