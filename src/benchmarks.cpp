@@ -14,6 +14,10 @@
 #include <utility>
 #include <vector>
 
+#if defined(__x86_64__)
+#include <immintrin.h>
+#endif
+
 #include "bgl_wrappers.h"
 #include "bottleneck_paths/bottleneck_paths.hpp"
 #include "shortest_paths/shortest_paths.hpp"
@@ -75,6 +79,21 @@ inline bool is_power_of_two(std::size_t x) {
     return (x > 0) && ((x & (x - 1)) == 0);
 }
 
+void flush_cache(const void* ptr, std::size_t size) {
+    const std::size_t CACHE_LINE_SIZE = 64;
+    const char* p = static_cast<const char*>(ptr);
+
+    for (std::size_t i = 0; i < size; i += CACHE_LINE_SIZE) {
+#if defined(__x86_64__)
+        _mm_clflush(p + i);
+#elif defined(__aarch64__)
+        __asm__ volatile("dc civac, %0" :: "r"(p + i) : "memory");
+#else
+        (void)p;
+#endif
+    }
+}
+
 bool should_run_for_size(const Benchmark& benchmark, const std::size_t n) {
     if (benchmark.name.find("morton") != std::string::npos)
         if (!is_power_of_two(n))
@@ -97,7 +116,10 @@ void add_function(InputKind input_kind, DoubleMatrixFunction fn,
              run_benchmark(
                  name, n, [=] { fn(C, n); },
                  [=] { destroy_matrix(C); std::free(copy); },
-                 [=] { std::memcpy(C, copy, bytes); });
+                 [=] {
+                     std::memcpy(C, copy, bytes);
+                     flush_cache(C, bytes);
+                 });
          }});
 }
 
@@ -116,7 +138,10 @@ void add_function(InputKind input_kind, TcUnpackedFunction fn,
              run_benchmark(
                  name, n, [=] { fn(C, n); },
                  [=] { destroy_matrix(C); std::free(copy); },
-                 [=] { std::memcpy(C, copy, bytes); });
+                 [=] {
+                     std::memcpy(C, copy, bytes);
+                     flush_cache(C, bytes);
+                 });
          }});
 }
 
@@ -137,7 +162,10 @@ void add_function(InputKind input_kind, TcPackedFunction fn, std::string name,
              run_benchmark(
                  name, n, [=] { fn(C, n); },
                  [=] { destroy_matrix(C); std::free(copy); },
-                 [=] { std::memcpy(C, copy, bytes); });
+                 [=] {
+                     std::memcpy(C, copy, bytes);
+                     flush_cache(C, bytes);
+                 });
          }});
 }
 
@@ -181,7 +209,10 @@ void add_quick_floyd_warshall_benchmark() {
                     std::free(source);
                     destroy_matrix(C);
                 },
-                [=] { std::memcpy(matrix, source, bytes); });
+                [=] {
+                    std::memcpy(matrix, source, bytes);
+                    flush_cache(matrix, bytes);
+                });
         }});
 }
 
