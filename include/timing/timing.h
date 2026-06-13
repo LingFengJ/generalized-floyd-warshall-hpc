@@ -123,6 +123,8 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
   BenchmarkResults res;
   int EventSet = PAPI_NULL;
   long long values[4] = {0, 0, 0, 0};
+  enum class PapiMetric { Cycles, L1Misses, Instructions, L3Misses };
+  std::vector<PapiMetric> metrics;
 
   auto fallback_to_tsc = [&](const char* operation, int retval) {
     if (retval == PAPI_OK) {
@@ -142,43 +144,33 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
     return fallback_to_tsc("create_eventset", retval);
   }
 
-  /*
-  const bool events_added =
-      add_papi_event_with_fallbacks(
-          EventSet, PAPI_TOT_CYC,
-          {"ix86arch::UNHALTED_CORE_CYCLES", "perf::CPU-CYCLES",
-           "perf::CYCLES"},
-          "cycles") &&
-      add_papi_event_with_fallbacks(
-          EventSet, PAPI_L1_DCM,
-          {"perf::L1-DCACHE-LOAD-MISSES", "MEM_LOAD_RETIRED:L1_MISS"},
-          "L1 data misses") &&
-      add_papi_event_with_fallbacks(
-          EventSet, PAPI_L2_DCM, {"MEM_LOAD_RETIRED:L2_MISS"},
-          "L2 data misses") &&
-      add_papi_event_with_fallbacks(
-          EventSet, PAPI_L3_TCM,
-          {"perf::LLC-LOAD-MISSES", "ix86arch::LLC_MISSES",
-           "perf::CACHE-MISSES", "MEM_LOAD_RETIRED:L3_MISS"},
-          "LLC misses", false);
-  */
+  auto add_metric = [&](PapiMetric metric, int preset_event,
+                        const std::vector<const char*>& fallbacks,
+                        const char* label, bool preset_first = true,
+                        bool required = true) {
+    if (add_papi_event_with_fallbacks(EventSet, preset_event, fallbacks, label,
+                                      preset_first)) {
+      metrics.push_back(metric);
+      return true;
+    }
+    return !required;
+  };
 
-  const bool events_added =
-      add_papi_event_with_fallbacks(
-          EventSet, PAPI_TOT_CYC,
+  bool events_added =
+      add_metric(
+          PapiMetric::Cycles,
+          PAPI_TOT_CYC,
           {"ix86arch::UNHALTED_CORE_CYCLES", "perf::CPU-CYCLES",
            "perf::CYCLES"},
           "cycles") &&
-      add_papi_event_with_fallbacks(
-          EventSet, PAPI_L1_DCM,
+      add_metric(
+          PapiMetric::L1Misses,
+          PAPI_L1_DCM,
           {"perf::L1-DCACHE-LOAD-MISSES", "MEM_LOAD_RETIRED:L1_MISS"},
           "L1 data misses") &&
-      add_papi_event_with_fallbacks(
-          EventSet, PAPI_TOT_INS,
-          {"perf::INSTRUCTIONS", "instructions"},
-          "instructions") &&
-      add_papi_event_with_fallbacks(
-          EventSet, PAPI_L3_TCM,
+      add_metric(
+          PapiMetric::L3Misses,
+          PAPI_L3_TCM,
           {"perf::LLC-LOAD-MISSES", "ix86arch::LLC_MISSES",
            "perf::CACHE-MISSES", "MEM_LOAD_RETIRED:L3_MISS"},
           "LLC misses", false);
@@ -186,6 +178,28 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
   if (!events_added) {
     return fallback_to_tsc("event setup", PAPI_OK);
   }
+
+  const bool has_instructions =
+      add_metric(
+          PapiMetric::Instructions,
+          PAPI_TOT_INS,
+          {"ix86arch::INSTRUCTION_RETIRED", "perf::INSTRUCTIONS",
+           "perf::PERF_COUNT_HW_INSTRUCTIONS"},
+          "instructions/IPC", true, false);
+
+  auto metric_index = [&](PapiMetric metric) {
+    for (std::size_t idx = 0; idx < metrics.size(); ++idx) {
+      if (metrics[idx] == metric) return static_cast<int>(idx);
+    }
+    return -1;
+  };
+
+  const int cycles_idx = metric_index(PapiMetric::Cycles);
+  const int l1_idx = metric_index(PapiMetric::L1Misses);
+  const int instructions_idx = has_instructions
+                                   ? metric_index(PapiMetric::Instructions)
+                                   : -1;
+  const int l3_idx = metric_index(PapiMetric::L3Misses);
 
 #ifdef CALIBRATE
   while (num_runs < (1 << 14)) {
@@ -201,7 +215,7 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
       if (retval != PAPI_OK) {
         return fallback_to_tsc("stop", retval);
       }
-      total_cycles += values[0];
+      total_cycles += values[cycles_idx];
     }
 
     if (total_cycles >= CYCLES_REQUIRED) break;
@@ -220,11 +234,12 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
     if (retval != PAPI_OK) {
       return fallback_to_tsc("stop", retval);
     }
-    overhead_cyc += values[0];
-    overhead_ins += values[2];
+    overhead_cyc += values[cycles_idx];
+    if (instructions_idx >= 0) overhead_ins += values[instructions_idx];
   }
   const double overhead_cyc_per_call = (double)overhead_cyc / num_runs;
-  const double overhead_ins_per_call = (double)overhead_ins / num_runs;
+  const double overhead_ins_per_call =
+      instructions_idx >= 0 ? (double)overhead_ins / num_runs : 0.0;
 
   // Measurement phase
   std::vector<double> cycle_results;
@@ -245,17 +260,21 @@ BenchmarkResults rdpapi(const std::function<void()>& fn,
       if (retval != PAPI_OK) {
         return fallback_to_tsc("stop", retval);
       }
-      for (int k = 0; k < 4; ++k) acc[k] += values[k];
+      for (std::size_t k = 0; k < metrics.size(); ++k) acc[k] += values[k];
     }
 
-    const double cyc = (double)acc[0] / num_runs - overhead_cyc_per_call;
-    const double ins = (double)acc[2] / num_runs - overhead_ins_per_call;
+    const double cyc =
+        (double)acc[cycles_idx] / num_runs - overhead_cyc_per_call;
+    const double ins =
+        instructions_idx >= 0
+            ? (double)acc[instructions_idx] / num_runs - overhead_ins_per_call
+            : 0.0;
 
     cycle_results.push_back(cyc < 0.0 ? 0.0 : cyc);
 
-    l1_results.push_back(acc[1] / num_runs);
+    l1_results.push_back(acc[l1_idx] / num_runs);
     //l2_results.push_back(acc[2] / num_runs);
-    l3_results.push_back(acc[3] / num_runs);
+    l3_results.push_back(acc[l3_idx] / num_runs);
 
     double ipc = (cyc > 0.0 && ins > 0.0) ? (ins / cyc) : 0.0;
     ipc_results.push_back(ipc);
