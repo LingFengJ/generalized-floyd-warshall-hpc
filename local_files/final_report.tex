@@ -111,7 +111,8 @@ For all variants, each iteration performs one $\otimes$ operation followed by on
 
 \section{Optimization Performed}\label{sec:yourmethod}
 
-TOOD: very brief overview of the section. Say something about how the baseline was implemented for all three variants. 
+This section first describes the dense scalar baselines and then explains the
+representation, locality, and SIMD optimizations used for the three variants.
 
 % For this course, explain all the optimizations you performed. This mean, you first very briefly explain the baseline implementation, then go through locality and other optimizations, and finally SSE (every project will be slightly different of course). Show or mention relevant analysis or assumptions. A few examples: 1) Profiling may lead you to optimize one part first; 2) bandwidth plus data transfer analysis may show that it is memory bound; 3) it may be too hard to implement the algorithm in full generality: make assumptions and state them (e.g., we assume $n$ is divisible by 4; or, we consider only one type of input image); 4) explain how certain data accesses have poor locality. Generally, any type of analysis adds value to your work.
 
@@ -159,8 +160,11 @@ and makes later vector and row-blocked kernels easier for the compiler to
 schedule. Row blocking applies the same loaded \(\texttt{row}_k\) word or vector
 to several active destination rows before moving to the next word. This improves
 register locality for \(\texttt{row}_k\) and reduces loop overhead in the middle
-\(i\)-loop. The best scalar packed variant uses a block of four destination
-rows and an expanded inner word loop.
+\(i\)-loop. A small autotuning sweep over row-block sizes selected a block of four
+destination rows for the large-size scalar and AVX512 row-blocked kernels;
+larger blocks increased register pressure without giving enough additional
+\(\texttt{row}_k\) reuse. The best scalar packed variant combines this
+row-blocking with an expanded inner word loop.
 
 \mypar{SIMD and store skipping} The packed row update is a contiguous integer
 OR and therefore maps naturally to SIMD instructions. The AVX2 kernel processes
@@ -171,7 +175,9 @@ limited by loading and storing row streams rather than by the throughput of the
 OR instruction alone. Therefore, we implemented a store-skip variant: after
 computing \(\texttt{merged}=\texttt{row}_i|\texttt{row}_k\), the vector is
 stored only if it differs from the old \(\texttt{row}_i\). This adds a vector
-comparison, but it can save many stores once the closure is already dense.
+comparison, but it can save many stores once the closure is already dense. The
+store-skip kernel is not row-blocked; it gives up some \(\texttt{row}_k\) reuse
+in exchange for avoiding unnecessary writes.
 
 \mypar{Early stopping} For the default dense random TC inputs, the transitive
 closure usually becomes the all-one matrix long before all \(n\) values of
@@ -215,7 +221,7 @@ For the optimized implementations of the \textit{Shortest Path (SP)} and \textit
 
 % Paragraph about FWI, FWD, and FWT here. Reference paper, dont go into detail, since info is in the paper. Then mention abc versions.
 
-\mypar{Tiled Implementations (FWI, FWT, FWD)} To improve the poor cache utilization of the naive cubic algorithm, we implemented a blocked approach based on standard tiled Floyd-Warhsall algorithms \cite{10.1145/1152154.1152189}. We conceptually divide the matrix into blocks of size $L1 \times L1$. The core routine, \texttt{FWI} \textit{(Floyd-Warshall Inner)}, updates a diagonal block in-place. To handle off-diagonal block updates, we implemented the \texttt{FWIabc} routine, which updates a target block $C$ reading from two distinct source blocks $A$ and $B$.
+\mypar{Tiled Implementations (FWI, FWT, FWD)} To improve the poor cache utilization of the naive cubic algorithm, we implemented a blocked approach based on standard tiled Floyd-Warshall algorithms \cite{10.1145/1152154.1152189}. We conceptually divide the matrix into blocks of size $L1 \times L1$. The core routine, \texttt{FWI} \textit{(Floyd-Warshall Inner)}, updates a diagonal block in-place. To handle off-diagonal block updates, we implemented the \texttt{FWIabc} routine, which updates a target block $C$ reading from two distinct source blocks $A$ and $B$.
 
 Building on this, \texttt{FWT} \textit{(Floyd-Warshall Tiled)} applies this blocking at the $L1$ cache level, while \texttt{FWD} \textit{(Floyd-Warshall Double-tiled)} adds a second level of blocking of size $L2$, reusing data residing in the L2 cache. \\
 
@@ -250,7 +256,7 @@ Building on this, \texttt{FWT} \textit{(Floyd-Warshall Tiled)} applies this bloc
         \draw[->, thick, red!50!black] (2.4,0.6) -- (3.6, 0.6);
     
     \end{tikzpicture}
-    \caption{Step-by-step block dependencies within a single execution step of $k$ of the tiled Floyd-Warhsall algorithm. The diagonal block $(k,k)$ is updated first via \texttt{FWI}, acting as a source to update the row and column panels. Finally, the outer block $(i,j)$ is computed via \texttt{FWIabc} using data from both panels.}
+    \caption{Step-by-step block dependencies within a single execution step of $k$ of the tiled Floyd-Warshall algorithm. The diagonal block $(k,k)$ is updated first via \texttt{FWI}, acting as a source to update the row and column panels. Finally, the outer block $(i,j)$ is computed via \texttt{FWIabc} using data from both panels.}
     \label{fig:tiling_dependencies}
 \end{figure}
 
@@ -260,7 +266,9 @@ Building on this, \texttt{FWT} \textit{(Floyd-Warshall Tiled)} applies this bloc
 
 We abstracted the semiring operations using dedicated macros (\texttt{INNER\_V} and \texttt{OUTER\_V}), mapping them directly to the corresponding hardware intrinsics (e.g. \texttt{\_mm256\_add\_pd} and \texttt{\_mm256\_min\_pd} for SP on AVX2).
 
-To enable register blocking and reduce memory traffic, we explicitly unrolled the inner loops along the $i$ and $j$ dimensions, keeping accumulators directly in the vector registers. \\
+To enable register blocking and reduce memory traffic, the innermost kernels
+operate on small fixed-size $i \times j$ tiles, keeping accumulators directly
+in vector registers before writing them back. \\
 
 % Paragraph about BDL. Reference paper, dont go into too much detail. 
 
@@ -364,7 +372,7 @@ For the SP and BP benchmarks, we generate square input matrices with uniformly
 distributed floating-point values in the interval \([0.0, 1024.0]\). For TC, we
 generate random directed graphs with edge probability \(1/2\) and set all
 diagonal entries to one. We measure performance for matrix dimensions up to
-\(n=\text{?}\) for SP and BP and up to \(n=4096\) for TC. Unless otherwise
+\(n=2176\) for SP and BP and up to \(n=4096\) for TC. Unless otherwise
 restricted by a particular optimization, matrix sizes are sampled in increments
 of 64. For implementations that require additional properties of the input
 dimensions, such as AVX512 TC or Z-Morton layouts, larger strides are used
@@ -377,7 +385,10 @@ the unpacked byte matrix, the operation count is \(2n^3\). For packed TC, we
 follow the project convention of counting one 64-bit word update as one group
 of 64 logical TC cells, i.e., the reported packed performance is
 \((2n^3/64)/\text{cycles}\). This avoids crediting a scalar 64-bit OR as 64
-separate hardware operations. The corresponding reference peaks are
+separate hardware operations. As a result, a packed implementation can report
+lower ops/cycle than the byte baseline while still being much faster in
+runtime, since the metric counts hardware word updates rather than logical
+bits. The corresponding reference peaks are
 4 integer operations/cycle for scalar packed code, 16 for packed AVX2, and
 32 for packed AVX512. For early stopping and for the dynamic sparse CSR/BCSR
 variants, the same dense full-problem model is no longer the executed work.
@@ -386,17 +397,27 @@ makes the runtime effect visible, but values above peak must not be interpreted
 as hardware utilization. For dynamic sparse variants, whose executed operation
 count depends on the evolving sparsity pattern, we omit the ops/cycle entry.
 
-\mypar{Impact of individual TC optimizations} Table~\ref{tab:tc3840} compares
-representative variants at \(n=3840\), the largest size in the final
-measurements for which the unpacked baseline was also measured. Bit packing is
-by far the largest single improvement: it reduces the runtime by \(52.2\times\)
-relative to the byte baseline. Scalar row blocking gives another \(1.6\times\)
-over the packed baseline, and the best non-early-stop packed variant measured
-at this size, packed AVX2 with an expanded word loop, reaches \(152.1\times\)
-speedup over the unpacked baseline. The sparse CSR/BCSR experiments confirm
-that dynamic sparse metadata is not useful for these dense random closures:
-packed CSR is slower than even the byte baseline, and packed BCSR remains
-slower than the packed row-major baseline.
+\mypar{Impact of individual TC optimizations} Table~\ref{tab:tc3584} compares
+representative variants at \(n=3584\), the largest size in the final
+measurements for which we have both the unpacked baseline and all AVX512
+variants. Bit packing is by far the largest single improvement: it reduces the
+runtime by \(60.3\times\) relative to the byte baseline. Scalar row blocking
+gives another \(1.4\times\) over the packed baseline. We include both unpacked
+and packed AVX2 variants: vectorizing the byte matrix helps, but bit packing
+is still the larger improvement, and the packed AVX2 tiled variant is slower
+than the simple packed AVX2 row stream. Among full-work packed kernels, AVX512
+store-skip is fastest on this Intel machine, reaching \(216.3\times\) speedup
+over the unpacked baseline and \(3.6\times\) over the packed baseline.
+Store-skip helps because, on these dense random inputs, many
+destination words are already full after the first part of the \(k\)-loop; the
+comparison avoids writing back words for which
+\(\texttt{row}_i|\texttt{row}_k=\texttt{row}_i\), reducing store-bandwidth
+pressure. We include the BDL-word variants to document the TC layout
+experiment. They add little for packed TC because row-major packed rows already
+provide contiguous word streams. The
+sparse CSR/BCSR experiments confirm that dynamic sparse metadata is not useful
+for these dense random closures: packed CSR is slower than even the byte
+baseline, and packed BCSR remains slower than the packed row-major baseline.
 
 Figure~\ref{fig:tc_runtime} shows the same progression as a runtime plot. We
 use runtime rather than performance as the primary view here because early
@@ -409,19 +430,22 @@ for explaining the shortcut but misleading as a utilization metric.
     \begin{tikzpicture}
         \begin{axis}[
             width=0.95\columnwidth,
-            height=5.3cm,
+            height=4.8cm,
             xlabel={Matrix Size ($n$)},
             ylabel={Runtime (cycles)},
             ymode=log,
             legend style={
-                at={(0.5, 1.03)},
-                anchor=south,
+                at={(0.03, 0.03)},
+                anchor=south west,
                 font=\tiny,
                 draw=none,
-                fill=none,
-                /tikz/every even column/.append style={column sep=0.15cm}
+                fill=white,
+                fill opacity=0.85,
+                text opacity=1,
+                inner sep=1pt,
+                row sep=0pt
             },
-            legend columns=2,
+            legend columns=1,
             grid=major,
             legend cell align={left},
             clip=false,
@@ -445,13 +469,13 @@ for explaining the shortcut but misleading as a utilization metric.
             (512,1353196) (1024,8385430) (2048,39272887)
             (3072,157573344) (3584,342384408) (4096,637416186)
         };
-        \addlegendentry{AVX512 store-skip}
+        \addlegendentry{AVX512 skip}
 
         \addplot[color=teal!80!black, mark=diamond*, thick] coordinates {
             (512,32176) (1024,141881) (2048,499943)
             (3072,1256927) (3584,2125105) (4096,2906532)
         };
-        \addlegendentry{AVX512 early-stop}
+        \addlegendentry{AVX512 early}
 
         \end{axis}
     \end{tikzpicture}
@@ -463,26 +487,30 @@ for explaining the shortcut but misleading as a utilization metric.
 
 \begin{table}[!t]
 \centering
-\caption{Representative TC results at \(n=3840\), measured on core 1 with PAPI
+\caption{Representative TC results at \(n=3584\), measured on core 1 with PAPI
 counters. Packed performance uses the \(2n^3/64\) work model. An \(n/a\) entry
 in the last column marks dynamic sparse variants whose executed work is not
 comparable to the dense model; early-stop performance is full-work-normalized.}
-\label{tab:tc3840}
+\label{tab:tc3584}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lrrrr}
 \hline
 Variant & Cycles & vs. unpacked & vs. packed & Model ops/cycle \\
 \hline
-unpacked baseline & \(9.109\cdot 10^{10}\) & \(1.00\times\) & \(n/a\) & 1.24 \\
-unpacked BCSR & \(2.386\cdot 10^{10}\) & \(3.82\times\) & \(n/a\) & \(n/a\) \\
-unpacked AVX2 & \(1.625\cdot 10^{10}\) & \(5.60\times\) & \(n/a\) & 6.97 \\
-packed baseline & \(1.745\cdot 10^{9}\) & \(52.21\times\) & \(1.00\times\) & 1.01 \\
-packed row-block4 & \(1.088\cdot 10^{9}\) & \(83.70\times\) & \(1.60\times\) & 1.63 \\
-packed AVX2 unrolled & \(5.990\cdot 10^{8}\) & \(152.05\times\) & \(2.91\times\) & 2.95 \\
-packed tiled & \(2.087\cdot 10^{9}\) & \(43.65\times\) & \(0.84\times\) & 0.85 \\
-packed BCSR & \(3.088\cdot 10^{9}\) & \(29.49\times\) & \(0.56\times\) & \(n/a\) \\
-packed CSR & \(1.419\cdot 10^{11}\) & \(0.64\times\) & \(0.01\times\) & \(n/a\) \\
-row-block4 + early stop & \(5.122\cdot 10^{6}\) & \(17784\times\) & \(340.6\times\) & 345.5 \\
+unpacked baseline & \(7.405\cdot 10^{10}\) & \(1.00\times\) & \(n/a\) & 1.24 \\
+unpacked AVX2 & \(7.403\cdot 10^{9}\) & \(10.00\times\) & \(n/a\) & 12.44 \\
+packed baseline & \(1.229\cdot 10^{9}\) & \(60.27\times\) & \(1.00\times\) & 1.17 \\
+packed BDL-word & \(1.158\cdot 10^{9}\) & \(63.96\times\) & \(1.06\times\) & 1.24 \\
+packed row-block4 & \(8.768\cdot 10^{8}\) & \(84.45\times\) & \(1.40\times\) & 1.64 \\
+packed AVX2 & \(4.392\cdot 10^{8}\) & \(168.60\times\) & \(2.80\times\) & 3.28 \\
+packed AVX2 tiled & \(4.824\cdot 10^{8}\) & \(153.50\times\) & \(2.55\times\) & 2.98 \\
+packed AVX512 & \(4.329\cdot 10^{8}\) & \(171.06\times\) & \(2.84\times\) & 3.32 \\
+packed AVX512 BDL-word & \(4.247\cdot 10^{8}\) & \(174.35\times\) & \(2.89\times\) & 3.39 \\
+packed AVX512 store-skip & \(3.424\cdot 10^{8}\) & \(216.28\times\) & \(3.59\times\) & 4.20 \\
+packed BCSR & \(2.348\cdot 10^{9}\) & \(31.54\times\) & \(0.52\times\) & \(n/a\) \\
+packed CSR & \(1.100\cdot 10^{11}\) & \(0.67\times\) & \(0.01\times\) & \(n/a\) \\
+scalar row-block4 + early stop & \(4.555\cdot 10^{6}\) & \(16258\times\) & \(269.7\times\) & 315.8 \\
+AVX512 row-block4 + early stop & \(2.125\cdot 10^{6}\) & \(34846\times\) & \(578.1\times\) & 677.0 \\
 \hline
 \end{tabular}}
 \end{table}
@@ -491,11 +519,15 @@ row-block4 + early stop & \(5.122\cdot 10^{6}\) & \(17784\times\) & \(340.6\time
 at \(n=4096\), where all AVX512 implementations are enabled. The plain AVX512
 kernel is only slightly faster than AVX2 because both kernels stream the same
 packed rows and quickly become limited by memory traffic and store bandwidth.
+The row-blocked kernels are included explicitly: scalar row blocking still
+helps, but the AVX512 row-blocked kernel is not the best no-early-stop variant
+in this PAPI run.
 The AVX512 store-skip kernel is the best non-early-stop variant in this
-measurement, improving the packed scalar baseline by \(3.41\times\). The
-BDL-word layout does not help at this size: the extra address computation and
-layout conversion do not compensate for the fact that row-major packed TC is
-already spatially local.
+measurement, improving the packed scalar baseline by \(3.41\times\). This
+kernel does not use row blocking; its advantage comes from avoiding stores once
+most destination words are already full. The BDL-word layout does not help at
+this size because the extra address computation and layout conversion do not
+compensate for the fact that row-major packed TC is already spatially local.
 
 \begin{table}[htbp]
 \centering
@@ -509,17 +541,19 @@ packed scalar baseline. Early-stop performance is full-work-normalized.}
 Variant & Cycles & vs. packed & Model ops/cycle \\
 \hline
 packed baseline & \(2.175\cdot 10^{9}\) & \(1.00\times\) & 0.99 \\
-packed AVX2 unrolled & \(7.730\cdot 10^{8}\) & \(2.81\times\) & 2.78 \\
+packed row-block4 & \(1.434\cdot 10^{9}\) & \(1.52\times\) & 1.50 \\
+packed AVX2 & \(7.731\cdot 10^{8}\) & \(2.81\times\) & 2.78 \\
 packed AVX512 & \(7.533\cdot 10^{8}\) & \(2.89\times\) & 2.85 \\
+packed AVX512 row-block4 & \(7.654\cdot 10^{8}\) & \(2.84\times\) & 2.81 \\
 packed AVX512 store-skip & \(6.374\cdot 10^{8}\) & \(3.41\times\) & 3.37 \\
 packed AVX512 BDL-word & \(7.575\cdot 10^{8}\) & \(2.87\times\) & 2.83 \\
-packed AVX512 + early stop & \(2.907\cdot 10^{6}\) & \(748.2\times\) & 738.8 \\
+packed AVX512 row-block4 + early stop & \(2.907\cdot 10^{6}\) & \(748.2\times\) & 738.8 \\
 \hline
 \end{tabular}}
 \end{table}
 
-\mypar{Interpreting early-stop performance} The early-stop line in
-Tables~\ref{tab:tc3840} and~\ref{tab:tc4096} is intentionally separated from
+\mypar{Interpreting early-stop performance} The early-stop lines in
+Tables~\ref{tab:tc3584} and~\ref{tab:tc4096} are intentionally separated from
 the full-work optimizations. If we divide the full dense TC work model by the
 measured early-stop runtime, the full-work-normalized performance exceeds the integer peak
 by orders of magnitude. This is not a violation of the machine model; it means
@@ -556,9 +590,9 @@ Most important for the grade: Be analytical! Explain as good as possible why you
 
 % Also put plot about L1 cache misses here from baseline, that shows a fwX version and the bdl and morton data layout. It shows that the spikes go away completely. This is a profiling result. Explain that this in turn smooths out the runtime and thus finally the performance curve, too. Mention that FWI falls down once L3 cache is full, does not happen for FWD or FWT. Mention that BDL is similar: Even though it only loses performance slightly, it still does, once L3 is full. Mention n where L3 is full. Mention that ZMorton does not lose performance when L3 was full (can we explain why?).
 
-\mypar{Cache Behavior and L3 Saturation} We begin our analysis by examining the memory hierarchy, as cache utilization is the primary bottleneck for the Floyd-Warshall algorithm. Figure ~\ref{fig:l1_misses_sp} illustrates the L1 data cache misses measured via \textit{PAPI}. The standard row-major \texttt{baseline} suffers from extreme cache trashing, leading to an exponential spike in misses. While the single-tiled \texttt{FWI} kernel reduces misses, its outer loops still traverse the matrix linearly. Once the working set exceeds the 16 MiB L3 cache capacity (which occurs around $n = 1448$), \texttt{FWI} seeps the L3 cache completely, resulting in a dramatic increase in cache misses.
+\mypar{Cache Behavior and L3 Saturation} We begin our analysis by examining the memory hierarchy, as cache utilization is the primary bottleneck for the Floyd-Warshall algorithm. Figure ~\ref{fig:l1_misses_sp} illustrates the L1 data cache misses measured via \textit{PAPI}. The standard row-major \texttt{baseline} suffers from extreme cache trashing, leading to an exponential spike in misses. While the single-tiled \texttt{FWI} kernel reduces misses, its outer loops still traverse the matrix linearly. Once the dense matrix exceeds the 8 MiB L3 cache capacity (which occurs around $n = 1024$ for double precision), \texttt{FWI} spills beyond the L3 cache, resulting in a dramatic increase in cache misses.
 
-By contrast, \texttt{FWD} introduces a second level of blocking ($L2$), specifically to retain data in the higher cache levels. When combined with the \textit{Block Data Layout (BDL)}, TLB misses are minimized, allowing \texttt{FWD} to sustain its peak performance significantly longer. Finally, the recursive \texttt{FWR} impelemntation with the Z-Morton layout proves to be cache-oblivious: by recursively dividing the problem, it respects all the cache boundaries (L1, L2, and L3) without requiring explicit tile size tuning (except for the base case), resulting in a perfectly stable performance curve regardless of the input size $n$.
+By contrast, \texttt{FWD} introduces a second level of blocking ($L2$), specifically to retain data in the higher cache levels. When combined with the \textit{Block Data Layout (BDL)}, TLB misses are minimized, allowing \texttt{FWD} to sustain its peak performance significantly longer. Finally, the recursive \texttt{FWR} implementation with the Z-Morton layout proves to be cache-oblivious: by recursively dividing the problem, it respects all the cache boundaries (L1, L2, and L3) without requiring explicit tile size tuning (except for the base case), resulting in a perfectly stable performance curve regardless of the input size $n$.
 
 \begin{figure}[htbp]
     \centering
@@ -608,9 +642,9 @@ By contrast, \texttt{FWD} introduces a second level of blocking ($L2$), specific
 \end{figure}
 
 \mypar{Performance Scaling}
-This optimized cache behavior directly translates into sustained computational throughput, effectively smoothing out the runtime curve. Figure~\ref{fig:performance_sp} shows the performance of our implementations in terms of floating point operations per cycle. As expected from the cache analysis, the \texttt{baseline} achieves around $\approx 1$ flops/cycle. The \texttt{FWI} kernel utilizes AVX512 registers to reach a peak of roughly $todo$ flops/cycle for smaller matrices, but it experiences a severe performance cliff where the L3 cache saturates.
+This optimized cache behavior directly translates into sustained computational throughput, effectively smoothing out the runtime curve. Figure~\ref{fig:performance_sp} shows the performance of our implementations in terms of floating point operations per cycle. As expected from the cache analysis, the \texttt{baseline} achieves around $\approx 1$ flops/cycle. The \texttt{FWI} kernel uses AVX2 vectors to reach a peak of roughly \(5.4\) flops/cycle for smaller matrices, but it experiences a severe performance cliff where the L3 cache saturates.
 
-Conversely, thanks to their flattened cache miss rates, both \texttt{FWD+BDL} and the recursive \texttt{FWR} Z-Morton layout successfully sustain a peak performance of nearly $3.9$ flops/cycle. Because these layouts continuously supply the vector units with data residing in the L1 and L2 caches, the execution allows the performance to scale without any degradation.
+Conversely, thanks to their flattened cache miss rates, both \texttt{FWD+BDL} and the recursive \texttt{FWR} Z-Morton layout successfully sustain a peak performance of nearly \(8\) flops/cycle. Because these layouts continuously supply the vector units with data residing in the L1 and L2 caches, the execution allows the performance to scale without any degradation.
 
 \begin{figure}[htbp]
     \centering
@@ -753,13 +787,19 @@ After the 7 pages there should be no appendix (will be ignored by us) but please
 
 % \mypar{Marilyn} Focused on non-SIMD optimization for the variant 2 of the algorithm. Cache optimization, basic block optimizations, small generator for the innermost kernel (Section 3.2). Roofline plot. Worked with Francois on the SIMD optimization of variant 1, in particular implemented the bit-masking trick discussed.
 
-\mypar{Lingfeng} ...
+\mypar{Lingfeng} Focused on TC optimizations. Implemented the packed Boolean
+matrix representation and packed scalar baseline; worked on AVX2/AVX512 row
+updates, store skipping, and early stopping. Investigated sparse CSR/BCSR, tiling kernels, and packed BDL layouts for TC.
+
 
 \mypar{Davide} ...
 
 \mypar{Manuel} ...
 
-\mypar{Sonja} Blocking for SP. Something else for SP. Blocking, unrolling for TC. Tried prefetching for all variants. Profiling with lidwid, PAPI, AMDuProf, llvm-mca, and perf. Developed plotting infrastructure. Doing all measurements. Blah blah blah
+\mypar{Sonja} Blocking for SP. Something else for SP. Blocking and kernel
+restructuring for TC. Tried prefetching for all variants. Profiling with
+lidwid, PAPI, AMDuProf, llvm-mca, and perf. Developed plotting infrastructure.
+Doing all measurements. Blah blah blah
 
 \section{Code (Mandatory)}
 This section does not count towards the 7 pages limit.
