@@ -58,7 +58,7 @@
 
 
 \begin{abstract}
-The Floyd–Warshall algorithm is a fundamental dynamic programming algorithm for solving a variety of graph problems. In this paper, we optimize three important variants of the algorithm: transitive closure, shortest paths, and bottleneck paths. For transitive closure, our best implementation exploits bitpacking as well as TODOs, while for shortest paths and bottleneck paths we improve memory locality through a TODO data layout and further optimise using TODO. Our optimized implementations achieve speedups of TODO× for transitive closure, TODO× for shortest paths, and TODO× for bottleneck paths compared to standard implementations.
+The Floyd-Warshall algorithm is a fundamental dynamic programming algorithm for solving a variety of graph problems. In this paper, we optimize three important variants of the algorithm: transitive closure, shortest paths, and bottleneck paths. For transitive closure, our best implementation exploits bitpacking as well as TODOs, while for shortest paths and bottleneck paths we improve memory locality through a TODO data layout and further optimise using TODO. Our optimized implementations achieve speedups of TODO× for transitive closure, TODO× for shortest paths, and TODO× for bottleneck paths compared to standard implementations.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -67,7 +67,7 @@ The Floyd–Warshall algorithm is a fundamental dynamic programming algorithm fo
 
 In this paper, we explore the algorithmic properties and memory access patterns of the Floyd-Warshall algorithm to design and evaluate highly optimized implementations.
 
-\mypar{Motivation} The generalized Floyd–Warshall algorithm is a fundamental algorithm that captures a broad class of graph problems, including transitive closure (TC), shortest paths (SP), and bottleneck paths (BP). These computations are central to applications such as routing, program analysis, and network optimization. Since the algorithm has cubic time complexity, its execution time becomes a significant bottleneck on large graphs. Consequently, efficient implementations are essential. At the same time, achieving high performance is challenging due to the algorithm's intensive memory access patterns. This motivates the study of implementation techniques that can accelerate the generalized Floyd–Warshall algorithm.
+\mypar{Motivation} The generalized Floyd-Warshall algorithm is a fundamental algorithm that captures a broad class of graph problems, including transitive closure (TC), shortest paths (SP), and bottleneck paths (BP). These computations are central to applications such as routing, program analysis, and network optimization. Since the algorithm has cubic time complexity, its execution time becomes a significant bottleneck on large graphs. Consequently, efficient implementations are essential. At the same time, achieving high performance is challenging due to the algorithm's intensive memory access patterns. This motivates the study of implementation techniques that can accelerate the generalized Floyd-Warshall algorithm.
 
 % TODO: List some related work on fast implementations for your project if available (in particular those that you compare against) and very briefly explain what they did.
 % probably mention the two papers here
@@ -76,7 +76,7 @@ Previous research has extensively demonstrated that the standard row-major imple
 
 \mypar{Contribution}
 % Now you state what you do in this paper. In our example it could be: presenting a DFT implementation for sizes divisible by 4 that is optimized for locality and uses AVX SIMD operations. It is faster for some sizes $> 128$ than prior code. Be brief so you have space for the core part of the paper.
-We present optimized implementations of all three variants of the generalized Floyd–Warshall algorithm. Our implementations improve data locality and exploit AVX vector instructions for input matrices whose dimensions are divisible by 64. For the SP and BP variant, our best-performing implementation additionally assumes matrix dimensions that are powers of two. 
+We present optimized implementations of all three variants of the generalized Floyd-Warshall algorithm. Our implementations improve data locality and exploit AVX vector instructions for input matrices whose dimensions are divisible by 64. For the SP and BP variant, our best-performing implementation additionally assumes matrix dimensions that are powers of two. 
 %It is faster for sizes TODO than TODO. % (some prior, i.e. not our baseline but prior to our project, code)
 It achieves performance highly superior to the scalar baseline, scaling efficiently for input sizes up to $n=4096$ and beyond.
 
@@ -87,7 +87,7 @@ It achieves performance highly superior to the scalar baseline, scaling efficien
 
 % Give a short summary on the algorithm or application that you then later optimize. Show some of the key parts or equations. {\bf Then define the cost measure and show the cost analysis that you later use to create performance plots.}
 
-Our project studies the Floyd–Warshall algorithm from the perspective of the Algebraic Path Problem (APP). Instead of viewing the algorithm solely as a shortest-path algorithm, the APP formulation expresses it over a generic semiring with two binary operators, $\oplus$ and $\otimes$. This abstraction allows the same algorithmic structure to solve multiple graph problems by choosing different operator instantiations. The generalized Floyd–Warshall recurrence is given by
+Our project studies the Floyd-Warshall algorithm from the perspective of the Algebraic Path Problem (APP). Instead of viewing the algorithm solely as a shortest-path algorithm, the APP formulation expresses it over a generic semiring with two binary operators, $\oplus$ and $\otimes$. This abstraction allows the same algorithmic structure to solve multiple graph problems by choosing different operator instantiations. The generalized Floyd-Warshall recurrence is given by
 
 \[
 a_{ij}^{(k)}=a_{ij}^{(k-1)} \oplus \left(a_{ik}^{(k-1)}\otimes a_{kj}^{(k-1)}\right)
@@ -154,7 +154,7 @@ explicitly.
 
 \mypar{Inner-kernel restructuring} We also implemented manually expanded word
 loops and row blocking. The expansion of the word loop is not counted as an
-optimization by itself; rather, it exposes independent load--OR--store groups
+optimization by itself; rather, it exposes independent load, OR, and store groups
 and makes later vector and row-blocked kernels easier for the compiler to
 schedule. Row blocking applies the same loaded \(\texttt{row}_k\) word or vector
 to several active destination rows before moving to the next word. This improves
@@ -350,11 +350,25 @@ Because recursive quadrant traversal exhibits a drastically different access pat
 Here you evaluate your work using experiments. You start again with a
 very short summary of the section. The typical structure follows.
 
-\mypar{Experimental setup} We have measured our results on the AMD Ryzen 7 8845HS w/ Radeon 780M Graphics processor with base frequency of 3.8 GHz and disabled AMD Precision Boost to prevent frequency scaling. The cache sizes available to the implementation were a 64 KiB L1 cache, a 1 MiB L2 cache, and a (shared) 16 MiB L3 cache. We use the TODO compiler version TODO with the flags TODO. All measurements presented are cold cache. % Specify the platform (processor, frequency, cache sizes) as well as the compiler, version, and flags used. I strongly recommend that you play with optimization flags and possibly compilers, even though this can only be a minor aspect in the project and report. 
-% TODO: Decide whether the final report uses cold-cache or warm-cache measurements.
-% TODO: Update the processor description to match the final measurement machine.
+\mypar{Experimental setup} The measurements in this section were obtained on
+one core of an Intel Core i5-1135G7 processor. The processor has four physical
+cores, a nominal frequency of 2.40 GHz, 48 KiB L1 data cache and 32 KiB L1
+instruction cache per core, 1.25 MiB L2 cache per core, and an 8 MiB shared L3
+cache. We pinned each benchmark to core 1 and disabled frequency scaling for
+that core. The code was compiled with GCC 13.3.0 in Release mode using
+\texttt{-O3 -march=native}; files containing explicit AVX2 or AVX512 kernels
+were additionally compiled with the corresponding ISA flag. All measurements
+presented here use cold-cache benchmarking.
 
-For the SP and BP benchmarks, we generate square input matrices with uniformly distributed floating-point values in the interval \([0.0, 1024.0]\). For TC, we use TODO. We measure performance for matrix dimensions up to \(n=\text{?}\) for SP and BP and up to \(n=\text{?}\) for TC. Unless otherwise restricted by a particular optimization, matrix sizes are sampled in increments of 64. For implementations that require additional properties of the input dimensions, such as TODO, larger strides are used accordingly.
+For the SP and BP benchmarks, we generate square input matrices with uniformly
+distributed floating-point values in the interval \([0.0, 1024.0]\). For TC, we
+generate random directed graphs with edge probability \(1/2\) and set all
+diagonal entries to one. We measure performance for matrix dimensions up to
+\(n=\text{?}\) for SP and BP and up to \(n=4096\) for TC. Unless otherwise
+restricted by a particular optimization, matrix sizes are sampled in increments
+of 64. For implementations that require additional properties of the input
+dimensions, such as AVX512 TC or Z-Morton layouts, larger strides are used
+accordingly.
 % Then explain what input you used and what range of sizes. Go large enough so the computations takes a few minutes or ideally even longer.
 
 \subsection{Results for Transitive Closure (TC)}
@@ -367,8 +381,10 @@ separate hardware operations. The corresponding reference peaks are
 4 integer operations/cycle for scalar packed code, 16 for packed AVX2, and
 32 for packed AVX512. For early stopping and for the dynamic sparse CSR/BCSR
 variants, the same dense full-problem model is no longer the executed work.
-Whenever this distinction matters, we mark the table entry as apparent rather
-than interpreting it as hardware peak utilization.
+For early stopping, we still report the full-work-normalized value because it
+makes the runtime effect visible, but values above peak must not be interpreted
+as hardware utilization. For dynamic sparse variants, whose executed operation
+count depends on the evolving sparsity pattern, we omit the ops/cycle entry.
 
 \mypar{Impact of individual TC optimizations} Table~\ref{tab:tc3840} compares
 representative variants at \(n=3840\), the largest size in the final
@@ -382,26 +398,91 @@ that dynamic sparse metadata is not useful for these dense random closures:
 packed CSR is slower than even the byte baseline, and packed BCSR remains
 slower than the packed row-major baseline.
 
-\begin{table}[htbp]
+Figure~\ref{fig:tc_runtime} shows the same progression as a runtime plot. We
+use runtime rather than performance as the primary view here because early
+stopping changes the amount of executed work: a performance plot using the full
+\(2n^3\) model would show values far above the hardware peak, which is useful
+for explaining the shortcut but misleading as a utilization metric.
+
+\begin{figure}[!t]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.95\columnwidth,
+            height=5.3cm,
+            xlabel={Matrix Size ($n$)},
+            ylabel={Runtime (cycles)},
+            ymode=log,
+            legend style={
+                at={(0.5, 1.03)},
+                anchor=south,
+                font=\tiny,
+                draw=none,
+                fill=none,
+                /tikz/every even column/.append style={column sep=0.15cm}
+            },
+            legend columns=2,
+            grid=major,
+            legend cell align={left},
+            clip=false,
+            mark size=0.8pt
+        ]
+
+        \addplot[color=red!70!black, mark=square*, thick] coordinates {
+            (512,229477533) (1024,1769821833) (2048,13902401227)
+            (3072,47357274914) (3584,74052087914) (3840,91085574190)
+        };
+        \addlegendentry{unpacked}
+
+        \addplot[color=orange!80!black, mark=triangle*, thick] coordinates {
+            (512,3432759) (1024,24974524) (2048,277167177)
+            (3072,715842281) (3584,1228589847) (3840,1744550823)
+            (4096,2174755247)
+        };
+        \addlegendentry{packed}
+
+        \addplot[color=blue!60!black, mark=*, thick] coordinates {
+            (512,1353196) (1024,8385430) (2048,39272887)
+            (3072,157573344) (3584,342384408) (4096,637416186)
+        };
+        \addlegendentry{AVX512 store-skip}
+
+        \addplot[color=teal!80!black, mark=diamond*, thick] coordinates {
+            (512,32176) (1024,141881) (2048,499943)
+            (3072,1256927) (3584,2125105) (4096,2906532)
+        };
+        \addlegendentry{AVX512 early-stop}
+
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Runtime of representative TC implementations. The log scale is
+    used because bit packing and early stopping change runtime by several
+    orders of magnitude.}
+    \label{fig:tc_runtime}
+\end{figure}
+
+\begin{table}[!t]
 \centering
 \caption{Representative TC results at \(n=3840\), measured on core 1 with PAPI
-counters. Packed performance uses the \(2n^3/64\) work model.}
+counters. Packed performance uses the \(2n^3/64\) work model. An \(n/a\) entry
+in the last column marks dynamic sparse variants whose executed work is not
+comparable to the dense model; early-stop performance is full-work-normalized.}
 \label{tab:tc3840}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lrrrr}
 \hline
 Variant & Cycles & vs. unpacked & vs. packed & Model ops/cycle \\
 \hline
-unpacked baseline & \(9.109\cdot 10^{10}\) & \(1.00\times\) & -- & 1.24 \\
-unpacked BCSR & \(2.386\cdot 10^{10}\) & \(3.82\times\) & -- & apparent \\
-unpacked AVX2 & \(1.625\cdot 10^{10}\) & \(5.60\times\) & -- & 6.97 \\
+unpacked baseline & \(9.109\cdot 10^{10}\) & \(1.00\times\) & \(n/a\) & 1.24 \\
+unpacked BCSR & \(2.386\cdot 10^{10}\) & \(3.82\times\) & \(n/a\) & \(n/a\) \\
+unpacked AVX2 & \(1.625\cdot 10^{10}\) & \(5.60\times\) & \(n/a\) & 6.97 \\
 packed baseline & \(1.745\cdot 10^{9}\) & \(52.21\times\) & \(1.00\times\) & 1.01 \\
 packed row-block4 & \(1.088\cdot 10^{9}\) & \(83.70\times\) & \(1.60\times\) & 1.63 \\
 packed AVX2 unrolled & \(5.990\cdot 10^{8}\) & \(152.05\times\) & \(2.91\times\) & 2.95 \\
 packed tiled & \(2.087\cdot 10^{9}\) & \(43.65\times\) & \(0.84\times\) & 0.85 \\
-packed BCSR & \(3.088\cdot 10^{9}\) & \(29.49\times\) & \(0.56\times\) & apparent \\
-packed CSR & \(1.419\cdot 10^{11}\) & \(0.64\times\) & \(0.01\times\) & apparent \\
-row-block4 + early stop & \(5.122\cdot 10^{6}\) & \(17784\times\) & \(340.6\times\) & apparent \\
+packed BCSR & \(3.088\cdot 10^{9}\) & \(29.49\times\) & \(0.56\times\) & \(n/a\) \\
+packed CSR & \(1.419\cdot 10^{11}\) & \(0.64\times\) & \(0.01\times\) & \(n/a\) \\
+row-block4 + early stop & \(5.122\cdot 10^{6}\) & \(17784\times\) & \(340.6\times\) & 345.5 \\
 \hline
 \end{tabular}}
 \end{table}
@@ -420,7 +501,7 @@ already spatially local.
 \centering
 \caption{Packed TC variants at \(n=4096\). The unpacked baseline was not
 measured at this size in the final run, so speedups are relative to the
-packed scalar baseline.}
+packed scalar baseline. Early-stop performance is full-work-normalized.}
 \label{tab:tc4096}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lrrr}
@@ -432,7 +513,7 @@ packed AVX2 unrolled & \(7.730\cdot 10^{8}\) & \(2.81\times\) & 2.78 \\
 packed AVX512 & \(7.533\cdot 10^{8}\) & \(2.89\times\) & 2.85 \\
 packed AVX512 store-skip & \(6.374\cdot 10^{8}\) & \(3.41\times\) & 3.37 \\
 packed AVX512 BDL-word & \(7.575\cdot 10^{8}\) & \(2.87\times\) & 2.83 \\
-packed AVX512 + early stop & \(2.907\cdot 10^{6}\) & \(748.2\times\) & apparent \\
+packed AVX512 + early stop & \(2.907\cdot 10^{6}\) & \(748.2\times\) & 738.8 \\
 \hline
 \end{tabular}}
 \end{table}
@@ -440,7 +521,7 @@ packed AVX512 + early stop & \(2.907\cdot 10^{6}\) & \(748.2\times\) & apparent 
 \mypar{Interpreting early-stop performance} The early-stop line in
 Tables~\ref{tab:tc3840} and~\ref{tab:tc4096} is intentionally separated from
 the full-work optimizations. If we divide the full dense TC work model by the
-measured early-stop runtime, the apparent performance exceeds the integer peak
+measured early-stop runtime, the full-work-normalized performance exceeds the integer peak
 by orders of magnitude. This is not a violation of the machine model; it means
 that the numerator is no longer the amount of work actually executed. On
 50\%-dense random graphs, the closure becomes full after only a small prefix of
