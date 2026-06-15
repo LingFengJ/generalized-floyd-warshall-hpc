@@ -380,22 +380,22 @@ accordingly.
 % Then explain what input you used and what range of sizes. Go large enough so the computations takes a few minutes or ideally even longer.
 
 \subsection{Results for Transitive Closure (TC)}
-For TC we report both runtime speedups and integer operations per cycle. For
-the unpacked byte matrix, the operation count is \(2n^3\). For packed TC, we
-follow the project convention of counting one 64-bit word update as one group
-of 64 logical TC cells, i.e., the reported packed performance is
-\((2n^3/64)/\text{cycles}\). This avoids crediting a scalar 64-bit OR as 64
-separate hardware operations. As a result, a packed implementation can report
-lower ops/cycle than the byte baseline while still being much faster in
-runtime, since the metric counts hardware word updates rather than logical
-bits. The corresponding reference peaks are
-4 integer operations/cycle for scalar packed code, 16 for packed AVX2, and
-32 for packed AVX512. For early stopping and for the dynamic sparse CSR/BCSR
-variants, the same dense full-problem model is no longer the executed work.
-For early stopping, we still report the full-work-normalized value because it
-makes the runtime effect visible, but values above peak must not be interpreted
-as hardware utilization. For dynamic sparse variants, whose executed operation
-count depends on the evolving sparsity pattern, we omit the ops/cycle entry.
+For TC we report runtime speedups together with 64-bit integer throughput in
+word-operations per cycle (\emph{ops/cyc}). For the unpacked byte matrix the
+operation count is the full \(2n^3\); for packed TC we follow the project
+convention of counting one 64-bit word update as one group of 64 logical TC
+cells, so the packed throughput is \((2n^3/64)/\text{cycles}\). This avoids
+crediting a single 64-bit OR as 64 separate hardware operations, so a packed
+kernel can report lower ops/cyc than the byte baseline while being far faster in
+runtime. The scalar int64 peak on our machine is 4 word-ops/cycle (the core
+retires up to four 64-bit integer ORs per cycle); the corresponding packed AVX2
+and AVX512 peaks are 16 and 32. The \emph{\% peak} column in
+Tables~\ref{tab:tc3584} and~\ref{tab:tc4096} reports the packed ops/cyc relative
+to these peaks. It is left as a dash for the byte-model unpacked rows, for the
+dynamic sparse CSR/BCSR variants, and for early stopping, none of which execute
+the dense \(2n^3\) word model. For early stopping we still list the
+full-work-normalized ops/cyc to make the runtime effect visible, but the value
+lies far above peak and is not a hardware utilization.
 
 \mypar{Impact of individual TC optimizations} Table~\ref{tab:tc3584} compares
 representative variants at \(n=3584\), the largest size in the final
@@ -488,29 +488,33 @@ for explaining the shortcut but misleading as a utilization metric.
 \begin{table}[!t]
 \centering
 \caption{Representative TC results at \(n=3584\), measured on core 1 with PAPI
-counters. Packed performance uses the \(2n^3/64\) work model. An \(n/a\) entry
-in the last column marks dynamic sparse variants whose executed work is not
-comparable to the dense model; early-stop performance is full-work-normalized.}
+counters. Ops/cyc uses the \(2n^3/64\) word model for the packed kernels and the
+\(2n^3\) byte model for the unpacked rows. \% peak is ops/cyc over the matching
+hardware peak: 4/16/32 word-ops/cyc for scalar/AVX2/AVX512 packed code, and
+4/128 byte-ops/cyc for the scalar/AVX2 unpacked rows. Early stopping is
+full-work-normalized, so it executes far fewer than \(2n^3\) updates and its
+\% peak exceeds 100\%. CSR/BCSR have a data-dependent op count, so their \% peak
+is omitted.}
 \label{tab:tc3584}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrr}
 \hline
-Variant & Cycles & vs. unpacked & vs. packed & Model ops/cycle \\
+Variant & Cycles & vs. unpacked & vs. packed & Ops/cyc & \% peak \\
 \hline
-unpacked baseline & \(7.405\cdot 10^{10}\) & \(1.00\times\) & \(n/a\) & 1.24 \\
-unpacked AVX2 & \(7.403\cdot 10^{9}\) & \(10.00\times\) & \(n/a\) & 12.44 \\
-packed baseline & \(1.229\cdot 10^{9}\) & \(60.27\times\) & \(1.00\times\) & 1.17 \\
-packed BDL-word & \(1.158\cdot 10^{9}\) & \(63.96\times\) & \(1.06\times\) & 1.24 \\
-packed row-block4 & \(8.768\cdot 10^{8}\) & \(84.45\times\) & \(1.40\times\) & 1.64 \\
-packed AVX2 & \(4.392\cdot 10^{8}\) & \(168.60\times\) & \(2.80\times\) & 3.28 \\
-packed AVX2 tiled & \(4.824\cdot 10^{8}\) & \(153.50\times\) & \(2.55\times\) & 2.98 \\
-packed AVX512 & \(4.329\cdot 10^{8}\) & \(171.06\times\) & \(2.84\times\) & 3.32 \\
-packed AVX512 BDL-word & \(4.247\cdot 10^{8}\) & \(174.35\times\) & \(2.89\times\) & 3.39 \\
-packed AVX512 store-skip & \(3.424\cdot 10^{8}\) & \(216.28\times\) & \(3.59\times\) & 4.20 \\
-packed BCSR & \(2.348\cdot 10^{9}\) & \(31.54\times\) & \(0.52\times\) & \(n/a\) \\
-packed CSR & \(1.100\cdot 10^{11}\) & \(0.67\times\) & \(0.01\times\) & \(n/a\) \\
-scalar row-block4 + early stop & \(4.555\cdot 10^{6}\) & \(16258\times\) & \(269.7\times\) & 315.8 \\
-AVX512 row-block4 + early stop & \(2.125\cdot 10^{6}\) & \(34846\times\) & \(578.1\times\) & 677.0 \\
+unpacked baseline & \(7.405\cdot 10^{10}\) & \(1.00\times\) & \(n/a\) & 1.24 & 31.0\% \\
+unpacked AVX2 & \(7.403\cdot 10^{9}\) & \(10.00\times\) & \(n/a\) & 12.44 & 9.7\% \\
+packed baseline & \(1.229\cdot 10^{9}\) & \(60.27\times\) & \(1.00\times\) & 1.17 & 29.3\% \\
+packed BDL-word & \(1.158\cdot 10^{9}\) & \(63.96\times\) & \(1.06\times\) & 1.24 & 31.0\% \\
+packed row-block4 & \(8.768\cdot 10^{8}\) & \(84.45\times\) & \(1.40\times\) & 1.64 & 41.0\% \\
+packed AVX2 & \(4.392\cdot 10^{8}\) & \(168.60\times\) & \(2.80\times\) & 3.28 & 20.5\% \\
+packed AVX2 tiled & \(4.824\cdot 10^{8}\) & \(153.50\times\) & \(2.55\times\) & 2.98 & 18.6\% \\
+packed AVX512 & \(4.329\cdot 10^{8}\) & \(171.06\times\) & \(2.84\times\) & 3.32 & 10.4\% \\
+packed AVX512 BDL-word & \(4.247\cdot 10^{8}\) & \(174.35\times\) & \(2.89\times\) & 3.39 & 10.6\% \\
+packed AVX512 store-skip & \(3.424\cdot 10^{8}\) & \(216.28\times\) & \(3.59\times\) & 4.20 & 13.1\% \\
+packed BCSR & \(2.348\cdot 10^{9}\) & \(31.54\times\) & \(0.52\times\) & \(n/a\) & --- \\
+packed CSR & \(1.100\cdot 10^{11}\) & \(0.67\times\) & \(0.01\times\) & \(n/a\) & --- \\
+scalar row-block4 + early stop & \(4.555\cdot 10^{6}\) & \(16258\times\) & \(269.7\times\) & 315.8 & 7895\% \\
+AVX512 row-block4 + early stop & \(2.125\cdot 10^{6}\) & \(34846\times\) & \(578.1\times\) & 677.0 & 2116\% \\
 \hline
 \end{tabular}}
 \end{table}
@@ -528,26 +532,34 @@ kernel does not use row blocking; its advantage comes from avoiding stores once
 most destination words are already full. The BDL-word layout does not help at
 this size because the extra address computation and layout conversion do not
 compensate for the fact that row-major packed TC is already spatially local.
+The \% peak column makes this limitation explicit: even the best full-work
+AVX512 kernels reach only about 9--13\% of the int64 peak, whereas the scalar
+row-block4 kernel reaches 41\% at \(n=3584\). This gap confirms that packed TC is
+bound by row load/store traffic rather than by OR throughput, which is also why
+the wide AVX512 datapath gives little over AVX2.
 
 \begin{table}[htbp]
 \centering
 \caption{Packed TC variants at \(n=4096\). The unpacked baseline was not
 measured at this size in the final run, so speedups are relative to the
-packed scalar baseline. Early-stop performance is full-work-normalized.}
+packed scalar baseline. Ops/cyc uses the \(2n^3/64\) word model and \% peak is
+relative to the int64 peaks (4/16/32 for scalar/AVX2/AVX512); early stopping is
+full-work-normalized, so it executes far fewer than \(2n^3\) updates and its
+\% peak exceeds 100\%.}
 \label{tab:tc4096}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrr}
+\begin{tabular}{lrrrr}
 \hline
-Variant & Cycles & vs. packed & Model ops/cycle \\
+Variant & Cycles & vs. packed & Ops/cyc & \% peak \\
 \hline
-packed baseline & \(2.175\cdot 10^{9}\) & \(1.00\times\) & 0.99 \\
-packed row-block4 & \(1.434\cdot 10^{9}\) & \(1.52\times\) & 1.50 \\
-packed AVX2 & \(7.731\cdot 10^{8}\) & \(2.81\times\) & 2.78 \\
-packed AVX512 & \(7.533\cdot 10^{8}\) & \(2.89\times\) & 2.85 \\
-packed AVX512 row-block4 & \(7.654\cdot 10^{8}\) & \(2.84\times\) & 2.81 \\
-packed AVX512 store-skip & \(6.374\cdot 10^{8}\) & \(3.41\times\) & 3.37 \\
-packed AVX512 BDL-word & \(7.575\cdot 10^{8}\) & \(2.87\times\) & 2.83 \\
-packed AVX512 row-block4 + early stop & \(2.907\cdot 10^{6}\) & \(748.2\times\) & 738.8 \\
+packed baseline & \(2.175\cdot 10^{9}\) & \(1.00\times\) & 0.99 & 24.8\% \\
+packed row-block4 & \(1.434\cdot 10^{9}\) & \(1.52\times\) & 1.50 & 37.5\% \\
+packed AVX2 & \(7.731\cdot 10^{8}\) & \(2.81\times\) & 2.78 & 17.4\% \\
+packed AVX512 & \(7.533\cdot 10^{8}\) & \(2.89\times\) & 2.85 & 8.9\% \\
+packed AVX512 row-block4 & \(7.654\cdot 10^{8}\) & \(2.84\times\) & 2.81 & 8.8\% \\
+packed AVX512 store-skip & \(6.374\cdot 10^{8}\) & \(3.41\times\) & 3.37 & 10.5\% \\
+packed AVX512 BDL-word & \(7.575\cdot 10^{8}\) & \(2.87\times\) & 2.83 & 8.8\% \\
+packed AVX512 row-block4 + early stop & \(2.907\cdot 10^{6}\) & \(748.2\times\) & 738.8 & 2309\% \\
 \hline
 \end{tabular}}
 \end{table}
@@ -562,6 +574,14 @@ that the numerator is no longer the amount of work actually executed. On
 the outer \(k\)-loop, so the algorithm terminates after scanning the packed
 matrix and avoids most row updates. For this reason, early stopping is best
 reported as a runtime optimization and not as a peak-utilization result.
+
+The size of the shortcut is therefore input-dependent, which we quantified by
+sweeping the edge density at \(n=2048\). Over the non-early-stop AVX512 kernel,
+early stopping is only about \(12\times\) faster at 5\% density but about
+\(131\times\) faster at the default 50\% density and \(308\times\) at 90\%,
+because denser graphs reach the full closure in fewer \(k\)-iterations. The
+speedup thus grows with density and vanishes toward \(1\times\) for very sparse
+inputs that need almost all \(n\) iterations to converge.
 
 \subsection{Results for Shortest Path (SP) and Bottleneck Path (BP)}
 
@@ -787,9 +807,11 @@ After the 7 pages there should be no appendix (will be ignored by us) but please
 
 % \mypar{Marilyn} Focused on non-SIMD optimization for the variant 2 of the algorithm. Cache optimization, basic block optimizations, small generator for the innermost kernel (Section 3.2). Roofline plot. Worked with Francois on the SIMD optimization of variant 1, in particular implemented the bit-masking trick discussed.
 
-\mypar{Lingfeng} Focused on TC optimizations. Implemented the packed Boolean
-matrix representation and packed scalar baseline; worked on AVX2/AVX512 row
-updates, store skipping, and early stopping. Investigated sparse CSR/BCSR, tiling kernels, and packed BDL layouts for TC.
+\mypar{Lingfeng} Focused on TC optimizations. Implemented the bit-packed TC
+representation and its scalar baseline, the AVX2/AVX512 packed row updates,
+store skipping, and early stopping. Investigated sparse CSR/BCSR, tiling
+kernels, and packed BDL layouts. Analyzed the
+early-stop speedup as a function of input density.
 
 
 \mypar{Davide} ...
