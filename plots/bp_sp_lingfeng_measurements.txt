@@ -3130,3 +3130,4 @@
 [fw_bp_tiled_fwd_avx512_unrolled_skipstore] n = 2176, x86_64 PAPI (median):  3342702057 cycles | L1_DCM:  142530592 | IPC:       1.43 | L3_TCM:    1857037
 [fw_bp_tiled_bdl_avx512]           n = 2176, x86_64 PAPI (median):  3004182622 cycles | L1_DCM:   82611166 | IPC:       1.36 | L3_TCM:   11158776
 [fw_bp_tiled_bdl_avx512_skipstore] n = 2176, x86_64 PAPI (median):  3431049339 cycles | L1_DCM:   84088504 | IPC:       1.33 | L3_TCM:    9017690
++
