@@ -1,0 +1,927 @@
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/deque.tcc:565:38: optimized: basic block part vectorized using 32 byte vectors
+src/shortest_paths/sp_baseline.cpp:9:39: optimized: loop vectorized using 32 byte vectors
+src/shortest_paths/sp_baseline.cpp:9:39: optimized:  loop versioned for vectorization because of possible aliasing
+src/shortest_paths/sp_baseline.cpp:9:39: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/sstream:851:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_algo.h:4308:22: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_algo.h:4308:22: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:834:26: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/std_function.h:393:17: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/shared_ptr_base.h:343:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+include/timing/timing.h:263:33: optimized: loop vectorized using 32 byte vectors
+include/timing/timing.h:263:33: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+include/timing/timing.h:160:17: optimized: basic block part vectorized using 32 byte vectors
+include/timing/timing.h:166:17: optimized: basic block part vectorized using 32 byte vectors
+include/timing/timing.h:171:17: optimized: basic block part vectorized using 32 byte vectors
+include/timing/timing.h:183:17: optimized: basic block part vectorized using 32 byte vectors
+include/timing/timing.h:251:15: optimized: basic block part vectorized using 32 byte vectors
+include/timing/timing.h:251:15: optimized: basic block part vectorized using 32 byte vectors
+include/timing/timing.h:251:15: optimized: basic block part vectorized using 32 byte vectors
+include/timing/timing.h:251:15: optimized: basic block part vectorized using 32 byte vectors
+include/timing/timing.h:251:15: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:1104:22: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:1104:22: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:11344:80: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:11344:80: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_algo.h:4308:22: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_algo.h:4308:22: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/sstream:851:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:260:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:365:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/deque.tcc:509:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/deque.tcc:509:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/deque.tcc:509:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_deque.h:152:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_deque.h:152:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/basic_ios.h:462:2: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:161:10: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:1104:22: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:1104:22: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_uninitialized.h:1104:22: optimized: loop vectorized using 16 byte vectors
+include/CLI11/CLI11.hpp:8518:91: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:8518:91: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:8518:91: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:8518:91: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:8518:91: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:5244:5: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:5244:5: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:3766:7: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:3766:7: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/shared_ptr_base.h:130:9: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:8535:22: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:8535:22: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:8535:22: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:8535:22: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:8535:22: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/shared_ptr_base.h:343:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:6769:24: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:6769:24: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:3898:7: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:3898:7: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:3898:7: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:3898:7: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/shared_ptr_base.h:1532:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:96:27: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:413:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:413:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:413:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:413:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:440:18: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:440:18: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.h:131:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:413:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:413:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:413:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:413:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:440:18: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.tcc:440:18: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_compiler.h:131:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:125:47: optimized: basic block part vectorized using 32 byte vectors
+src/shortest_paths/sp_blocked.cpp:54:52: optimized: loop vectorized using 32 byte vectors
+src/shortest_paths/sp_blocked.cpp:54:52: optimized:  loop versioned for vectorization because of possible aliasing
+src/shortest_paths/sp_blocked.cpp:54:52: optimized: loop vectorized using 16 byte vectors
+src/shortest_paths/sp_blocked.cpp:35:52: optimized: loop vectorized using 32 byte vectors
+src/shortest_paths/sp_blocked.cpp:35:52: optimized:  loop versioned for vectorization because of possible aliasing
+src/shortest_paths/sp_blocked.cpp:35:52: optimized: loop vectorized using 16 byte vectors
+src/shortest_paths/sp_blocked.cpp:16:44: optimized: loop vectorized using 32 byte vectors
+src/shortest_paths/sp_blocked.cpp:16:44: optimized:  loop versioned for vectorization because of possible aliasing
+src/shortest_paths/sp_blocked.cpp:16:44: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/shared_ptr_base.h:343:37: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:39:45: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:39:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:39:45: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:74:25: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:74:25: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:74:25: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:63:34: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:63:34: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:96:27: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+include/CLI11/CLI11.hpp:6294:23: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:249:16: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:365:24: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:131:45: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:131:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:131:45: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:108:45: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/regex_scanner.tcc:60:7: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_scanner.tcc:60:7: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_scanner.tcc:60:7: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_scanner.tcc:60:7: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_scanner.tcc:60:7: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_scanner.tcc:60:7: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_scanner.tcc:60:7: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_scanner.tcc:60:7: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_deque.h:152:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_deque.h:152:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_deque.h:152:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_deque.h:152:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_deque.h:152:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_deque.h:669:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/shared_ptr_base.h:1535:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/shared_ptr_base.h:1535:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/shared_ptr_base.h:1535:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/shared_ptr_base.h:1535:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:115:13: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_algo.h:4308:22: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_algo.h:4308:22: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:197:39: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:71:39: optimized: loop vectorized using 8 byte vectors
+src/common/fw_tiled_scalar.hpp:71:39: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:71:39: optimized: loop vectorized using 8 byte vectors
+src/common/fw_tiled_scalar.hpp:71:39: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/stl_algo.h:4308:22: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_algo.h:4308:22: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:834:26: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+src/bottleneck_paths/bp_baseline.cpp:9:39: optimized: loop vectorized using 32 byte vectors
+src/bottleneck_paths/bp_baseline.cpp:9:39: optimized:  loop versioned for vectorization because of possible aliasing
+src/bottleneck_paths/bp_baseline.cpp:9:39: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:301:45: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:301:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:301:45: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:218:29: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:218:29: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:218:29: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:171:38: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:278:29: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:267:40: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:267:40: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/new_allocator.h:191:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/new_allocator.h:191:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/new_allocator.h:191:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:331:29: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:331:29: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:331:29: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:834:26: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+src/bgl_wrappers.h:25:35: optimized: loop vectorized using 32 byte vectors
+src/bgl_wrappers.h:25:35: optimized:  loop versioned for vectorization because of possible aliasing
+src/bgl_wrappers.h:25:35: optimized: loop vectorized using 16 byte vectors
+/home/hikari/anaconda3/include/boost/graph/floyd_warshall_shortest.hpp:108:58: optimized: loop vectorized using 32 byte vectors
+/home/hikari/anaconda3/include/boost/graph/floyd_warshall_shortest.hpp:104:65: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:199:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:199:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:199:11: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:472:45: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:472:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:472:45: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:389:29: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:389:29: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:389:29: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:342:38: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized:  loop versioned for vectorization because of possible aliasing
+src/transitive_closures/tc_baseline_packed.cpp:449:29: optimized: loop vectorized using 16 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:438:40: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_baseline_packed.cpp:438:40: optimized: basic block part vectorized using 32 byte vectors
+src/bgl_wrappers.h:57:35: optimized: loop vectorized using 32 byte vectors
+src/bgl_wrappers.h:57:35: optimized:  loop versioned for vectorization because of possible aliasing
+src/bgl_wrappers.h:57:35: optimized: loop vectorized using 16 byte vectors
+/home/hikari/anaconda3/include/boost/graph/floyd_warshall_shortest.hpp:108:58: optimized: loop vectorized using 32 byte vectors
+/home/hikari/anaconda3/include/boost/graph/floyd_warshall_shortest.hpp:104:65: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/bgl_wrappers.h:93:35: optimized: loop vectorized using 32 byte vectors
+src/bgl_wrappers.h:93:35: optimized:  loop versioned for vectorization because of possible aliasing
+src/bgl_wrappers.h:93:35: optimized: loop vectorized using 16 byte vectors
+/home/hikari/anaconda3/include/boost/graph/floyd_warshall_shortest.hpp:103:58: optimized: loop vectorized using 32 byte vectors
+/home/hikari/anaconda3/include/boost/graph/floyd_warshall_shortest.hpp:103:58: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:1104:22: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:1104:22: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:705:31: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:197:39: optimized: loop vectorized using 8 byte vectors
+src/common/fw_tiled_scalar.hpp:140:47: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:140:47: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/deque.tcc:509:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/deque.tcc:509:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/deque.tcc:509:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:254:30: optimized: loop vectorized using 32 byte vectors
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:253:25: optimized: loop vectorized using 32 byte vectors
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:253:25: optimized:  loop versioned for vectorization because of possible aliasing
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:253:25: optimized: loop vectorized using 16 byte vectors
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:256:25: optimized: loop vectorized using 32 byte vectors
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:256:25: optimized:  loop versioned for vectorization because of possible aliasing
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:256:25: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/stl_algobase.h:930:22: optimized: loop vectorized using 32 byte vectors
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:217:50: optimized: loop vectorized using 32 byte vectors
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:217:50: optimized:  loop versioned for vectorization because of possible aliasing
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:217:50: optimized: loop vectorized using 32 byte vectors
+external/quick_floyd_warshall/quick_floyd_warshall/qfw.h:217:50: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:125:47: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:45:39: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:155:49: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:155:49: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bitset:91:9: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/regex_automaton.h:361:24: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:125:47: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:50:45: optimized:  loop versioned for vectorization because of possible aliasing
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/random.tcc:412:42: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/random.tcc:404:32: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/random.tcc:404:32: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/stl_deque.h:669:37: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:411:21: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:398:25: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:108:17: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:108:17: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:108:17: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:108:17: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:198:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/std_function.h:452:19: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:199:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:199:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:199:11: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/move.h:199:11: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:45:39: optimized: loop vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/transitive_closures/tc_packed_bdl_layout.hpp:48:79: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/vector.tcc:521:30: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:642:19: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:642:19: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:642:19: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:642:19: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:642:19: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:642:19: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:197:39: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:197:39: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:197:39: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:197:39: optimized: loop vectorized using 16 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:125:47: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:642:19: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_uninitialized.h:642:19: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/13/bits/stl_vector.h:100:4: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors
+src/common/fw_tiled_scalar.hpp:244:43: optimized: basic block part vectorized using 32 byte vectors

@@ -1,0 +1,77 @@
+# Core 1 fast-FW measurements for final presentation/report
+# Date: 2026-06-18
+# Machine: Intel Core i5-1135G7, core 1
+# All rows below are PAPI rows from plots/bp_sp_lingfeng_measurements.txt,
+# collected via the sudo core-1 measurement script.
+
+## Fast FW external SP comparison
+# Source: plots/bp_sp_lingfeng_measurements.txt
+# Original measurement path: sudo taskset -c 1 ./build-release/fw -n <n> -f "^(fw_sp_baseline|fw_sp_external_comparison)$"
+[fw_sp_baseline]                   n =   64, x86_64 PAPI (median):      571160 cycles | L1_DCM:        626 | IPC:       3.30 | L3_TCM:          3
+[fw_sp_external_comparison]        n =   64, x86_64 PAPI (median):      383779 cycles | L1_DCM:       2214 | IPC:       3.30 | L3_TCM:         21
+[fw_sp_baseline]                   n =  128, x86_64 PAPI (median):     4116224 cycles | L1_DCM:     253927 | IPC:       3.61 | L3_TCM:          8
+[fw_sp_external_comparison]        n =  128, x86_64 PAPI (median):     2691424 cycles | L1_DCM:      38760 | IPC:       3.35 | L3_TCM:        199
+[fw_sp_baseline]                   n =  192, x86_64 PAPI (median):    14138800 cycles | L1_DCM:     869568 | IPC:       3.54 | L3_TCM:         50
+[fw_sp_external_comparison]        n =  192, x86_64 PAPI (median):     8517614 cycles | L1_DCM:     141309 | IPC:       3.23 | L3_TCM:        355
+[fw_sp_baseline]                   n =  256, x86_64 PAPI (median):    32988808 cycles | L1_DCM:    2072867 | IPC:       3.59 | L3_TCM:         92
+[fw_sp_external_comparison]        n =  256, x86_64 PAPI (median):    18973718 cycles | L1_DCM:     342140 | IPC:       3.26 | L3_TCM:        642
+[fw_sp_baseline]                   n =  320, x86_64 PAPI (median):    65043910 cycles | L1_DCM:    4058521 | IPC:       3.56 | L3_TCM:        572
+[fw_sp_external_comparison]        n =  320, x86_64 PAPI (median):    35047137 cycles | L1_DCM:     654576 | IPC:       3.27 | L3_TCM:       1171
+[fw_sp_baseline]                   n =  384, x86_64 PAPI (median):   110463319 cycles | L1_DCM:    7043482 | IPC:       3.60 | L3_TCM:        172
+[fw_sp_external_comparison]        n =  384, x86_64 PAPI (median):    59006138 cycles | L1_DCM:    1124894 | IPC:       3.27 | L3_TCM:       1504
+[fw_sp_baseline]                   n =  448, x86_64 PAPI (median):   181202828 cycles | L1_DCM:   11229069 | IPC:       3.49 | L3_TCM:       1536
+[fw_sp_external_comparison]        n =  448, x86_64 PAPI (median):    91152655 cycles | L1_DCM:    1795758 | IPC:       3.27 | L3_TCM:       1980
+[fw_sp_baseline]                   n =  512, x86_64 PAPI (median):   267268327 cycles | L1_DCM:   16793067 | IPC:       3.53 | L3_TCM:        716
+[fw_sp_external_comparison]        n =  512, x86_64 PAPI (median):   133105081 cycles | L1_DCM:    2642215 | IPC:       3.28 | L3_TCM:       3008
+[fw_sp_baseline]                   n =  576, x86_64 PAPI (median):   391430017 cycles | L1_DCM:   23913467 | IPC:       3.44 | L3_TCM:       4678
+[fw_sp_external_comparison]        n =  576, x86_64 PAPI (median):   188803072 cycles | L1_DCM:    3831904 | IPC:       3.24 | L3_TCM:       5146
+[fw_sp_baseline]                   n =  640, x86_64 PAPI (median):   535141407 cycles | L1_DCM:   32806675 | IPC:       3.44 | L3_TCM:       7026
+[fw_sp_external_comparison]        n =  640, x86_64 PAPI (median):   255701421 cycles | L1_DCM:    5196136 | IPC:       3.25 | L3_TCM:       6844
+[fw_sp_baseline]                   n =  704, x86_64 PAPI (median):   729993680 cycles | L1_DCM:   43676383 | IPC:       3.36 | L3_TCM:      30192
+[fw_sp_external_comparison]        n =  704, x86_64 PAPI (median):   333751556 cycles | L1_DCM:    6958920 | IPC:       3.27 | L3_TCM:       9095
+[fw_sp_baseline]                   n =  768, x86_64 PAPI (median):   960673417 cycles | L1_DCM:   56716052 | IPC:       3.32 | L3_TCM:      51624
+[fw_sp_external_comparison]        n =  768, x86_64 PAPI (median):   438535156 cycles | L1_DCM:    9080016 | IPC:       3.22 | L3_TCM:      13459
+[fw_sp_baseline]                   n =  832, x86_64 PAPI (median):  1319953766 cycles | L1_DCM:   72173863 | IPC:       3.08 | L3_TCM:     162918
+[fw_sp_external_comparison]        n =  832, x86_64 PAPI (median):   552173859 cycles | L1_DCM:   11554264 | IPC:       3.22 | L3_TCM:      15599
+[fw_sp_baseline]                   n =  896, x86_64 PAPI (median):  1661882802 cycles | L1_DCM:   90171991 | IPC:       3.04 | L3_TCM:     246117
+[fw_sp_external_comparison]        n =  896, x86_64 PAPI (median):   683041893 cycles | L1_DCM:   14379901 | IPC:       3.22 | L3_TCM:      19465
+[fw_sp_baseline]                   n =  960, x86_64 PAPI (median):  2157001410 cycles | L1_DCM:  111071007 | IPC:       2.88 | L3_TCM:     453303
+[fw_sp_external_comparison]        n =  960, x86_64 PAPI (median):   838548931 cycles | L1_DCM:   17747334 | IPC:       3.22 | L3_TCM:      25688
+[fw_sp_baseline]                   n = 1024, x86_64 PAPI (median):  2650067105 cycles | L1_DCM:  134995566 | IPC:       2.84 | L3_TCM:     843870
+[fw_sp_external_comparison]        n = 1024, x86_64 PAPI (median):  1024700676 cycles | L1_DCM:   21768294 | IPC:       3.21 | L3_TCM:      30556
+[fw_sp_baseline]                   n = 1088, x86_64 PAPI (median):  3252061821 cycles | L1_DCM:  161813456 | IPC:       2.78 | L3_TCM:     855915
+[fw_sp_external_comparison]        n = 1088, x86_64 PAPI (median):  1210308516 cycles | L1_DCM:   25736408 | IPC:       3.21 | L3_TCM:      38594
+[fw_sp_baseline]                   n = 1152, x86_64 PAPI (median):  3929203258 cycles | L1_DCM:  192195241 | IPC:       2.73 | L3_TCM:    1153385
+[fw_sp_external_comparison]        n = 1152, x86_64 PAPI (median):  1427886230 cycles | L1_DCM:   30433733 | IPC:       3.22 | L3_TCM:      43397
+[fw_sp_baseline]                   n = 1216, x86_64 PAPI (median):  4866116830 cycles | L1_DCM:  226439969 | IPC:       2.60 | L3_TCM:    1460410
+[fw_sp_external_comparison]        n = 1216, x86_64 PAPI (median):  1685230186 cycles | L1_DCM:   36225442 | IPC:       3.20 | L3_TCM:      48682
+[fw_sp_baseline]                   n = 1280, x86_64 PAPI (median):  5572975351 cycles | L1_DCM:  264381259 | IPC:       2.65 | L3_TCM:    1827359
+[fw_sp_external_comparison]        n = 1280, x86_64 PAPI (median):  1962328778 cycles | L1_DCM:   41823996 | IPC:       3.20 | L3_TCM:      56176
+[fw_sp_baseline]                   n = 1344, x86_64 PAPI (median):  6332782577 cycles | L1_DCM:  305686004 | IPC:       2.69 | L3_TCM:    1960170
+[fw_sp_external_comparison]        n = 1344, x86_64 PAPI (median):  2252725135 cycles | L1_DCM:   48266781 | IPC:       3.21 | L3_TCM:      61340
+[fw_sp_baseline]                   n = 1408, x86_64 PAPI (median):  7296698536 cycles | L1_DCM:  352479337 | IPC:       2.68 | L3_TCM:    2348456
+[fw_sp_external_comparison]        n = 1408, x86_64 PAPI (median):  2584501323 cycles | L1_DCM:   55514987 | IPC:       3.21 | L3_TCM:      67187
+[fw_sp_baseline]                   n = 1472, x86_64 PAPI (median):  8402995804 cycles | L1_DCM:  402689147 | IPC:       2.68 | L3_TCM:    2684077
+[fw_sp_external_comparison]        n = 1472, x86_64 PAPI (median):  2932224229 cycles | L1_DCM:   63108028 | IPC:       3.23 | L3_TCM:      75206
+[fw_sp_baseline]                   n = 1536, x86_64 PAPI (median):  9887491857 cycles | L1_DCM:  461331737 | IPC:       2.58 | L3_TCM:    3914378
+[fw_sp_external_comparison]        n = 1536, x86_64 PAPI (median):  3502996281 cycles | L1_DCM:   77167842 | IPC:       3.08 | L3_TCM:     114317
+[fw_sp_baseline]                   n = 1600, x86_64 PAPI (median): 11169714712 cycles | L1_DCM:  519535917 | IPC:       2.59 | L3_TCM:    3628585
+[fw_sp_external_comparison]        n = 1600, x86_64 PAPI (median):  3798464065 cycles | L1_DCM:   81869036 | IPC:       3.18 | L3_TCM:     111397
+[fw_sp_baseline]                   n = 1664, x86_64 PAPI (median): 12539651521 cycles | L1_DCM:  585640053 | IPC:       2.59 | L3_TCM:    4149605
+[fw_sp_external_comparison]        n = 1664, x86_64 PAPI (median):  4321933775 cycles | L1_DCM:   94863328 | IPC:       3.14 | L3_TCM:     130937
+[fw_sp_baseline]                   n = 1728, x86_64 PAPI (median): 12968691206 cycles | L1_DCM:  652165795 | IPC:       2.79 | L3_TCM:    4000592
+[fw_sp_external_comparison]        n = 1728, x86_64 PAPI (median):  4685958101 cycles | L1_DCM:  101633623 | IPC:       3.24 | L3_TCM:     104813
+[fw_sp_baseline]                   n = 1792, x86_64 PAPI (median): 14353453896 cycles | L1_DCM:  729189366 | IPC:       2.82 | L3_TCM:    5024965
+[fw_sp_external_comparison]        n = 1792, x86_64 PAPI (median):  5230937352 cycles | L1_DCM:  114158892 | IPC:       3.23 | L3_TCM:     131759
+[fw_sp_baseline]                   n = 1856, x86_64 PAPI (median): 16148289110 cycles | L1_DCM:  811205663 | IPC:       2.78 | L3_TCM:    5295287
+[fw_sp_external_comparison]        n = 1856, x86_64 PAPI (median):  5799844449 cycles | L1_DCM:  126012040 | IPC:       3.23 | L3_TCM:     141397
+[fw_sp_baseline]                   n = 1920, x86_64 PAPI (median): 17746926951 cycles | L1_DCM:  898528235 | IPC:       2.80 | L3_TCM:    5746740
+[fw_sp_external_comparison]        n = 1920, x86_64 PAPI (median):  6389248836 cycles | L1_DCM:  138706325 | IPC:       3.24 | L3_TCM:     148023
+[fw_sp_baseline]                   n = 1984, x86_64 PAPI (median): 19556151002 cycles | L1_DCM:  991022567 | IPC:       2.80 | L3_TCM:    6306352
+[fw_sp_external_comparison]        n = 1984, x86_64 PAPI (median):  7083693479 cycles | L1_DCM:  155767936 | IPC:       3.23 | L3_TCM:     166845
+[fw_sp_baseline]                   n = 2048, x86_64 PAPI (median): 21226815801 cycles | L1_DCM: 1093660248 | IPC:       2.84 | L3_TCM:    8920272
+[fw_sp_external_comparison]        n = 2048, x86_64 PAPI (median):  7749915595 cycles | L1_DCM:  169405483 | IPC:       3.24 | L3_TCM:     163357
+[fw_sp_baseline]                   n = 2112, x86_64 PAPI (median): 23820519034 cycles | L1_DCM: 1202783636 | IPC:       2.77 | L3_TCM:    7470757
+[fw_sp_external_comparison]        n = 2112, x86_64 PAPI (median):  8483323341 cycles | L1_DCM:  184606326 | IPC:       3.23 | L3_TCM:     206497
+[fw_sp_baseline]                   n = 2176, x86_64 PAPI (median): 25929522313 cycles | L1_DCM: 1319663371 | IPC:       2.78 | L3_TCM:    8167955
+[fw_sp_external_comparison]        n = 2176, x86_64 PAPI (median):  9274325752 cycles | L1_DCM:  204591125 | IPC:       3.23 | L3_TCM:     214913
